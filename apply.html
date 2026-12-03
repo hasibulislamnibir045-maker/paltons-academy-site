@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>অনলাইন ভর্তি | পল্টন’স একাডেমি</title><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="wrap bar"><a class="logo" href="index.html">পল্টন’স <span>একাডেমি</span></a></div></header>
+<main class="box" style="max-width:520px"><h1>অনলাইন ভর্তি আবেদন</h1>
+<input id="n" placeholder="শিক্ষার্থীর নাম *"><input id="f" placeholder="পিতার নাম"><input id="m" placeholder="মাতার নাম"><input id="p" placeholder="মোবাইল নম্বর *"><input id="e" type="email" placeholder="ইমেইল (লগইনে যেটা ব্যবহার করবেন)"><input id="a" placeholder="ঠিকানা"><input id="q" placeholder="শিক্ষাগত যোগ্যতা">
+<select id="c" style="width:100%;padding:12px;margin-bottom:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit"><option value="">কোর্স বাছুন</option></select>
+<button class="btn o" id="s">আবেদন জমা দিন</button><p class="msg" id="msg"></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script>
+sb.from("courses").select("id,title,wing_id").eq("status","published").then(({data})=>{(data||[]).forEach(c=>$("#c").add(new Option(c.title,c.id)))});
+$("#s").onclick=async()=>{const v=i=>$("#"+i).value.trim()||null;if(!v("n")||!v("p")){$("#msg").textContent="নাম ও মোবাইল নম্বর দিন।";return}
+const cid=v("c");const {error}=await sb.from("admissions").insert({full_name:v("n"),father_name:v("f"),mother_name:v("m"),phone:v("p"),email:v("e"),address:v("a"),qualification:v("q"),course_id:cid});
+$("#msg").style.color=error?"#dc2626":"#16a34a";$("#msg").textContent=error?error.message:"আবেদন জমা হয়েছে। অনুমোদনের পর আপনার সাথে যোগাযোগ করা হবে।"};
+</script></body></html>

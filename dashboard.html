@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="bn"><head><title>ড্যাশবোর্ড | পল্টন’স একাডেমি</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
+<body><header><div class="wrap bar"><a class="logo" href="index.html">পল্টন’স <span>একাডেমি</span></a><nav><button class="btn g" id="out">লগআউট</button></nav></div></header>
+<main class="wrap sec"><h2 id="hi">লোড হচ্ছে...</h2><p class="sub" id="role"></p><h3>আমার কোর্স</h3><div class="courses" id="mine" style="margin-top:16px"></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script>
+(async()=>{const{data:{user}}=await sb.auth.getUser();if(!user){location.href="login.html";return}
+const{data:p}=await sb.from("profiles").select("full_name,role").eq("id",user.id).single();
+$("#hi").textContent="স্বাগতম, "+(p?.full_name||user.email);$("#role").textContent="আপনার রোল: "+(p?.role||"student");if(["admin","super_admin"].includes(p?.role))$("#role").innerHTML+=' | <a href="admin.html"><b>অ্যাডমিন প্যানেল</b></a>';
+const{data:e}=await sb.from("enrollments").select("status,courses(title,duration)").eq("user_id",user.id);
+$("#mine").innerHTML=e&&e.length?e.map(x=>'<article class="course"><h3>'+esc(x.courses?.title)+'</h3><div class="meta"><span>'+esc(x.courses?.duration)+'</span><b>'+esc(x.status)+'</b></div></article>').join(""):"<p>এখনো কোনো কোর্সে ভর্তি হননি। ভর্তি অনুমোদনের পর কোর্স এখানে দেখা যাবে।</p>"})();
+$("#out").onclick=async()=>{await sb.auth.signOut();location.href="login.html"};
+</script></body></html>
