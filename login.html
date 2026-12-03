@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="bn"><head><title>লগইন | পল্টন’স একাডেমি</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head>
+<body><header><div class="wrap bar"><a class="logo" href="index.html">পল্টন’স <span>একাডেমি</span></a></div></header>
+<main class="box"><h1 id="ttl">লগইন</h1>
+<input id="nm" placeholder="আপনার নাম" hidden><input id="em" type="email" placeholder="ইমেইল"><input id="pw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+<button class="btn n" id="go">লগইন করুন</button><button class="btn g" id="gg">Google দিয়ে চালিয়ে যান</button>
+<p class="msg" id="msg"></p><p class="sw" id="sw" tabindex="0">অ্যাকাউন্ট নেই? নতুন খুলুন</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="js/config.js"></script><script src="js/app.js"></script>
+<script>
+let signup=false;const go=()=>location.href="dashboard.html";
+sb.auth.getSession().then(({data})=>{if(data.session)go()});
+$("#sw").onclick=()=>{signup=!signup;$("#nm").hidden=!signup;$("#ttl").textContent=signup?"নতুন অ্যাকাউন্ট":"লগইন";$("#go").textContent=signup?"অ্যাকাউন্ট খুলুন":"লগইন করুন";$("#sw").textContent=signup?"অ্যাকাউন্ট আছে? লগইন করুন":"অ্যাকাউন্ট নেই? নতুন খুলুন";$("#msg").textContent=""};
+$("#go").onclick=async()=>{const email=$("#em").value,password=$("#pw").value;$("#msg").textContent="অপেক্ষা করুন...";
+const r=signup?await sb.auth.signUp({email,password,options:{data:{full_name:$("#nm").value}}}):await sb.auth.signInWithPassword({email,password});
+if(r.error)$("#msg").textContent=r.error.message;else if(signup&&!r.data.session)$("#msg").textContent="ইমেইলে নিশ্চিতকরণ লিংক পাঠানো হয়েছে।";else go()};
+$("#gg").onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+"/dashboard.html"}});if(error)$("#msg").textContent=error.message};
+</script></body></html>
