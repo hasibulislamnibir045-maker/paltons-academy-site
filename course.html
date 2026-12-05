@@ -1,33 +1,7 @@
 <!doctype html>
-<html lang="bn"><head><title>কোর্স | পল্টন’স একাডেমি</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
-<body><header><div class="wrap bar"><a class="logo" href="index.html"><i>প</i>পল্টন’স <span>একাডেমি</span></a><nav><a class="btn o sm" id="authLink" href="login.html">লগইন</a></nav></div></header>
-<main id="app"><div class="wrap sec"><p>লোড হচ্ছে...</p></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
-<script>
-const id=new URLSearchParams(location.search).get("id");let C,G,cur=null,logged=false;
-async function load(){
- const[{data:c},{data:g},{data:s}]=await Promise.all([sb.from("courses").select("*,wings(name)").eq("id",id).maybeSingle(),sb.rpc("get_course",{p_course:id}),sb.auth.getSession()]);
- logged=!!s.session;
- if(!c){$("#app").innerHTML='<div class="wrap sec"><h2>কোর্স পাওয়া যায়নি</h2><a class="btn n" href="index.html#courses">কোর্স তালিকা</a></div>';return}
- C=c;G=g||{lessons:[]};draw()}
-function draw(){
- const fee=C.discount_price??C.price??0,ls=G.lessons||[];
- if(cur===null){const f=ls.find(l=>!l.locked&&embed(l.video_url));if(f)cur=f.id}
- const L=ls.find(l=>l.id===cur),em=L?embed(L.video_url):"";
- let side;
- if(G.access)side='<div class="note">✅ আপনি এই কোর্সে ভর্তি আছেন। সব লেসন খোলা।</div><a class="btn n" href="dashboard.html">আমার ড্যাশবোর্ড</a>';
- else if(G.status==="pending")side='<div class="note">⏳ আপনার পেমেন্ট যাচাই চলছে। অনুমোদনের পর কোর্স চালু হবে।</div>';
- else if(!logged)side='<a class="btn o" href="login.html?next='+encodeURIComponent("course.html?id="+id)+'">লগইন করে ভর্তি হন</a>';
- else if(fee<=0)side='<p class="msg" id="er"></p><button class="btn o" id="go">ফ্রি ভর্তি হন</button>';
- else side=(G.status==="rejected"?'<div class="note">আগের পেমেন্ট যাচাই হয়নি। সঠিক TrxID দিয়ে আবার জমা দিন।</div>':'')+'<div class="note">bKash Send Money: <b>'+esc(BKASH_NUMBER)+'</b><br>টাকা: <b>৳'+bn(fee)+'</b></div><input id="trx" placeholder="TrxID"><input id="ph" type="tel" placeholder="আপনার bKash নম্বর 01XXXXXXXXX"><p class="msg" id="er"></p><button class="btn o" id="go">পেমেন্ট জমা দিন</button>';
- $("#app").innerHTML='<section class="sec"><div class="wrap"><span class="tag '+((C.wings?.name||"").startsWith("Nurs")?"nu":"")+'">'+esc(C.wings?.name)+'</span><h1 style="font-size:clamp(28px,4vw,44px);margin:10px 0 6px">'+esc(C.title)+'</h1><p class="sub" style="margin-bottom:30px">'+esc(C.short_description)+'</p><div class="cg2"><div>'+
- '<div class="player">'+(em?'<iframe src="'+esc(em)+'" allowfullscreen></iframe>':'<p>'+(ls.length?'একটি লেসন বেছে নিন':'লেসন শীঘ্রই যোগ হবে')+'</p>')+'</div>'+
- (L&&L.notes_url?'<p style="margin-top:12px"><a class="btn g sm" target="_blank" rel="noopener" href="'+esc(L.notes_url)+'">নোট/PDF</a></p>':'')+
- '<h3 style="margin-top:26px">লেসন ('+bn(ls.length)+')</h3>'+ls.map((l,i)=>'<div class="les '+(l.id===cur?"on ":"")+(l.locked?"lock":"")+'" data-i="'+l.id+'" data-l="'+(l.locked?1:0)+'"><span>'+(l.locked?"🔒":"▶")+'</span><span>'+bn(i+1)+'. '+esc(l.title)+'</span>'+(l.is_preview&&!G.access?'<em>ফ্রি</em>':'')+'</div>').join('')+
- (C.description?'<h3 style="margin-top:26px">কোর্স সম্পর্কে</h3><p style="white-space:pre-wrap;color:var(--mute)">'+esc(C.description)+'</p>':'')+
- '</div><aside class="side"><div class="price">'+(fee<=0?'ফ্রি':(C.discount_price?'<s>৳'+bn(C.price)+'</s> ':'')+'৳'+bn(fee))+'</div><p style="color:var(--mute);margin-bottom:8px">'+esc(C.duration)+'</p>'+side+'</aside></div></div></section>';
- document.querySelectorAll(".les").forEach(d=>d.onclick=()=>{if(d.dataset.l==="1"){toast("এই লেসন দেখতে কোর্সে ভর্তি হতে হবে");return}cur=d.dataset.i;draw();window.scrollTo({top:0,behavior:"smooth"})});
- if($("#go"))$("#go").onclick=async()=>{$("#go").disabled=true;const r=await sb.rpc("enroll_course",{p_course:id,p_trx:$("#trx")?.value||null,p_phone:$("#ph")?.value||null});
-  if(r.error){$("#er").textContent=r.error.message;$("#go").disabled=false}else{toast(r.data==="active"?"ভর্তি সম্পন্ন!":"জমা হয়েছে, যাচাই চলছে");load()}}}
-load();
-</script></body></html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>কোর্স | পল্টন’স একাডেমি</title><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="app.css"></head>
+<body>
+<header id="hdr"></header>
+<main class="wrap sec" id="app"><p>লোড হচ্ছে...</p></main>
+<footer id="contact"></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="lib.js"></script><script src="course.js"></script></body></html>

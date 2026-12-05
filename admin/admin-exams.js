@@ -1,0 +1,77 @@
+// পরীক্ষা: তৈরি, প্রশ্ন পেস্ট, প্রকাশ, ফলাফল
+V.exams = async () => {
+  const t = turn;
+  const [exams, courses, qs] = await Promise.all([q(sb.from("exams").select("*").order("created_at", { ascending: false })), courseList(), q(sb.from("questions").select("exam_id").limit(20000))]);
+  if (t !== turn) return;
+  const cm = Object.fromEntries(courses.map((c) => [c.id, c.title]));
+  pane().innerHTML = `<div class="head"><h1>পরীক্ষা</h1><button class="btn o" id="new">+ নতুন পরীক্ষা</button></div><div id="list">${exams.length ? exams.map((x) => `<div class="item"><span><b>${esc(x.title)}</b><small>${esc(x.course_id ? cm[x.course_id] || "" : "সবার জন্য ফ্রি")} · ${bn(qs.filter((r) => r.exam_id === x.id).length)}টি প্রশ্ন · ${bn(x.duration_min)} মিনিট</small></span><div class="acts"><button class="btn g sm" data-a="pub" data-id="${x.id}">${x.is_published ? "✓ প্রকাশিত" : "খসড়া"}</button><button class="btn g sm" data-a="edit" data-id="${x.id}">এডিট</button><button class="btn g sm" data-a="res" data-id="${x.id}">ফলাফল</button><button class="btn d sm" data-a="del" data-id="${x.id}">মুছুন</button></div></div>`).join("") : empty("এখনো কোনো পরীক্ষা নেই।")}</div>`;
+  $("#new").onclick = () => examForm(null, courses);
+  $("#list").onclick = async (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const x = exams.find((r) => r.id === b.dataset.id), a = b.dataset.a;
+    if (a === "edit") return examForm(x, courses);
+    if (a === "res") return examResults(x);
+    if (a === "del") { if (!confirm(`"${x.title}" ও এর সব ফলাফল মুছে যাবে। নিশ্চিত?`)) return; await q(sb.from("exams").delete().eq("id", x.id)); }
+    else {
+      if (!x.is_published && !qs.some((r) => r.exam_id === x.id)) return toast("আগে প্রশ্ন যোগ করুন", true);
+      await q(sb.from("exams").update({ is_published: !x.is_published }).eq("id", x.id));
+    }
+    V.exams();
+  };
+};
+
+const local = (d) => d ? new Date(new Date(d) - new Date(d).getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : "";
+
+async function examForm(x, courses) {
+  const t = ++turn;
+  const old = x ? await q(sb.from("questions").select("*").eq("exam_id", x.id).order("sort_order")) : [];
+  if (t !== turn) return;
+  const v = x || { duration_min: 20, negative_mark: 0.25, pass_percent: 40, max_attempts: 0, is_published: true };
+  const F = [["title", "পরীক্ষার নাম *"], ["course_id", "কোন কোর্সের জন্য", "select", [["", "সবার জন্য ফ্রি (লগইন লাগবে)"], ...courses.map((c) => [c.id, c.title])]], ["duration_min", "সময় (মিনিট)", "number"], ["negative_mark", "ভুল উত্তরে কাটা (০ থেকে ১)", "number"], ["pass_percent", "পাস নম্বর (%)", "number"], ["max_attempts", "কতবার দিতে পারবে (০ = যতবার ইচ্ছা)", "number"], ["starts_at", "শুরুর সময় (ঐচ্ছিক)", "datetime-local"], ["ends_at", "শেষ সময় (ঐচ্ছিক)", "datetime-local"], ["is_published", "প্রকাশ করুন", "check"]];
+  const vals = { ...v, starts_at: local(v.starts_at), ends_at: local(v.ends_at) };
+  const text = MCQ.serialize(old.map((o) => ({ q: o.question, o: o.options, a: o.answer, e: o.explanation })));
+  pane().innerHTML = `<div class="head"><h1>${x ? "পরীক্ষা এডিট" : "নতুন পরীক্ষা"}</h1><button class="btn g" id="back">← তালিকা</button></div>
+<div class="card"><div class="fields">${F.map((f) => field(f, vals[f[0]])).join("")}</div></div>
+<div class="card qcard"><h3>প্রশ্ন পেস্ট করুন</h3><p class="sub">সব প্রশ্ন একসাথে পেস্ট করুন (বাংলা বা ইংরেজি)। উত্তর লাইনে "উত্তর: খ" লিখুন, অথবা সঠিক অপশনের পাশে ✓ দিন। Excel/Sheet থেকে কপি করলে কলাম: প্রশ্ন, অপশন ৪টি, উত্তর, ব্যাখ্যা।</p>
+<textarea id="raw" rows="16" placeholder="১. বাংলাদেশের রাজধানী কোনটি?&#10;ক) ঢাকা&#10;খ) খুলনা&#10;গ) রাজশাহী&#10;ঘ) সিলেট&#10;উত্তর: ক&#10;ব্যাখ্যা: ঢাকা বাংলাদেশের রাজধানী।">${esc(text)}</textarea></div>
+<div id="preview"></div><div class="row-btns" style="margin-top:16px"><button class="btn o" id="save">পরীক্ষা সেভ করুন</button></div>`;
+  let list = [], dirty = false;
+  const preview = () => {
+    list = MCQ.parse($("#raw").value);
+    const bad = list.filter((p) => p.error).length;
+    $("#preview").innerHTML = list.length ? `<p style="margin-top:14px"><span class="chip ok">ঠিক আছে ${bn(list.length - bad)}টি</span> ${bad ? `<span class="chip bad">সমস্যা ${bn(bad)}টি</span>` : ""}</p>` + list.map((p, i) => `<div class="card qcard"><h3>${bn(i + 1)}. ${esc(p.q)}</h3>${p.o.map((o, k) => `<div class="opt ${k === p.a ? "ok" : ""}"><i>${LETTER[k] || k + 1}</i>${esc(o)}</div>`).join("")}${p.e ? `<p class="note">${esc(p.e)}</p>` : ""}${p.error ? `<p class="msg">⚠ ${p.error}</p>` : ""}</div>`).join("") : "";
+  };
+  let wait;
+  $("#raw").oninput = () => { dirty = true; clearTimeout(wait); wait = setTimeout(preview, 300); };
+  $("#back").onclick = () => { if (!dirty || confirm("সেভ না করে ফিরে যাবেন?")) V.exams(); };
+  $("#save").onclick = async () => {
+    preview();
+    const o = readFields(F);
+    if (!o.title) return toast("পরীক্ষার নাম দিন", true);
+    const bad = list.findIndex((p) => p.error);
+    if (bad >= 0) return toast(`${bn(bad + 1)} নম্বর প্রশ্নে সমস্যা: ${list[bad].error}`, true);
+    if (o.is_published && !list.length) return toast("প্রকাশ করতে অন্তত একটি প্রশ্ন দিন", true);
+    for (const k of ["starts_at", "ends_at"]) o[k] = o[k] && new Date(o[k]).toISOString();
+    if (o.starts_at && o.ends_at && o.ends_at <= o.starts_at) return toast("শেষ সময় শুরুর পরে হতে হবে", true);
+    Object.assign(o, { duration_min: Math.round(o.duration_min || 20), negative_mark: o.negative_mark || 0, pass_percent: Math.round(o.pass_percent ?? 40), max_attempts: Math.round(o.max_attempts || 0) });
+    $("#save").disabled = true;
+    const { error } = await sb.rpc("save_exam", { p_id: x?.id || null, p_exam: o, p_questions: list.map(({ q: text, o: opts, a, e }) => ({ q: text, o: opts, a, e: e || null })) });
+    if (error) { $("#save").disabled = false; return toast(error.message, true); }
+    toast("পরীক্ষা সেভ হয়েছে"); V.exams();
+  };
+  preview();
+}
+
+async function examResults(x) {
+  const t = ++turn;
+  const rows = await q(sb.from("attempts").select("id,score,total,correct,wrong,submitted_at,profiles(full_name,email,phone)").eq("exam_id", x.id).not("submitted_at", "is", null).order("score", { ascending: false }).limit(2000));
+  if (t !== turn) return;
+  pane().innerHTML = `<div class="head"><h1>${esc(x.title)}: ফলাফল</h1><div class="row-btns"><button class="btn g" id="back">← তালিকা</button><button class="btn" id="csv" ${rows.length ? "" : "disabled"}>CSV ডাউনলোড</button></div></div>
+${rows.length ? `<div class="card tw"><table><tr><th>#</th><th>নাম</th><th>নম্বর</th><th>সঠিক</th><th>ভুল</th><th>জমার সময়</th></tr>${rows.map((r, i) => `<tr><td>${bn(i + 1)}</td><td>${esc(r.profiles?.full_name || r.profiles?.email || "-")}</td><td>${bn(r.score)}/${bn(r.total)}</td><td>${bn(r.correct)}</td><td>${bn(r.wrong)}</td><td>${day(r.submitted_at)}</td></tr>`).join("")}</table></div>` : empty("এখনো কেউ পরীক্ষা জমা দেয়নি।")}`;
+  $("#back").onclick = () => V.exams();
+  $("#csv").onclick = () => {
+    const cell = (v) => '"' + String(v ?? "").replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+    const csv = [["name", "email", "phone", "score", "total", "correct", "wrong", "submitted"], ...rows.map((r) => [r.profiles?.full_name, r.profiles?.email, r.profiles?.phone, r.score, r.total, r.correct, r.wrong, r.submitted_at])].map((r) => r.map(cell).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv" })); a.download = "result.csv"; a.click(); URL.revokeObjectURL(a.href);
+  };
+}

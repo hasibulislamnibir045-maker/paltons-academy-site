@@ -1,0 +1,57 @@
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const bn = (n) => Number(n || 0).toLocaleString("bn-BD");
+const day = (d) => d ? new Date(d).toLocaleString("bn-BD", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+const url = (u) => /^https?:\/\//i.test(u || "") ? u : "";
+const param = (k) => new URLSearchParams(location.search).get(k);
+const ADMIN = ["admin", "super_admin"];
+const LETTER = ["ক", "খ", "গ", "ঘ", "ঙ"];
+const STATUS = { active: ["চালু", "ok"], pending: ["যাচাই চলছে", "wait"], rejected: ["বাতিল", "bad"], expired: ["মেয়াদ শেষ", "bad"], cancelled: ["বাতিল", "bad"], approved: ["অনুমোদিত", "ok"] };
+const chip = (s) => `<span class="chip ${STATUS[s]?.[1] || ""}">${STATUS[s]?.[0] || esc(s)}</span>`;
+const embed = (u) => {
+  const y = (String(u || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
+  if (y) return "https://www.youtube-nocookie.com/embed/" + y + "?rel=0";
+  const d = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/.exec(u || "");
+  return d ? "https://drive.google.com/file/d/" + d[1] + "/preview" : "";
+};
+function toast(m, bad) {
+  const t = document.createElement("div"); t.className = "toast" + (bad ? " bad" : ""); t.setAttribute("role", "status"); t.textContent = m;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 3600);
+}
+const empty = (t, extra = "") => `<div class="empty"><p>${t}</p>${extra}</div>`;
+const fee = (c) => Number(c.discount_price ?? c.price ?? 0);
+const priceHtml = (c) => fee(c) <= 0 ? "<b>ফ্রি</b>" : `<span>${c.discount_price != null && c.discount_price < c.price ? `<s>৳${bn(c.price)}</s> ` : ""}<b>৳${bn(fee(c))}</b></span>`;
+function courseCard(c, badge, foot) {
+  const w = c.wings?.name || "";
+  return `<a class="course" href="course.html?id=${c.id}"><div class="thumb ${w.startsWith("Nurs") ? "nu" : ""}">${url(c.thumbnail_url) ? `<img src="${esc(c.thumbnail_url)}" alt="" loading="lazy">` : `<span>${esc((c.title || "?")[0])}</span>`}${badge || ""}</div>
+<div class="cb">${w ? `<small class="tag">${esc(w)}</small>` : ""}<h3>${esc(c.title)}</h3>${c.short_description ? `<p>${esc(c.short_description)}</p>` : ""}<div class="meta">${foot || `<span>${esc(c.duration)}</span>${priceHtml(c)}`}</div></div></a>`;
+}
+async function settings() {
+  const { data } = await sb.from("site_settings").select("key,value");
+  return Object.fromEntries((data || []).map((r) => [r.key, r.value]));
+}
+async function me() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return null;
+  const { data } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  return { user: session.user, profile: data || {} };
+}
+const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(location.pathname.split("/").pop() + location.search + location.hash));
+
+// সব পাবলিক পেজের হেডার ও ফুটার
+(function chrome() {
+  const h = $("#hdr"); if (!h) return;
+  h.innerHTML = `<div class="wrap bar"><a class="logo" href="index.html"><i>প</i>পল্টন’স <span>একাডেমি</span></a><button class="burger" id="burger" aria-label="মেনু">☰</button>
+<nav id="nav"><a href="index.html#courses">কোর্স</a><a href="dashboard.html#exams">পরীক্ষা</a><a href="apply.html">ভর্তি আবেদন</a><a href="index.html#contact">যোগাযোগ</a><a class="btn sm" id="authLink" href="login.html">লগইন</a></nav></div>`;
+  $("#burger").onclick = () => $("#nav").classList.toggle("open");
+  $("#nav").onclick = () => $("#nav").classList.remove("open");
+  sb.auth.getSession().then(({ data }) => { if (data.session) { $("#authLink").textContent = "আমার প্রোফাইল"; $("#authLink").href = "dashboard.html"; } });
+  const f = $("#ftr"); if (!f) return;
+  settings().then((s) => {
+    const wa = String(s.whatsapp || "").replace(/\D/g, "");
+    f.innerHTML = `<div class="wrap"><b>${esc(s.academy_name || "পল্টন’স একাডেমি")}</b><p>পরিচালনায়: পল্টন’স জব কেয়ার ও এবিসি নার্সিং কোচিং</p>
+<p>${[s.phone && "ফোন: " + esc(s.phone), s.contact_email && "ইমেইল: " + esc(s.contact_email), s.address && "ঠিকানা: " + esc(s.address)].filter(Boolean).join(" · ")}</p></div>`
+      + (wa ? `<a class="fab" href="https://wa.me/${wa.startsWith("88") ? wa : "88" + wa}" target="_blank" rel="noopener" aria-label="WhatsApp">চ্যাট</a>` : "");
+  });
+})();
