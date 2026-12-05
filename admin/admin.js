@@ -1,0 +1,229 @@
+const MENU = [["home", "📊 ড্যাশবোর্ড"], ["courses", "📚 কোর্স"], ["lessons", "🎬 ক্লাস / লেসন"], ["exams", "📝 পরীক্ষা"], ["payments", "💳 ভর্তি ও পেমেন্ট"], ["admissions", "📥 আবেদন"], ["students", "🎓 শিক্ষার্থী"], ["teachers", "👨‍🏫 শিক্ষক"], ["testimonials", "💬 রিভিউ"], ["notices", "📢 নোটিশ"], ["settings", "⚙️ সেটিংস"]];
+const V = {}; // প্রতিটি পেজ
+let M, turn = 0;
+const pane = () => $("#pane");
+const must = (r) => { if (r.error) { toast(r.error.message, true); throw r.error; } return r.data; };
+const q = async (p) => must(await p);
+
+// ফর্মের ঘর: [কী, লেবেল, ধরন, অপশন]
+function field([k, l, type, opts], val) {
+  const id = "f_" + k, v = val ?? "";
+  if (type === "check") return `<div class="full"><label class="ck"><input type="checkbox" id="${id}" ${val ? "checked" : ""}> ${l}</label></div>`;
+  const input = type === "area" ? `<textarea id="${id}">${esc(v)}</textarea>`
+    : type === "select" ? `<select id="${id}">${opts.map(([o, t]) => `<option value="${o}" ${String(o) === String(v) ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>`
+    : `<input id="${id}" type="${type || "text"}" ${type === "number" ? 'step="any" min="0"' : ""} value="${esc(v)}">`;
+  return `<div class="${type === "area" ? "full" : ""}"><label for="${id}">${l}</label>${input}</div>`;
+}
+function readFields(fields) {
+  return Object.fromEntries(fields.map(([k, , type]) => {
+    const el = $("#f_" + k);
+    if (type === "check") return [k, el.checked];
+    const v = el.value.trim();
+    return [k, v === "" ? null : type === "number" ? Number(v) : v];
+  }));
+}
+
+// যোগ, সম্পাদনা, লুকানো, মোছা: সব তালিকার জন্য একটাই কোড
+async function crud({ table, title, fields, name, sub, flag, order = "created_at", asc = false, defaults = {}, filter, prepare, extra = "" }) {
+  const t = turn;
+  let query = sb.from(table).select("*").order(order, { ascending: asc });
+  if (filter) query = query.eq(...filter);
+  const rows = await q(query);
+  if (t !== turn) return;
+  const on = (r) => flag === "status" ? r.status === "published" : r[flag];
+  pane().innerHTML = `<h1>${title}</h1>${extra}<form class="card" id="form"></form><input id="find" placeholder="খুঁজুন..." style="margin-top:14px"><div id="list"></div>`;
+  function form(row) {
+    const v = row || defaults;
+    $("#form").innerHTML = `<h3>${row ? "সম্পাদনা" : "নতুন যোগ করুন"}</h3><div class="fields">${fields.map((f) => field(f, v[f[0]])).join("")}</div><div class="row-btns" style="margin-top:14px"><button class="btn">${row ? "আপডেট করুন" : "যোগ করুন"}</button>${row ? '<button type="button" class="btn g" id="cancel">বাতিল</button>' : ""}</div>`;
+    if (row) $("#cancel").onclick = () => form();
+    $("#form").onsubmit = async (e) => {
+      e.preventDefault();
+      let o = readFields(fields);
+      if (!o[name]) return toast("প্রথম প্রয়োজনীয় ঘরটি পূরণ করুন", true);
+      if (prepare) o = prepare(o, row);
+      await q(row ? sb.from(table).update(o).eq("id", row.id) : sb.from(table).insert(o));
+      toast("সেভ হয়েছে"); V[location.hash.slice(1)]();
+    };
+  }
+  const draw = () => {
+    const s = $("#find").value.toLowerCase(), list = rows.filter((r) => String(r[name]).toLowerCase().includes(s));
+    $("#list").innerHTML = list.length ? list.map((r) => `<div class="item"><span><b>${esc(r[name])}</b><small>${sub ? esc(sub(r)) : ""}</small></span><div class="acts">${flag ? `<button class="btn g sm" data-a="flag" data-id="${r.id}">${on(r) ? "✓ চালু" : "লুকানো"}</button>` : ""}<button class="btn g sm" data-a="edit" data-id="${r.id}">এডিট</button><button class="btn d sm" data-a="del" data-id="${r.id}">মুছুন</button></div></div>`).join("") : empty("কিছু পাওয়া যায়নি।");
+  };
+  $("#find").oninput = draw;
+  $("#list").onclick = async (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const r = rows.find((x) => x.id === b.dataset.id);
+    if (b.dataset.a === "edit") { form(r); $("#form").scrollIntoView(); return; }
+    if (b.dataset.a === "del") { if (!confirm(`"${r[name]}" মুছে ফেলবেন?`)) return; await q(sb.from(table).delete().eq("id", r.id)); }
+    else await q(sb.from(table).update(flag === "status" ? { status: on(r) ? "draft" : "published" } : { [flag]: !r[flag] }).eq("id", r.id));
+    V[location.hash.slice(1)]();
+  };
+  form(); draw();
+}
+
+const courseList = () => q(sb.from("courses").select("id,title").order("title"));
+const picker = (id, list, val, first) => `<select id="${id}"><option value="">${first}</option>${list.map((c) => `<option value="${c.id}" ${c.id === val ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select>`;
+
+V.home = async () => {
+  const t = turn, count = (tb, f) => { let x = sb.from(tb).select("*", { count: "exact", head: true }); if (f) x = x.eq(...f); return x.then((r) => r.count ?? 0); };
+  const [st, co, ex, at, pe, ad, paid, recent] = await Promise.all([count("profiles", ["role", "student"]), count("courses"), count("exams"), count("attempts"), count("enrollments", ["status", "pending"]), count("admissions", ["status", "pending"]),
+    q(sb.from("enrollments").select("amount").eq("status", "active")), q(sb.from("profiles").select("full_name,email,created_at").order("created_at", { ascending: false }).limit(6))]);
+  if (t !== turn) return;
+  const s = (l, v, h) => `<a class="stat" href="#${h}">${l}<b>${v}</b></a>`;
+  pane().innerHTML = `<h1>স্বাগতম, ${esc(M.profile.full_name || "অ্যাডমিন")}</h1><div class="stats">${s("শিক্ষার্থী", bn(st), "students")}${s("কোর্স", bn(co), "courses")}${s("পরীক্ষা", bn(ex), "exams")}${s("পরীক্ষা দেওয়া হয়েছে", bn(at), "exams")}${s("পেমেন্ট যাচাই বাকি", bn(pe), "payments")}${s("নতুন আবেদন", bn(ad), "admissions")}${s("মোট আয় (অনুমোদিত)", "৳" + bn(paid.reduce((a, r) => a + Number(r.amount || 0), 0)), "payments")}</div>
+<div class="row-btns" style="margin-bottom:18px"><a class="btn o" href="#exams">+ পরীক্ষা তৈরি</a><a class="btn" href="#courses">+ কোর্স</a><a class="btn g" href="#lessons">+ ক্লাস</a><a class="btn g" href="#notices">+ নোটিশ</a></div>
+<div class="card"><h3>নতুন শিক্ষার্থী</h3>${recent.length ? recent.map((r) => `<div class="item"><span>${esc(r.full_name || "-")}<small>${esc(r.email || "")}</small></span><small>${day(r.created_at)}</small></div>`).join("") : empty("এখনো কেউ নেই।")}</div>`;
+};
+
+V.courses = async () => {
+  const wings = await q(sb.from("wings").select("id,name"));
+  return crud({ table: "courses", title: "কোর্স", name: "title", flag: "status", sub: (r) => `${r.price ? "৳" + (r.discount_price ?? r.price) : "ফ্রি"} · ${r.duration || ""}`,
+    defaults: { status: "published" },
+    fields: [["title", "কোর্সের নাম *"], ["wing_id", "উইং", "select", [["", "বাছুন"], ...wings.map((w) => [w.id, w.name])]], ["duration", "সময়কাল (যেমন ৬ মাস)"], ["price", "মূল্য (ফ্রি হলে ০)", "number"], ["discount_price", "ছাড়ের মূল্য", "number"], ["thumbnail_url", "থাম্বনেইল ছবির লিংক", "url"], ["status", "অবস্থা", "select", [["published", "প্রকাশিত"], ["draft", "খসড়া"]]], ["short_description", "সংক্ষিপ্ত বিবরণ", "area"], ["description", "বিস্তারিত", "area"]],
+    prepare: (o, row) => ({ ...o, price: o.price ?? 0, ...(row ? {} : { slug: "c-" + Date.now().toString(36) }) }) });
+};
+
+let lessonCourse = "";
+V.lessons = async () => {
+  const courses = await courseList();
+  if (!courses.length) { pane().innerHTML = "<h1>ক্লাস / লেসন</h1>" + empty("আগে একটি কোর্স যোগ করুন।", '<a class="btn" href="#courses">কোর্স যোগ করুন</a>'); return; }
+  if (!courses.some((c) => c.id === lessonCourse)) lessonCourse = courses[0].id;
+  await crud({ table: "lessons", title: "ক্লাস / লেসন", name: "title", flag: "is_active", order: "sort_order", asc: true, filter: ["course_id", lessonCourse],
+    sub: (r) => `ক্রম ${r.sort_order}${r.is_preview ? " · ফ্রি প্রিভিউ" : ""}${r.video_url ? "" : " · ভিডিও নেই"}`,
+    fields: [["title", "লেসনের নাম *"], ["video_url", "ভিডিও লিংক (YouTube Unlisted / Drive)", "url"], ["notes_url", "নোট / PDF লিংক", "url"], ["sort_order", "ক্রম", "number"], ["is_preview", "ফ্রি প্রিভিউ (ভর্তি ছাড়াই দেখা যাবে)", "check"]],
+    defaults: {}, prepare: (o) => ({ ...o, course_id: lessonCourse, sort_order: o.sort_order ?? 0 }),
+    extra: `<label for="lc">কোর্স</label>${picker("lc", courses, lessonCourse, "কোর্স বাছুন")}
+<details class="card" style="margin:12px 0"><summary><b>একসাথে অনেক ক্লাস পেস্ট করুন</b></summary><p class="sub">প্রতি লাইনে একটি: নাম | ভিডিও লিংক | নোট লিংক</p><textarea id="bulk" rows="6"></textarea><button class="btn" id="bulkGo" style="margin-top:8px">সব যোগ করুন</button></details>` });
+  if (!$("#lc")) return;
+  $("#lc").onchange = (e) => { if (e.target.value) { lessonCourse = e.target.value; V.lessons(); } };
+  $("#bulkGo").onclick = async () => {
+    const lines = $("#bulk").value.split("\n").map((l) => l.split("|").map((s) => s.trim())).filter((l) => l[0]);
+    if (!lines.length) return toast("কিছু পেস্ট করুন", true);
+    const last = await q(sb.from("lessons").select("sort_order").eq("course_id", lessonCourse).order("sort_order", { ascending: false }).limit(1));
+    const from = last[0]?.sort_order || 0;
+    await q(sb.from("lessons").insert(lines.map((l, i) => ({ course_id: lessonCourse, title: l[0], video_url: l[1] || null, notes_url: l[2] || null, sort_order: from + i + 1 }))));
+    toast(bn(lines.length) + "টি ক্লাস যোগ হয়েছে"); V.lessons();
+  };
+};
+
+V.teachers = () => crud({ table: "teachers", title: "শিক্ষক", name: "name", flag: "is_active", order: "sort_order", asc: true, sub: (r) => r.qualification || "",
+  fields: [["name", "নাম *"], ["qualification", "যোগ্যতা"], ["photo_url", "ছবির লিংক", "url"], ["sort_order", "ক্রম", "number"]], prepare: (o) => ({ ...o, sort_order: o.sort_order ?? 0 }) });
+V.testimonials = () => crud({ table: "testimonials", title: "রিভিউ", name: "student_name", flag: "is_published", sub: (r) => r.course_name || "",
+  fields: [["student_name", "শিক্ষার্থীর নাম *"], ["course_name", "কোর্সের নাম"], ["video_url", "YouTube ভিডিও লিংক", "url"], ["text", "মতামত", "area"]] });
+V.notices = () => crud({ table: "notices", title: "নোটিশ", name: "title", flag: "is_published", sub: (r) => day(r.created_at), fields: [["title", "শিরোনাম *"], ["body", "বিস্তারিত", "area"]] });
+
+let payFilter = "pending";
+V.payments = async () => {
+  const t = turn;
+  const [en, courses] = await Promise.all([q(sb.from("enrollments").select("*").order("created_at", { ascending: false }).limit(500)), courseList()]);
+  const ids = [...new Set(en.map((x) => x.user_id))];
+  const people = ids.length ? await q(sb.from("profiles").select("id,full_name,email").in("id", ids)) : [];
+  if (t !== turn) return;
+  const pm = Object.fromEntries(people.map((p) => [p.id, p])), cm = Object.fromEntries(courses.map((c) => [c.id, c.title]));
+  const list = en.filter((x) => !payFilter || x.status === payFilter);
+  pane().innerHTML = `<h1>ভর্তি ও পেমেন্ট</h1><div class="chips">${[["pending", "যাচাই বাকি"], ["active", "চালু"], ["rejected", "বাতিল"], ["", "সব"]].map(([k, l]) => `<button class="pill ${k === payFilter ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}</div>
+<div id="list">${list.length ? list.map((x) => { const u = pm[x.user_id] || {}; return `<div class="item"><span><b>${esc(u.full_name || u.email || "-")}</b> · ${esc(cm[x.course_id] || "")}<small>${x.amount > 0 ? "৳" + bn(x.amount) : "ফ্রি"} · TrxID: ${esc(x.trx_id || "-")} · bKash: ${esc(x.pay_phone || "-")} · ${day(x.created_at)}</small></span><div class="acts">${chip(x.status)}${x.status !== "active" ? `<button class="btn sm" data-s="active" data-id="${x.id}">অনুমোদন</button>` : ""}${x.status !== "rejected" ? `<button class="btn d sm" data-s="rejected" data-id="${x.id}">${x.status === "active" ? "অ্যাক্সেস বন্ধ" : "বাতিল"}</button>` : ""}</div></div>`; }).join("") : empty("এই তালিকায় কিছু নেই।")}</div>`;
+  $(".chips").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) { payFilter = b.dataset.f; V.payments(); } };
+  $("#list").onclick = async (e) => {
+    const b = e.target.closest("[data-s]"); if (!b || (b.dataset.s === "rejected" && !confirm("নিশ্চিত?"))) return;
+    await q(sb.from("enrollments").update({ status: b.dataset.s }).eq("id", b.dataset.id)); toast("আপডেট হয়েছে"); badges(); V.payments();
+  };
+};
+
+V.admissions = async () => {
+  const t = turn, list = await q(sb.from("admissions").select("*,courses(title)").order("created_at", { ascending: false }).limit(500));
+  if (t !== turn) return;
+  pane().innerHTML = `<h1>ভর্তি আবেদন</h1><p class="sub">আবেদনকারীর ইমেইলে অ্যাকাউন্ট থাকলে অনুমোদনের সাথে সাথে কোর্স চালু হবে।</p><div id="list">${list.length ? list.map((a) => `<div class="item"><span><b>${esc(a.full_name)}</b> · ${esc(a.phone)}<small>${esc(a.courses?.title || "কোর্স বাছেনি")} · ${esc(a.email || "ইমেইল নেই")}</small><small>${esc([a.father_name && "পিতা: " + a.father_name, a.mother_name && "মাতা: " + a.mother_name, a.qualification, a.address].filter(Boolean).join(" · "))}</small></span><div class="acts">${chip(a.status)}${a.status !== "approved" ? `<button class="btn sm" data-a="ok" data-id="${a.id}">অনুমোদন</button>` : ""}${a.status !== "rejected" ? `<button class="btn d sm" data-a="no" data-id="${a.id}">বাতিল</button>` : ""}</div></div>`).join("") : empty("কোনো আবেদন নেই।")}</div>`;
+  $("#list").onclick = async (e) => {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    if (b.dataset.a === "ok") { const r = await q(sb.rpc("approve_admission", { p_id: b.dataset.id })); toast(r === "enrolled" ? "অনুমোদিত, কোর্স চালু হয়েছে" : "অনুমোদিত। অ্যাকাউন্ট খোলার পর শিক্ষার্থী পেজ থেকে কোর্স দিন।"); }
+    else await q(sb.from("admissions").update({ status: "rejected" }).eq("id", b.dataset.id));
+    badges(); V.admissions();
+  };
+};
+
+V.students = async () => {
+  const t = turn;
+  const [people, courses, en] = await Promise.all([q(sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(1000)), courseList(), q(sb.from("enrollments").select("id,user_id,course_id,status").limit(5000))]);
+  if (t !== turn) return;
+  const cm = Object.fromEntries(courses.map((c) => [c.id, c.title]));
+  pane().innerHTML = `<h1>শিক্ষার্থী (${bn(people.length)})</h1><input id="find" placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন"><div id="list"></div>`;
+  let open = null;
+  const draw = () => {
+    const s = $("#find").value.toLowerCase();
+    $("#list").innerHTML = people.filter((p) => `${p.full_name} ${p.email} ${p.phone}`.toLowerCase().includes(s)).slice(0, 100).map((p) => {
+      const mine = en.filter((e) => e.user_id === p.id);
+      return `<div class="item"><span><b>${esc(p.full_name || "-")}</b> ${ADMIN.includes(p.role) ? '<span class="chip wait">অ্যাডমিন</span>' : ""}<small>${esc(p.email || "")} · ${esc(p.phone || "মোবাইল নেই")} · কোর্স ${bn(mine.filter((e) => e.status === "active").length)}টি</small></span><button class="btn g sm" data-open="${p.id}">${open === p.id ? "বন্ধ" : "দেখুন"}</button></div>`
+        + (open !== p.id ? "" : `<div class="card"><p>প্রতিষ্ঠান: ${esc(p.institution || "-")} · ঠিকানা: ${esc(p.address || "-")} · অভিভাবক: ${esc(p.guardian_phone || "-")}</p>
+${mine.map((e) => `<div class="item"><span>${esc(cm[e.course_id] || "")}</span><div class="acts">${chip(e.status)}<button class="btn sm ${e.status === "active" ? "d" : ""}" data-en="${e.id}" data-to="${e.status === "active" ? "cancelled" : "active"}">${e.status === "active" ? "অ্যাক্সেস বন্ধ" : "চালু করুন"}</button></div></div>`).join("")}
+<label for="add">কোর্সে যুক্ত করুন</label><div class="row-btns">${picker("add", courses, "", "কোর্স বাছুন")}<button class="btn" data-add="${p.id}">যুক্ত করুন</button>${p.id === M.user.id ? "" : `<button class="btn g" data-role="${p.id}">${ADMIN.includes(p.role) ? "অ্যাডমিন বাতিল" : "অ্যাডমিন বানান"}</button>`}</div></div>`);
+    }).join("") || empty("কেউ পাওয়া যায়নি।");
+  };
+  $("#find").oninput = draw;
+  $("#list").onclick = async (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const d = b.dataset;
+    if (d.open) { open = open === d.open ? null : d.open; return draw(); }
+    if (d.en) { await q(sb.from("enrollments").update({ status: d.to }).eq("id", d.en)); en.find((x) => x.id === d.en).status = d.to; }
+    else if (d.add) {
+      const course_id = $("#add").value; if (!course_id) return toast("কোর্স বাছুন", true);
+      const row = await q(sb.from("enrollments").upsert({ user_id: d.add, course_id, status: "active" }, { onConflict: "user_id,course_id" }).select("id,user_id,course_id,status").single());
+      const i = en.findIndex((x) => x.id === row.id); i < 0 ? en.push(row) : en[i] = row;
+    } else if (d.role) {
+      const p = people.find((x) => x.id === d.role), role = ADMIN.includes(p.role) ? "student" : "admin";
+      if (!confirm(`${p.full_name || p.email}-এর রোল "${role}" করবেন?`)) return;
+      await q(sb.from("profiles").update({ role }).eq("id", p.id)); p.role = role;
+    }
+    toast("আপডেট হয়েছে"); draw();
+  };
+  draw();
+};
+
+V.settings = async () => {
+  const S = await settings();
+  const F = [["academy_name", "একাডেমির নাম"], ["phone", "ফোন"], ["whatsapp", "WhatsApp নম্বর (01...)"], ["contact_email", "ইমেইল", "email"], ["bkash_number", "bKash নম্বর (Send Money)"], ["address", "ঠিকানা"], ["hero_title", "হোমপেজের বড় শিরোনাম"], ["hero_sub", "হোমপেজের ছোট লেখা", "area"]];
+  pane().innerHTML = `<h1>সেটিংস</h1><form class="card" id="sf"><div class="fields">${F.map((f) => field(f, S[f[0]])).join("")}</div><button class="btn" style="margin-top:14px">সেভ করুন</button></form>
+<form class="card qcard" id="wf"><h3>অ্যাডমিন পাসওয়ার্ড বদলান</h3><label for="w1">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="w1" type="password" autocomplete="new-password"><button class="btn g" style="margin-top:12px">আপডেট</button></form>`;
+  $("#sf").onsubmit = async (e) => {
+    e.preventDefault();
+    await q(sb.from("site_settings").upsert(Object.entries(readFields(F)).map(([key, value]) => ({ key, value: value ?? "", updated_at: new Date().toISOString() })), { onConflict: "key" }));
+    toast("সেভ হয়েছে");
+  };
+  $("#wf").onsubmit = async (e) => {
+    e.preventDefault();
+    if ($("#w1").value.length < 8) return toast("কমপক্ষে ৮ অক্ষর দিন", true);
+    await q(sb.auth.updateUser({ password: $("#w1").value })); e.target.reset(); toast("পাসওয়ার্ড বদলেছে");
+  };
+};
+
+async function badges() {
+  for (const [key, table] of [["payments", "enrollments"], ["admissions", "admissions"]]) {
+    const { count } = await sb.from(table).select("*", { count: "exact", head: true }).eq("status", "pending");
+    const a = $(`#side a[href="#${key}"]`);
+    $("em", a)?.remove(); if (count) a.insertAdjacentHTML("beforeend", `<em>${bn(count)}</em>`);
+  }
+}
+
+async function route() {
+  const k = V[location.hash.slice(1)] ? location.hash.slice(1) : "home";
+  if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
+  turn++;
+  $$("#side a.m").forEach((a) => a.classList.toggle("on", a.hash === "#" + k));
+  $("#side").classList.remove("open");
+  pane().innerHTML = "<p>লোড হচ্ছে...</p>";
+  try { await V[k](); }
+  catch (e) { pane().innerHTML = empty("লোড করা যায়নি: " + esc(e.message) + "<br>Supabase-এ update-3.sql চালানো হয়েছে কিনা দেখুন।"); }
+}
+
+async function start() {
+  M = await me();
+  if (!M) return location.replace("index.html");
+  if (!ADMIN.includes(M.profile.role)) { $("#side").remove(); pane().innerHTML = empty(`${esc(M.user.email)} অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।`, '<button class="btn" id="out">অন্য অ্যাকাউন্টে লগইন</button>'); $("#out").onclick = logout; return; }
+  $("#side").innerHTML = `<a class="logo" href="#home"><i>প</i>অ্যাডমিন</a>${MENU.map(([k, l]) => `<a class="m" href="#${k}"><span>${l}</span></a>`).join("")}<a class="m" href="../index.html" target="_blank">🌐 ওয়েবসাইট</a><a class="m" href="#" id="out">🚪 লগআউট</a>`;
+  $("#out").onclick = (e) => { e.preventDefault(); logout(); };
+  $("#burger").onclick = (e) => { e.stopPropagation(); $("#side").classList.toggle("open"); };
+  pane().onclick = () => $("#side").classList.remove("open");
+  addEventListener("hashchange", route); route(); badges();
+}
+async function logout() { await sb.auth.signOut(); location.replace("index.html"); }
+addEventListener("DOMContentLoaded", start);
