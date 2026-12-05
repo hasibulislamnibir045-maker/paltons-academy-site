@@ -42,16 +42,20 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 // সব পাবলিক পেজের হেডার ও ফুটার
 (function chrome() {
   const h = $("#hdr"); if (!h) return;
-  h.innerHTML = `<div class="wrap bar"><a class="logo" href="index.html"><i>প</i>পল্টন’স <span>একাডেমি</span></a><button class="burger" id="burger" aria-label="মেনু">☰</button>
-<nav id="nav"><a href="index.html#courses">কোর্স</a><a href="dashboard.html#exams">পরীক্ষা</a><a href="apply.html">ভর্তি আবেদন</a><a href="index.html#contact">যোগাযোগ</a><a class="btn sm" id="authLink" href="login.html">লগইন</a></nav></div>`;
-  $("#burger").onclick = () => $("#nav").classList.toggle("open");
-  $("#nav").onclick = () => $("#nav").classList.remove("open");
+  h.innerHTML = `<div class="wrap bar"><a class="logo" href="index.html"><i>প</i>পল্টন’স <span>একাডেমি</span></a><button class="burger" id="burger" aria-label="মেনু" aria-expanded="false">☰</button>
+<nav id="nav"><a href="index.html">হোম</a><div class="drop"><a href="courses.html" aria-haspopup="true">কোর্সসমূহ ▾</a><div><a href="wing.html?w=job">💼 জব উইং<small>BCS, প্রাইমারি, NTRCA, ব্যাংক</small></a><a href="wing.html?w=nursing">🩺 নার্সিং উইং<small>BSc, ডিপ্লোমা, মিডওয়াইফারি</small></a><a href="courses.html">📚 সব কোর্স দেখুন</a></div></div>
+<a href="dashboard.html#exams">পরীক্ষা</a><a href="index.html#routine">ক্যালেন্ডার</a><a href="apply.html">ভর্তি আবেদন</a><a href="#contact">যোগাযোগ</a><a class="btn sm" id="authLink" href="login.html">লগইন</a></nav></div>`;
+  $("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
+  $("#nav").onclick = (e) => { if (e.target.closest("a")) $("#nav").classList.remove("open"); };
   sb.auth.getSession().then(({ data }) => { if (data.session) { $("#authLink").textContent = "আমার প্রোফাইল"; $("#authLink").href = "dashboard.html"; } });
-  const f = $("#ftr"); if (!f) return;
+  const f = $("footer#contact"); if (!f) return;
   settings().then((s) => {
     const wa = String(s.whatsapp || "").replace(/\D/g, "");
-    f.innerHTML = `<div class="wrap"><b>${esc(s.academy_name || "পল্টন’স একাডেমি")}</b><p>পরিচালনায়: পল্টন’স জব কেয়ার ও এবিসি নার্সিং কোচিং</p>
-<p>${[s.phone && "ফোন: " + esc(s.phone), s.contact_email && "ইমেইল: " + esc(s.contact_email), s.address && "ঠিকানা: " + esc(s.address)].filter(Boolean).join(" · ")}</p></div>`
+    const social = [["facebook", "Facebook"], ["youtube", "YouTube"]].filter(([k]) => url(s[k])).map(([k, n]) => `<a href="${esc(s[k])}" target="_blank" rel="noopener">${n}</a>`).join("");
+    f.innerHTML = `<div class="wrap fgrid"><div><b>${esc(s.academy_name || "পল্টন’স একাডেমি")}</b><p>পরিচালনায়: পল্টন’স জব কেয়ার ও এবিসি নার্সিং কোচিং</p><p class="social">${social}</p></div>
+<div><h4>কোর্সসমূহ</h4><a href="wing.html?w=job">জব উইং</a><a href="wing.html?w=nursing">নার্সিং উইং</a><a href="courses.html">সব কোর্স</a></div>
+<div><h4>সহায়তা</h4><a href="apply.html">ভর্তি আবেদন</a><a href="login.html">লগইন</a><a href="dashboard.html">আমার প্রোফাইল</a></div>
+<div><h4>যোগাযোগ</h4>${[s.phone && "📞 " + esc(s.phone), s.contact_email && "✉️ " + esc(s.contact_email), s.address && "📍 " + esc(s.address)].filter(Boolean).map((x) => `<p>${x}</p>`).join("") || "<p>শীঘ্রই যোগ হবে</p>"}</div></div>`
       + (wa ? `<a class="fab" href="https://wa.me/${wa.startsWith("88") ? wa : "88" + wa}" target="_blank" rel="noopener" aria-label="WhatsApp">চ্যাট</a>` : "");
   });
 })();
