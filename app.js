@@ -3,22 +3,34 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const bn = (n) => Number(n).toLocaleString("bn-BD");
 const ytId = (u) => (String(u || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
+const embed = (u) => {
+  const y = ytId(u); if (y) return "https://www.youtube-nocookie.com/embed/" + y + "?rel=0";
+  const m = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/.exec(u || ""); return m ? "https://drive.google.com/file/d/" + m[1] + "/preview" : "";
+};
+const toast = (m) => { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 sb.auth.getSession().then(({ data }) => {
   const a = $("#authLink");
   if (a && data.session) { a.textContent = "ড্যাশবোর্ড"; a.href = "dashboard.html"; }
 });
+if ($("#mt")) $("#mt").onclick = () => $("nav.main").classList.toggle("open");
+
+// হিরোর OMR বৃত্ত
+const omr = $("#omr");
+if (omr) {
+  omr.innerHTML = "<i></i>".repeat(216);
+  if (!calm) setInterval(() => { for (let k = 0; k < 4; k++) omr.children[(Math.random() * 216) | 0].classList.toggle("on"); }, 500);
+}
 
 const show = (id, html) => { const s = $(id); if (s && html) { s.querySelector(".list").innerHTML = html; s.hidden = false; } };
 
-// নোটিশ
 if ($("#noticeBar")) sb.from("notices").select("title").eq("is_published", true).order("created_at", { ascending: false }).limit(5)
   .then(({ data }) => { if (data?.length) $("#noticeBar").textContent = "নোটিশ: " + data.map((n) => n.title).join("  |  "); });
 
-// কোর্স
 const grid = $("#courseGrid");
 if (grid) (async () => {
-  const { data, error } = await sb.from("courses").select("title,short_description,duration,price,discount_price,thumbnail_url,wings(name)")
+  const { data, error } = await sb.from("courses").select("id,title,short_description,duration,price,discount_price,thumbnail_url,wings(name)")
     .eq("status", "published").order("created_at", { ascending: false });
   const real = !error && data && data.length;
   const rows = real ? data : [
@@ -27,19 +39,17 @@ if (grid) (async () => {
     { title: "নার্সিং ভর্তি প্রস্তুতি", short_description: "জীববিজ্ঞান, রসায়ন, ইংরেজি ও ফাইনাল মডেল টেস্ট।", duration: "৩ মাস", wings: { name: "Nursing Wing" } },
   ];
   grid.innerHTML = rows.map((c) => {
-    const w = c.wings?.name || "";
-    const fee = !real ? "<b>ফি জানতে যোগাযোগ করুন</b>" : c.discount_price ? `<span><s>৳${bn(c.price)}</s> <b>৳${bn(c.discount_price)}</b></span>` : `<b>৳${bn(c.price)}</b>`;
-    const th = c.thumbnail_url ? `<img class="th" src="${esc(c.thumbnail_url)}" alt="" loading="lazy">` : `<div class="th"></div>`;
-    return `<article class="course">${th}<span class="tag ${w.startsWith("Nurs") ? "nu" : ""}">${esc(w)}</span><h3>${esc(c.title)}</h3><p>${esc(c.short_description)}</p><div class="meta"><span>${esc(c.duration)}</span>${fee}</div><a class="btn n" href="apply.html">ভর্তি হন</a></article>`;
+    const w = c.wings?.name || "", fee = c.discount_price ?? c.price ?? 0;
+    const price = !real ? "<b>শীঘ্রই</b>" : fee <= 0 ? "<b>ফ্রি</b>" : c.discount_price ? `<span><s>৳${bn(c.price)}</s> <b>৳${bn(fee)}</b></span>` : `<b>৳${bn(fee)}</b>`;
+    const img = c.thumbnail_url ? `<img class="th" src="${esc(c.thumbnail_url)}" alt="" loading="lazy">` : `<div class="th"></div>`;
+    return `<a class="course" href="${real ? "course.html?id=" + c.id : "#courses"}"><div class="thw">${img}<span class="pb">${!real ? "নমুনা" : fee <= 0 ? "ফ্রি" : "পেইড"}</span></div><div class="body"><span class="tag ${w.startsWith("Nurs") ? "nu" : ""}">${esc(w)}</span><h3>${esc(c.title)}</h3><p>${esc(c.short_description)}</p><div class="meta"><span>${esc(c.duration)}</span>${price}</div></div></a>`;
   }).join("");
   if (!real) $("#sampleNote").hidden = false;
 })();
 
-// শিক্ষক
 if ($("#teachers")) sb.from("teachers").select("name,qualification,photo_url").eq("is_active", true).order("sort_order")
   .then(({ data }) => show("#teachers", data?.length && data.map((t) => `<div class="tc">${t.photo_url ? `<img class="av" src="${esc(t.photo_url)}" alt="" loading="lazy">` : `<div class="av">${esc(t.name[0])}</div>`}<h3>${esc(t.name)}</h3><p>${esc(t.qualification)}</p></div>`).join("")));
 
-// রিভিউ (YouTube Unlisted embed)
 if ($("#reviews")) sb.from("testimonials").select("student_name,course_name,text,video_url").eq("is_published", true).order("created_at", { ascending: false })
   .then(({ data }) => show("#reviews", data?.length && data.map((r) => {
     const id = ytId(r.video_url);
@@ -47,7 +57,6 @@ if ($("#reviews")) sb.from("testimonials").select("student_name,course_name,text
     return `<article class="rc">${v}<div><h3>${esc(r.student_name)}</h3><small>${esc(r.course_name)}</small><p>${esc(r.text)}</p></div></article>`;
   }).join("")));
 
-// হিরোর নমুনা MCQ
 const quiz = $("#quiz");
 if (quiz) {
   const Q = [
