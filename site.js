@@ -1,0 +1,50 @@
+// হোম, উইং ও কোর্স পেজের যৌথ অংশ
+const WINGS = {
+  job: { name: "Job Wing", bn: "জব উইং", match: "Job", icon: "💼", text: "সরকারি ও বেসরকারি চাকরির পূর্ণ প্রস্তুতি", items: ["BCS", "প্রাইমারি শিক্ষক", "NTRCA", "ব্যাংক জব", "মন্ত্রণালয়ের চাকরি"] },
+  nursing: { name: "Nursing Wing", bn: "নার্সিং উইং", match: "Nurs", icon: "🩺", text: "নার্সিং ও মিডওয়াইফারি ভর্তি প্রস্তুতি", items: ["BSc নার্সিং", "ডিপ্লোমা নার্সিং", "মিডওয়াইফারি", "ভর্তি প্রস্তুতি"] },
+};
+const inWing = (c, k) => String(c.wings?.name || "").startsWith(WINGS[k].match);
+const wingCards = (courses) => Object.entries(WINGS).map(([k, w]) => `<a class="wing ${k} rv" href="wing.html?w=${k}"><span class="wi">${w.icon}</span><h3>${w.bn}</h3><p>${w.text}</p>
+<ul>${w.items.map((i) => `<li>${i}</li>`).join("")}</ul><b class="go">${courses ? bn(courses.filter((c) => inWing(c, k)).length) + "টি কোর্স · " : ""}ভেতরে যান →</b></a>`).join("");
+const allCourses = () => sb.from("courses").select("id,title,short_description,duration,price,discount_price,thumbnail_url,wing_id,wings(name)").eq("status", "published").order("created_at", { ascending: false });
+const card = (c) => {
+  const off = c.discount_price > 0 && c.price > c.discount_price ? Math.round((1 - c.discount_price / c.price) * 100) : 0;
+  return courseCard(c, `<span class="chip ${fee(c) ? "wait" : "ok"}">${!fee(c) ? "ফ্রি" : off ? bn(off) + "% ছাড়" : "পেইড"}</span>`,
+    `<span>${esc(c.duration)}</span>${priceHtml(c)}<span class="btn o sm cta">বিস্তারিত দেখুন →</span>`);
+};
+
+// স্ক্রল করলে ভেসে ওঠা
+const seen = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { threshold: .08 }) : null;
+const reveal = () => $$(".rv:not(.in)").forEach((el) => seen ? seen.observe(el) : el.classList.add("in"));
+
+async function calendar(el, wingId) {
+  const [ev, ex] = await Promise.all([sb.from("events").select("title,event_date,event_time,kind,wing_id").eq("is_published", true), sb.rpc("exam_schedule")]);
+  const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const ICON = { class: "🎬", exam: "📝", notice: "📢", holiday: "🌴" };
+  const items = [
+    ...(ev.data || []).map((e) => ({ d: e.event_date, t: e.title, time: e.event_time || "", kind: e.kind, wing: e.wing_id })),
+    ...(ex.data || []).map((x) => ({ d: key(new Date(x.starts_at)), t: x.title, time: new Date(x.starts_at).toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }), kind: "exam", wing: x.wing_id, href: "exam.html?id=" + x.id })),
+  ].filter((i) => !wingId || !i.wing || i.wing === wingId).sort((a, b) => a.d.localeCompare(b.d));
+  const today = key(new Date());
+  let month = new Date(new Date().getFullYear(), new Date().getMonth(), 1), picked = null;
+  const row = (i) => `<${i.href ? `a href="${i.href}"` : "div"} class="ev ${i.kind}"><i>${ICON[i.kind] || "📌"}</i><span><b>${esc(i.t)}</b><small>${new Date(i.d + "T00:00").toLocaleDateString("bn-BD", { weekday: "short", day: "numeric", month: "long" })} ${esc(i.time)}</small></span></${i.href ? "a" : "div"}>`;
+  function draw() {
+    const y = month.getFullYear(), m = month.getMonth(), lead = (month.getDay() + 1) % 7, days = new Date(y, m + 1, 0).getDate(); // সপ্তাহ শুরু শনিবার
+    let cells = "<span></span>".repeat(lead);
+    for (let n = 1; n <= days; n++) {
+      const k = key(new Date(y, m, n)), has = items.filter((i) => i.d === k);
+      cells += `<button class="${k === today ? "today " : ""}${k === picked ? "pick " : ""}${has.length ? "has " + has[0].kind : ""}" data-d="${k}" aria-label="${k}${has.length ? ", " + has.length + " টি আয়োজন" : ""}">${bn(n)}</button>`;
+    }
+    const list = picked ? items.filter((i) => i.d === picked) : items.filter((i) => i.d >= today).slice(0, 5);
+    el.innerHTML = `<div class="calbox"><div class="calh"><button data-m="-1" aria-label="আগের মাস">‹</button><b>${month.toLocaleDateString("bn-BD", { month: "long", year: "numeric" })}</b><button data-m="1" aria-label="পরের মাস">›</button></div>
+<div class="calg">${["শনি", "রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র"].map((d) => `<em>${d}</em>`).join("")}${cells}</div></div>
+<div class="agenda"><h3>${picked ? "ওই দিনের আয়োজন" : "সামনের ক্লাস ও পরীক্ষা"}</h3>${list.length ? list.map(row).join("") : empty(picked ? "ওই দিন কিছু নেই।" : "নতুন রুটিন শীঘ্রই জানানো হবে।")}</div>`;
+  }
+  el.onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.m) { month = new Date(month.getFullYear(), month.getMonth() + +b.dataset.m, 1); picked = null; }
+    else picked = picked === b.dataset.d ? null : b.dataset.d;
+    draw();
+  };
+  draw();
+}

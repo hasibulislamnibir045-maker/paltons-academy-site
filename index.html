@@ -1,15 +1,25 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>পল্টন’স একাডেমি | চাকরি ও নার্সিং প্রস্তুতি</title><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="app.css"></head>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>পল্টন’স একাডেমি | চাকরি ও নার্সিং প্রস্তুতি</title><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="home.css"></head>
 <body>
 <header id="hdr"></header>
-<div class="note" id="noticeBar" style="margin:0;border-radius:0;text-align:center" hidden></div>
-<section class="hero"><div class="wrap"><div><h1 id="heroTitle">স্বপ্ন হোক বাস্তব, প্রস্তুতি হোক নির্ভুল।</h1>
+<div class="ticker" id="ticker" hidden><b>📢 নোটিশ</b><div><span></span></div></div>
+<section class="hx"><i class="blob b1"></i><i class="blob b2"></i><div class="wrap">
+<div class="hxt"><h1 id="heroTitle"><em>স্বপ্ন হোক বাস্তব,</em><br>প্রস্তুতি হোক নির্ভুল।</h1>
 <p id="heroSub">চাকরি ও নার্সিং ভর্তি প্রস্তুতির জন্য কোর্স, মডেল টেস্ট আর অভিজ্ঞ শিক্ষক, সব এক জায়গায়।</p>
-<div class="row-btns"><a class="btn o" href="#courses">কোর্স দেখুন</a><a class="btn g" href="dashboard.html#exams">পরীক্ষা দিন</a></div></div>
-<div class="card quiz" id="quiz" aria-live="polite"></div></div></section>
-<div class="wrap quick"><a href="#courses"><b>📚</b>কোর্স</a><a href="dashboard.html#exams"><b>📝</b>লাইভ ও মডেল টেস্ট</a><a href="dashboard.html#results"><b>🏆</b>আমার ফলাফল</a><a href="apply.html"><b>🎓</b>ভর্তি আবেদন</a></div>
-<section class="sec" id="courses"><div class="wrap"><h2>আমাদের কোর্স</h2><p class="sub">কোর্সে ক্লিক করে বিস্তারিত ও ফ্রি ক্লাস দেখুন।</p><div class="chips" id="filters"></div><div class="grid" id="courseGrid"><p>লোড হচ্ছে...</p></div></div></section>
-<section class="sec" id="teachers" hidden><div class="wrap"><h2>আমাদের শিক্ষক</h2><div class="grid list"></div></div></section>
-<section class="sec" id="reviews" hidden><div class="wrap"><h2>শিক্ষার্থীদের কথা</h2><div class="grid list"></div></div></section>
+<div class="row-btns"><a class="btn o" href="courses.html">কোর্স দেখুন →</a><a class="btn g" href="dashboard.html#exams">পরীক্ষা দিন</a></div></div>
+<div class="portrait"><div class="ring"></div><div class="photo" id="sirPhoto"><span>প</span></div>
+<span class="float f1">📝 মডেল টেস্ট</span><span class="float f2">💼 চাকরি</span><span class="float f3">🩺 নার্সিং</span>
+<div class="nameplate"><b id="sirName">পল্টন স্যার</b><small id="sirTitle">পরিচালক, পল্টন’স একাডেমি</small></div></div></div></section>
+<nav class="wrap tiles" aria-label="দ্রুত লিংক"><a href="wing.html?w=job" style="--c:#2563eb;--d:0ms"><i>💼</i><b>জব উইং</b></a><a href="wing.html?w=nursing" style="--c:#059669;--d:70ms"><i>🩺</i><b>নার্সিং উইং</b></a><a href="dashboard.html#exams" style="--c:#7c3aed;--d:140ms"><i>📝</i><b>মডেল টেস্ট</b></a><a href="courses.html" style="--c:#ea580c;--d:210ms"><i>📚</i><b>সব কোর্স</b></a><a href="#routine" style="--c:#db2777;--d:280ms"><i>📅</i><b>ক্যালেন্ডার</b></a><a href="apply.html" style="--c:#0d9488;--d:350ms"><i>🎓</i><b>ভর্তি আবেদন</b></a></nav>
+<section class="sec" id="wings"><div class="wrap"><div class="stitle rv"><h2>আমাদের <em>দুটি উইং</em></h2><p>আপনার লক্ষ্য বেছে নিন।</p></div><div class="wings" id="wingCards"></div></div></section>
+<section class="sec tint" id="courses"><div class="wrap"><div class="head"><div class="stitle rv"><h2>জনপ্রিয় <em>কোর্সসমূহ</em></h2></div><div class="acts"><button class="arrow" data-slide="-1" aria-label="আগের">‹</button><button class="arrow" data-slide="1" aria-label="পরের">›</button><a class="btn sm" href="courses.html">সব কোর্স →</a></div></div>
+<div class="chips" id="filters"></div><div class="track" id="courseGrid"><p>লোড হচ্ছে...</p></div></div></section>
+<section class="sec"><div class="wrap" id="rows"></div></section>
+<section class="sec tint" id="sir" hidden><div class="wrap sirmsg rv"><img id="sirFace" alt="" hidden><blockquote id="sirQuote"></blockquote><b id="sirBy"></b></div></section>
+<section class="sec" id="teachers" hidden><div class="wrap"><div class="stitle rv"><h2>আমাদের অভিজ্ঞ <em>শিক্ষকবৃন্দ</em></h2></div></div><div class="marquee"><div id="teacherTrack"></div></div></section>
+<section class="sec tint"><div class="wrap"><div class="stitle rv"><h2>কেন <em>পল্টন’স একাডেমি?</em></h2></div><div class="why"><div class="rv"><i>📝</i><b>কোর্সভিত্তিক পরীক্ষা</b><small>টাইমার ও নেগেটিভ মার্কিংসহ মডেল টেস্ট</small></div><div class="rv"><i>⚡</i><b>তাৎক্ষণিক ফলাফল</b><small>জমা দিলেই নম্বর, সঠিক উত্তর ও ব্যাখ্যা</small></div><div class="rv"><i>🏆</i><b>মেধা তালিকা</b><small>নিজের অবস্থান যাচাই করুন</small></div><div class="rv"><i>🎬</i><b>ফ্রি প্রিভিউ ক্লাস</b><small>ভর্তির আগেই ক্লাস দেখে নিন</small></div><div class="rv"><i>📄</i><b>নোট ও PDF</b><small>ক্লাসের সাথে পড়ার উপকরণ</small></div><div class="rv"><i>📈</i><b>অগ্রগতি হিসাব</b><small>কতটুকু পড়া হলো এক নজরে</small></div></div></div></section>
+<section class="sec" id="routine"><div class="wrap"><div class="stitle rv"><h2>একাডেমিক <em>ক্যালেন্ডার</em></h2><p>ক্লাস, পরীক্ষা ও নোটিশের তারিখ।</p></div><div class="cal rv" id="cal"></div></div></section>
+<section class="sec tint" id="reviews" hidden><div class="wrap"><div class="stitle rv"><h2>শিক্ষার্থীরা <em>যা বলছে</em></h2></div><div class="grid"></div></div></section>
+<section class="sec" id="free" hidden><div class="wrap"><div class="stitle rv"><h2>ফ্রি ক্লাস <em>দেখে নিন</em></h2></div><div class="two"><div class="player" id="fcPlayer"></div><div class="fclist" id="fcList"></div></div></div></section>
 <footer id="contact"></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="lib.js"></script><script src="home.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="lib.js"></script><script src="site.js"></script><script src="home.js"></script></body></html>

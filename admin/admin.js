@@ -1,4 +1,4 @@
-const MENU = [["home", "📊 ড্যাশবোর্ড"], ["courses", "📚 কোর্স"], ["lessons", "🎬 ক্লাস / লেসন"], ["exams", "📝 পরীক্ষা"], ["payments", "💳 ভর্তি ও পেমেন্ট"], ["admissions", "📥 আবেদন"], ["students", "🎓 শিক্ষার্থী"], ["teachers", "👨‍🏫 শিক্ষক"], ["testimonials", "💬 রিভিউ"], ["notices", "📢 নোটিশ"], ["settings", "⚙️ সেটিংস"]];
+const MENU = [["home", "📊 ড্যাশবোর্ড"], ["courses", "📚 কোর্স"], ["lessons", "🎬 ক্লাস / লেসন"], ["exams", "📝 পরীক্ষা"], ["payments", "💳 ভর্তি ও পেমেন্ট"], ["admissions", "📥 আবেদন"], ["students", "🎓 শিক্ষার্থী"], ["teachers", "👨‍🏫 শিক্ষক"], ["testimonials", "💬 রিভিউ"], ["notices", "📢 নোটিশ"], ["events", "📅 ক্যালেন্ডার"], ["settings", "⚙️ সেটিংস"]];
 const V = {}; // প্রতিটি পেজ
 let M, turn = 0;
 const pane = () => $("#pane");
@@ -112,6 +112,13 @@ V.testimonials = () => crud({ table: "testimonials", title: "রিভিউ", n
   fields: [["student_name", "শিক্ষার্থীর নাম *"], ["course_name", "কোর্সের নাম"], ["video_url", "YouTube ভিডিও লিংক", "url"], ["text", "মতামত", "area"]] });
 V.notices = () => crud({ table: "notices", title: "নোটিশ", name: "title", flag: "is_published", sub: (r) => day(r.created_at), fields: [["title", "শিরোনাম *"], ["body", "বিস্তারিত", "area"]] });
 
+V.events = async () => {
+  const wings = await q(sb.from("wings").select("id,name"));
+  return crud({ table: "events", title: "ক্যালেন্ডার", name: "title", flag: "is_published", order: "event_date", sub: (r) => `${r.event_date} ${r.event_time || ""}`, defaults: { kind: "class" },
+    fields: [["title", "শিরোনাম *"], ["event_date", "তারিখ *", "date"], ["event_time", "সময় (যেমন সন্ধ্যা ৭টা)"], ["kind", "ধরন", "select", [["class", "ক্লাস"], ["exam", "পরীক্ষা"], ["notice", "নোটিশ"], ["holiday", "ছুটি"]]], ["wing_id", "উইং", "select", [["", "দুই উইং"], ...wings.map((w) => [w.id, w.name])]]],
+    prepare: (o, row) => { if (!o.event_date) { toast("তারিখ দিন", true); throw new Error("date"); } return row ? o : { ...o, is_published: true }; } });
+};
+
 let payFilter = "pending";
 V.payments = async () => {
   const t = turn;
@@ -181,7 +188,7 @@ ${mine.map((e) => `<div class="item"><span>${esc(cm[e.course_id] || "")}</span><
 
 V.settings = async () => {
   const S = await settings();
-  const F = [["academy_name", "একাডেমির নাম"], ["phone", "ফোন"], ["whatsapp", "WhatsApp নম্বর (01...)"], ["contact_email", "ইমেইল", "email"], ["bkash_number", "bKash নম্বর (Send Money)"], ["address", "ঠিকানা"], ["hero_title", "হোমপেজের বড় শিরোনাম"], ["hero_sub", "হোমপেজের ছোট লেখা", "area"]];
+  const F = [["academy_name", "একাডেমির নাম"], ["phone", "ফোন"], ["whatsapp", "WhatsApp নম্বর (01...)"], ["contact_email", "ইমেইল", "email"], ["bkash_number", "bKash নম্বর (Send Money)"], ["address", "ঠিকানা"], ["hero_title", "হোমপেজের বড় শিরোনাম"], ["hero_sub", "হোমপেজের ছোট লেখা", "area"], ["sir_name", "স্যারের নাম"], ["sir_title", "স্যারের পদবি / পরিচয়"], ["sir_photo_url", "স্যারের ছবির লিংক (https://...)", "url"], ["sir_message", "স্যারের বাণী (দিলে হোমপেজে দেখাবে)", "area"], ["facebook", "Facebook পেজ লিংক", "url"], ["youtube", "YouTube চ্যানেল লিংক", "url"]];
   pane().innerHTML = `<h1>সেটিংস</h1><form class="card" id="sf"><div class="fields">${F.map((f) => field(f, S[f[0]])).join("")}</div><button class="btn" style="margin-top:14px">সেভ করুন</button></form>
 <form class="card qcard" id="wf"><h3>অ্যাডমিন পাসওয়ার্ড বদলান</h3><label for="w1">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="w1" type="password" autocomplete="new-password"><button class="btn g" style="margin-top:12px">আপডেট</button></form>`;
   $("#sf").onsubmit = async (e) => {
