@@ -59,3 +59,31 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
       + (wa ? `<a class="fab" href="https://wa.me/${wa.startsWith("88") ? wa : "88" + wa}" target="_blank" rel="noopener" aria-label="WhatsApp">চ্যাট</a>` : "");
   });
 })();
+
+// ক্লিক ফিডব্যাক: ঢেউ, হালকা ভাইব্রেশন, আর পেজ বদলানোর সময় উপরে লোডিং দাগ (সব পেজে)
+(function feedback() {
+  const HIT = "a[href], button, summary, label.ck, input[type=checkbox], input[type=radio], select";
+  addEventListener("touchstart", () => {}, { passive: true }); // iPhone-এ :active চালু রাখতে
+  const stop = () => $$(".loadbar").forEach((b) => b.remove());
+  addEventListener("pageshow", stop); // ব্যাক বাটনে ফিরলে দাগ সরাও
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest(HIT);
+    if (!el || el.disabled) return;
+    const box = el.getBoundingClientRect();
+    const dot = document.createElement("span");
+    dot.className = "tap";
+    dot.style.left = (e.clientX || box.left + box.width / 2) + "px"; // কিবোর্ডে চাপলে মাঝখানে
+    dot.style.top = (e.clientY || box.top + box.height / 2) + "px";
+    document.body.appendChild(dot);
+    setTimeout(() => dot.remove(), 550);
+    if (navigator.vibrate && matchMedia("(pointer:coarse)").matches) navigator.vibrate(12);
+    if (el.tagName !== "A" || el.target === "_blank" || el.hasAttribute("download") || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const to = new URL(el.href, location.href);
+    if (to.origin !== location.origin || (to.pathname === location.pathname && to.search === location.search)) return;
+    stop();
+    const bar = document.createElement("div");
+    bar.className = "loadbar";
+    document.body.appendChild(bar);
+    setTimeout(stop, 8000);
+  }, true);
+})();

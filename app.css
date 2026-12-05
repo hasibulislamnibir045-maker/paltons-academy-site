@@ -112,3 +112,13 @@ footer{background:#0f1533;color:#c3cbe6;padding:30px 0;margin-top:44px;font-size
 .drop:hover>div,.drop:focus-within>div{display:block}.drop>div a{display:block;padding:9px 12px;border-radius:10px}.drop>div a:hover{background:var(--soft)}.drop small{display:block;color:var(--mute);font-size:13px}
 footer{background:linear-gradient(160deg,#172a6e,#0b1340)}.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:22px}.fgrid h4{color:#fff;margin-bottom:6px}.fgrid a{display:block}.social{display:flex;gap:14px}
 @media(max-width:860px){.drop>div{display:block;position:static;box-shadow:none;border:0;padding:4px 0 0 12px;min-width:0}.fgrid{grid-template-columns:1fr 1fr}}
+/* ক্লিক ফিডব্যাক */
+a,button,summary{-webkit-tap-highlight-color:transparent}
+button,.btn,.pill,.item,.opt,.course,.wing,.stat,.tiles a,.quick a,.palette a,nav a,aside a.m,summary,.fab,footer a{transition:scale .12s,filter .12s,background-color .2s,box-shadow .2s,transform .25s,opacity .3s}
+:is(button:not(:disabled),a.btn,a.pill,a.item,button.opt,.course,.wing,.stat,.tiles a,.quick a,.palette a,summary,.fab):active{scale:.95;filter:brightness(.92)}
+:is(header nav a,aside a.m,footer a,a.tag):active{opacity:.55}
+.tap{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#f9731666;border:2px solid #f97316;pointer-events:none;z-index:200;animation:tap .5s ease-out forwards}
+@keyframes tap{from{scale:.2;opacity:1}to{scale:1.7;opacity:0}}
+.loadbar{position:fixed;left:0;top:0;height:4px;width:100%;background:linear-gradient(90deg,#f97316,#2563eb);z-index:210;transform-origin:left;animation:load 6s cubic-bezier(.1,.8,.2,1) forwards}
+@keyframes load{from{transform:scaleX(.05)}to{transform:scaleX(.95)}}
+@media(prefers-reduced-motion:reduce){.tap{display:none}}
