@@ -128,3 +128,11 @@ html{scrollbar-gutter:stable}
 header#hdr{min-height:63px}.adm main{min-height:100vh}
 /* টাচ স্ক্রিনে চাপ দিলে কার্ড যেন না নড়ে */
 @media(hover:none){.btn:hover,.course:hover,.wing.in:hover,.tiles a:hover{transform:none}}
+/* পেজ বদল নরমভাবে (যে ব্রাউজার সমর্থন করে) */
+@view-transition{navigation:auto}
+header#hdr{view-transition-name:site-header}
+::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.18s}
+html{scroll-behavior:auto}
+main#app,#app{min-height:85vh}#pane{min-height:70vh}#who{min-height:104px}
+body>main{min-height:calc(100vh - 63px)}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}

@@ -77,3 +77,15 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
       + (wa ? `<a class="fab" href="https://wa.me/${wa.startsWith("88") ? wa : "88" + wa}" target="_blank" rel="noopener" aria-label="WhatsApp">চ্যাট</a>` : "");
   });
 })();
+
+// অন্য পেজ থেকে #ক্যালেন্ডার ইত্যাদিতে এলে, তথ্য লোড শেষ না হওয়া পর্যন্ত ঠিক জায়গায় ধরে রাখে
+(function holdAnchor() {
+  const id = location.hash.slice(1), el = id && document.getElementById(id);
+  if (!el || !("ResizeObserver" in window)) return;
+  const go = () => el.scrollIntoView({ behavior: "instant", block: "start" });
+  const watch = new ResizeObserver(go);
+  const done = () => watch.disconnect();
+  watch.observe(document.body); go();
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((t) => addEventListener(t, done, { once: true, passive: true })); // ব্যবহারকারী নিজে নড়ালে ছেড়ে দেয়
+  setTimeout(done, 4000);
+})();
