@@ -47,6 +47,24 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 <a href="dashboard.html#exams">পরীক্ষা</a><a href="index.html#routine">ক্যালেন্ডার</a><a href="apply.html">ভর্তি আবেদন</a><a href="#contact">যোগাযোগ</a><a class="btn sm" id="authLink" href="login.html">লগইন</a></nav></div>`;
   $("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
   $("#nav").onclick = (e) => { if (e.target.closest("a")) $("#nav").classList.remove("open"); };
+  // কোন মেনুতে আছেন তা রঙ ও বোল্ড দিয়ে দেখানো
+  const mark = (picked) => {
+    const page = location.pathname.split("/").pop() || "index.html";
+    const links = $$("#nav a:not(.btn)");
+    let on = picked;
+    if (!on) {
+      const find = (h) => links.find((x) => x.getAttribute("href") === h);
+      on = find(page + location.search + location.hash) || find(page + location.hash) || find(location.hash) || find(page + location.search) || find(page)
+        || (["course.html", "wing.html"].includes(page) ? find("courses.html") : page === "exam.html" ? find("dashboard.html#exams") : null);
+    }
+    links.forEach((x) => x.classList.toggle("on", x === on));
+    $(".drop > a").classList.toggle("on", !!on?.closest(".drop"));
+  };
+  mark();
+  addEventListener("hashchange", () => mark());
+  addEventListener("pageshow", () => mark());
+  $("#nav").addEventListener("click", (e) => { const x = e.target.closest("a:not(.btn)"); if (x) mark(x); });
+  $("footer#contact")?.addEventListener("click", (e) => { if (e.target.closest("a")) setTimeout(mark); });
   sb.auth.getSession().then(({ data }) => { if (data.session) { $("#authLink").textContent = "আমার প্রোফাইল"; $("#authLink").href = "dashboard.html"; } });
   const f = $("footer#contact"); if (!f) return;
   settings().then((s) => {
