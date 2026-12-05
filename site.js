@@ -6,11 +6,16 @@ const WINGS = {
 const inWing = (c, k) => String(c.wings?.name || "").startsWith(WINGS[k].match);
 const wingCards = (courses) => Object.entries(WINGS).map(([k, w]) => `<a class="wing ${k} rv" href="wing.html?w=${k}"><span class="wi">${w.icon}</span><h3>${w.bn}</h3><p>${w.text}</p>
 <ul>${w.items.map((i) => `<li>${i}</li>`).join("")}</ul><b class="go">${courses ? bn(courses.filter((c) => inWing(c, k)).length) + "টি কোর্স · " : ""}ভেতরে যান →</b></a>`).join("");
-const allCourses = () => sb.from("courses").select("id,title,short_description,duration,price,discount_price,thumbnail_url,wing_id,wings(name)").eq("status", "published").order("created_at", { ascending: false });
+const overview = () => sb.rpc("public_overview").then((r) => r.data || {});
+const allCourses = async () => {
+  const [r, o] = await Promise.all([sb.from("courses").select("id,title,short_description,duration,price,discount_price,thumbnail_url,wing_id,wings(name)").eq("status", "published").order("created_at", { ascending: false }), overview()]);
+  return { data: r.data?.map((c) => ({ ...c, o: o[c.id] })), error: r.error };
+};
+const counts = (o) => o ? `<span class="counts">🎬 ${bn(o.done)}${o.total ? "/" + bn(o.total) : ""} ক্লাস · 📄 ${bn(o.notes)} নোট · 📝 ${bn(o.exams.length)} পরীক্ষা · 👥 ${bn(o.students)} জন</span>` : "";
 const card = (c) => {
   const off = c.discount_price > 0 && c.price > c.discount_price ? Math.round((1 - c.discount_price / c.price) * 100) : 0;
   return courseCard(c, `<span class="chip ${fee(c) ? "wait" : "ok"}">${!fee(c) ? "ফ্রি" : off ? bn(off) + "% ছাড়" : "পেইড"}</span>`,
-    `<span>${esc(c.duration)}</span>${priceHtml(c)}<span class="btn o sm cta">বিস্তারিত দেখুন →</span>`);
+    `${counts(c.o)}<span>${esc(c.duration)}</span>${priceHtml(c)}<span class="btn o sm cta">বিস্তারিত দেখুন →</span>`);
 };
 
 // স্ক্রল করলে ভেসে ওঠা
@@ -18,11 +23,12 @@ const seen = "IntersectionObserver" in window ? new IntersectionObserver((es) =>
 const reveal = () => $$(".rv:not(.in)").forEach((el) => seen ? seen.observe(el) : el.classList.add("in"));
 
 async function calendar(el, wingId) {
-  const [ev, ex] = await Promise.all([sb.from("events").select("title,event_date,event_time,kind,wing_id").eq("is_published", true), sb.rpc("exam_schedule")]);
+  const [ev, ex] = await Promise.all([sb.from("events").select("title,event_date,event_time,kind,wing_id,status").eq("is_published", true), sb.rpc("exam_schedule")]);
   const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const STATE = { changed: " (পরিবর্তিত)", cancelled: " (বাতিল)" };
   const ICON = { class: "🎬", exam: "📝", notice: "📢", holiday: "🌴" };
   const items = [
-    ...(ev.data || []).map((e) => ({ d: e.event_date, t: e.title, time: e.event_time || "", kind: e.kind, wing: e.wing_id })),
+    ...(ev.data || []).map((e) => ({ d: e.event_date, t: e.title + (STATE[e.status] || ""), time: e.event_time || "", kind: e.kind, wing: e.wing_id })),
     ...(ex.data || []).map((x) => ({ d: key(new Date(x.starts_at)), t: x.title, time: new Date(x.starts_at).toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }), kind: "exam", wing: x.wing_id, href: "exam.html?id=" + x.id })),
   ].filter((i) => !wingId || !i.wing || i.wing === wingId).sort((a, b) => a.d.localeCompare(b.d));
   const today = key(new Date());

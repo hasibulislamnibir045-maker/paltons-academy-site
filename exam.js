@@ -5,6 +5,7 @@ async function intro(id) {
   const { data, error } = await sb.rpc("list_exams");
   const x = (data || []).find((e) => e.id === id);
   if (error || !x) return fail(error?.message || "পরীক্ষাটি পাওয়া যায়নি, অথবা এই কোর্সে আপনি যুক্ত নন।");
+  if (x.kind === "written") return written(x);
   const board = (await sb.rpc("leaderboard", { p_exam: id })).data || [];
   app.innerHTML = `<main class="wrap sec" style="max-width:720px"><a class="tag" href="dashboard.html#exams">← সব পরীক্ষা</a><div class="card qcard"><h1>${esc(x.title)}</h1><p class="sub">${esc(x.course || "সবার জন্য ফ্রি")}</p>
 <p>প্রশ্ন: <b>${bn(x.questions)}টি</b> · সময়: <b>${bn(x.duration_min)} মিনিট</b> · ভুল উত্তরে কাটা: <b>${bn(x.negative_mark)}</b>${x.max_attempts ? ` · সুযোগ: <b>${bn(x.used)}/${bn(x.max_attempts)}</b>` : ""}</p>
@@ -17,6 +18,25 @@ ${board.length ? `<div class="card qcard"><h3>🏆 মেধা তালিক�
     if (r.error) { $("#msg").textContent = r.error.message; return; }
     if (r.data.finished) return location.replace("exam.html?result=" + r.data.finished);
     run(r.data);
+  };
+}
+
+async function written(x) {
+  const { data: W, error } = await sb.rpc("get_written", { p_exam: x.id });
+  if (error) return fail(error.message);
+  const m = W.mine, graded = m && m.marks != null;
+  app.innerHTML = `<main class="wrap sec" style="max-width:760px"><a class="tag" href="dashboard.html#exams">← সব পরীক্ষা</a>
+<div class="card qcard"><h1>${esc(W.title)}</h1><p class="sub">লিখিত পরীক্ষা${W.full_marks ? " · পূর্ণমান " + bn(W.full_marks) : ""}${W.ends_at ? " · জমার শেষ সময় " + day(W.ends_at) : ""}</p>
+${W.paper_text ? `<p style="white-space:pre-wrap">${esc(W.paper_text)}</p>` : ""}${url(W.paper_url) ? `<p><a class="btn g" target="_blank" rel="noopener" href="${esc(W.paper_url)}">📄 প্রশ্নপত্র খুলুন</a></p>` : ""}</div>
+${graded ? `<div class="card qcard"><h3>ফলাফল: ${bn(m.marks)}${W.full_marks ? "/" + bn(W.full_marks) : ""}</h3>${m.feedback ? `<p class="note">${esc(m.feedback)}</p>` : ""}<p style="white-space:pre-wrap">${esc(m.answer_text || "")}</p></div>`
+    : W.open ? `<form class="card qcard" id="wf">${m ? '<p class="msg ok">আপনার উত্তর জমা আছে। খাতা দেখার আগ পর্যন্ত বদলাতে পারবেন।</p>' : ""}<label for="at">উত্তর লিখুন</label><textarea id="at" rows="10">${esc(m?.answer_text || "")}</textarea>
+<label for="au">অথবা খাতার ছবি/PDF-এর Google Drive লিংক (Anyone with link)</label><input id="au" type="url" value="${esc(m?.answer_url || "")}"><button class="btn o w" style="margin-top:12px">উত্তর জমা দিন</button></form>`
+    : `<p class="note">${m ? "আপনার উত্তর জমা আছে, খাতা দেখা হলে নম্বর এখানে আসবে।" : "জমা দেওয়ার সময় শেষ।"}</p>`}</main>`;
+  if ($("#wf")) $("#wf").onsubmit = async (e) => {
+    e.preventDefault();
+    const r = await sb.rpc("submit_written", { p_exam: x.id, p_text: $("#at").value, p_url: $("#au").value });
+    if (r.error) return toast(r.error.message, true);
+    toast("উত্তর জমা হয়েছে"); written(x);
   };
 }
 

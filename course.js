@@ -1,8 +1,9 @@
 const id = param("id");
-let C, G, S, M, done = new Set(), exams = [], cur = null;
+let O, C, G, S, M, done = new Set(), exams = [], cur = null;
 
 async function load() {
   const [c, g, s, m] = await Promise.all([sb.from("courses").select("*,wings(name)").eq("id", id).maybeSingle(), sb.rpc("get_course", { p_course: id }), settings(), me()]);
+  O = (await sb.rpc("public_overview")).data?.[id];
   if (!c.data) { $("#app").innerHTML = empty("কোর্স পাওয়া যায়নি।", '<a class="btn" href="index.html#courses">কোর্স তালিকা</a>'); return; }
   C = c.data; G = g.data || { lessons: [] }; S = s; M = m;
   if (M) {
@@ -25,6 +26,18 @@ function sideBox() {
 <p class="msg" id="er"></p><button class="btn o w" id="go">পেমেন্ট জমা দিন</button>`;
 }
 
+function summary() {
+  if (!O) return "";
+  const box = (l, v) => `<div class="stat">${l}<b>${v}</b></div>`;
+  const KIND = { class: "🎬", exam: "📝", notice: "📢", holiday: "🌴" };
+  const STATE = { changed: ["পরিবর্তিত", "wait"], cancelled: ["বাতিল", "bad"] };
+  const head = (t) => `<h2 style="margin-top:22px;font-size:21px">${t}</h2>`;
+  const open = new Set(exams.map((x) => x.id));
+  return `<div class="stats" style="margin-top:16px">${box("ক্লাস হয়েছে", bn(O.done))}${O.total ? box("বাকি আছে", bn(Math.max(0, O.total - O.done))) : ""}${box("নোট", bn(O.notes))}${box("পরীক্ষা", bn(O.exams.length))}${box("শিক্ষার্থী", bn(O.students))}</div>
+${head("ক্লাস রুটিন")}${O.routine.length ? O.routine.map((r) => `<div class="item"><span>${KIND[r.kind] || "📌"} ${esc(r.title)}<small>${new Date(r.date + "T00:00").toLocaleDateString("bn-BD", { weekday: "long", day: "numeric", month: "long" })} ${esc(r.time || "")}</small></span>${STATE[r.status] ? `<span class="chip ${STATE[r.status][1]}">${STATE[r.status][0]}</span>` : ""}</div>`).join("") : empty("রুটিন শীঘ্রই দেওয়া হবে।")}
+${O.exams.length ? head("পরীক্ষাসমূহ") + O.exams.map((x) => { const t = `<span>${open.has(x.id) ? "📝" : "🔒"} ${esc(x.title)}<small>${x.kind === "written" ? "লিখিত" : "MCQ"}${x.starts_at ? " · " + day(x.starts_at) : ""}</small></span>`; return open.has(x.id) ? `<a class="item" href="exam.html?id=${x.id}">${t}<span class="btn sm">পরীক্ষা দিন</span></a>` : `<div class="item">${t}<span class="chip">শুধু ব্যাচের শিক্ষার্থী</span></div>`; }).join("") : ""}`;
+}
+
 function draw() {
   const ls = G.lessons || [];
   if (!ls.some((l) => l.id === cur)) cur = (ls.find((l) => !l.locked && !done.has(l.id)) || ls.find((l) => !l.locked))?.id || null;
@@ -36,7 +49,7 @@ ${L ? `<div class="head" style="margin-top:10px"><b>${esc(L.title)}</b><div clas
 ${G.access && ls.length ? `<div class="progress"><i style="width:${pct}%"></i></div><small>অগ্রগতি ${bn(pct)}%</small>` : ""}
 <h2 style="margin-top:22px;font-size:21px">লেসন (${bn(ls.length)})</h2>
 ${ls.map((l, i) => `<button class="item ${l.id === cur ? "on" : ""}" data-id="${l.id}"><span>${l.locked ? "🔒" : done.has(l.id) ? "✅" : "▶"} ${bn(i + 1)}. ${esc(l.title)}</span>${l.is_preview && !G.access ? '<span class="chip ok">ফ্রি</span>' : ""}</button>`).join("")}
-${exams.length ? `<h2 style="margin-top:22px;font-size:21px">এই কোর্সের পরীক্ষা</h2>` + exams.map((x) => `<a class="item" href="exam.html?id=${x.id}"><span>📝 ${esc(x.title)}<small>${bn(x.questions)}টি প্রশ্ন · ${bn(x.duration_min)} মিনিট</small></span><span class="btn sm">পরীক্ষা দিন</span></a>`).join("") : ""}
+${summary()}
 ${C.description ? `<h2 style="margin-top:22px;font-size:21px">কোর্স সম্পর্কে</h2><p style="white-space:pre-wrap">${esc(C.description)}</p>` : ""}</div>
 <aside class="card side"><div class="price">${priceHtml(C)}</div><p class="sub">${esc(C.duration || "")}</p>${sideBox()}</aside></div>`;
   $$("button.item").forEach((b) => b.onclick = () => {
