@@ -3,7 +3,7 @@ let M, enrolls = [], exams = [], results = [];
 
 const examRow = (x) => {
   const soon = x.starts_at && new Date(x.starts_at) > new Date(), over = x.ends_at && new Date(x.ends_at) < new Date();
-  return `<a class="item" href="exam.html?id=${x.id}"><span>📝 ${esc(x.title)}<small>${esc(x.course || "ফ্রি পরীক্ষা")} · ${bn(x.questions)}টি প্রশ্ন · ${bn(x.duration_min)} মিনিট${soon ? " · শুরু " + day(x.starts_at) : ""}</small></span><span class="chip ${over ? "bad" : soon ? "wait" : "ok"}">${over ? "শেষ" : soon ? "আসছে" : x.used ? "দিয়েছেন" : "চলছে"}</span></a>`;
+  return `<a class="item" href="exam.html?id=${x.id}"><span>📝 ${esc(x.title)}<small>${esc(x.course || "ফ্রি পরীক্ষা")} · ${x.kind === "written" ? "লিখিত পরীক্ষা" : bn(x.questions) + "টি প্রশ্ন · " + bn(x.duration_min) + " মিনিট"}${soon ? " · শুরু " + day(x.starts_at) : ""}</small></span><span class="chip ${over ? "bad" : soon ? "wait" : "ok"}">${over ? "শেষ" : soon ? "আসছে" : x.used ? "দিয়েছেন" : "চলছে"}</span></a>`;
 };
 const resultRow = (r) => `<a class="item" href="exam.html?result=${r.id}"><span>${esc(r.title)}<small>${day(r.at)}</small></span><span class="chip ${r.passed ? "ok" : "bad"}">${bn(r.score)}/${bn(r.total)}</span></a>`;
 const mine = (list) => list.length ? `<div class="grid">${list.map((e) => courseCard({ ...e.courses, id: e.course_id, short_description: "" }, `<span class="chip ${STATUS[e.status]?.[1]}">${STATUS[e.status]?.[0]}</span>`, `<span>${esc(e.courses?.duration || "")}</span><b>${e.status === "active" ? "ক্লাসে যান →" : "দেখুন"}</b>`)).join("")}</div>`

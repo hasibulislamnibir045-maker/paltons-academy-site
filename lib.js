@@ -19,6 +19,8 @@ function toast(m, bad) {
   const t = document.createElement("div"); t.className = "toast" + (bad ? " bad" : ""); t.setAttribute("role", "status"); t.textContent = m;
   document.body.appendChild(t); setTimeout(() => t.remove(), 3600);
 }
+// ভুল লিংকের ছবি ভাঙা আইকন না দেখিয়ে লুকিয়ে যায়
+addEventListener("error", (e) => { if (e.target.tagName === "IMG") e.target.hidden = true; }, true);
 const empty = (t, extra = "") => `<div class="empty"><p>${t}</p>${extra}</div>`;
 const fee = (c) => Number(c.discount_price ?? c.price ?? 0);
 const priceHtml = (c) => fee(c) <= 0 ? "<b>ফ্রি</b>" : `<span>${c.discount_price != null && c.discount_price < c.price ? `<s>৳${bn(c.price)}</s> ` : ""}<b>৳${bn(fee(c))}</b></span>`;
