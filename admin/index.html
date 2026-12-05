@@ -1,1 +1,10 @@
-
+<!doctype html>
+<html lang="en"><head><title>Admin Sign in | Polton's Academy</title><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"><link rel="stylesheet" href="assets/css/admin.css"></head>
+<body><div class="auth"><section class="auth-l"><div style="display:flex;align-items:center;gap:12px"><span class="lg">P</span><b style="color:#fff;font-size:17px">Polton's Academy</b></div>
+<div><h1>Admin Control Center</h1><p>One place to run courses, admissions, exams, the bookstore and finance.</p><ul><li><i class="fa-solid fa-circle-check"></i>Role-based access, protected by Supabase</li><li><i class="fa-solid fa-circle-check"></i>Live overview of students, revenue and applications</li><li><i class="fa-solid fa-circle-check"></i>Built to grow module by module</li></ul></div><small>Authorized staff only.</small></section>
+<section class="auth-r"><div class="box f"><h1 style="font-size:26px">Sign in</h1><p class="mu">Use your admin account to continue.</p>
+<label for="em">Email</label><input id="em" type="email" autocomplete="email" placeholder="admin@example.com"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Your password">
+<div class="err" id="er" hidden></div><button class="btn p" id="go" style="width:100%;justify-content:center;margin-top:18px">Sign in</button>
+<button class="btn" id="gg" style="width:100%;justify-content:center;margin-top:10px"><i class="fa-brands fa-google"></i> Continue with Google</button>
+<p class="hint" style="margin-top:16px"><a href="../index.html" style="color:var(--blue)">Back to website</a></p></div></section></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="../config.js"></script><script src="assets/js/admin-core.js"></script><script src="assets/js/admin-auth.js"></script></body></html>
