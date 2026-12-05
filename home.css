@@ -73,3 +73,10 @@ body{background:#f7faff;overflow-x:hidden}
 .tiles{grid-template-columns:repeat(3,1fr);gap:10px}.tiles i{font-size:28px}.tiles b{font-size:13px}.why{grid-template-columns:1fr 1fr}.track{grid-auto-columns:82%}.track>.empty{grid-column:span 1}.f1{left:-2%}.f2{right:-3%}.f3{left:-3%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.rv{opacity:1;transform:none}.ticker span{padding-left:0}}
 @media(hover:none){.wing.in:hover,.tiles a:hover{transform:none}}
+/* মসৃণ পেজ: খোলার সময় ঝাপসা থেকে ভেসে ওঠা বন্ধ */
+.rv{opacity:1;transform:none;transition:box-shadow .2s}
+.hxt,.portrait,.tiles a,.whero{animation:none}
+/* তথ্য আসার আগেই জায়গা ধরে রাখা, যাতে নিচের অংশ লাফ না দেয় */
+#wingCards{min-height:250px}#courseGrid{min-height:360px;align-content:start}#rows{min-height:560px}#cal{min-height:430px}
+#whero{min-height:310px}
+@media(max-width:860px){#wingCards{min-height:520px}#whero{min-height:420px}#cal{min-height:820px}#courseGrid{min-height:420px}}
