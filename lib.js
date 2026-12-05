@@ -47,24 +47,6 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 <a href="dashboard.html#exams">পরীক্ষা</a><a href="index.html#routine">ক্যালেন্ডার</a><a href="apply.html">ভর্তি আবেদন</a><a href="#contact">যোগাযোগ</a><a class="btn sm" id="authLink" href="login.html">লগইন</a></nav></div>`;
   $("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
   $("#nav").onclick = (e) => { if (e.target.closest("a")) $("#nav").classList.remove("open"); };
-  // কোন মেনুতে আছেন তা রঙ ও বোল্ড দিয়ে দেখানো
-  const mark = (picked) => {
-    const page = location.pathname.split("/").pop() || "index.html";
-    const links = $$("#nav a:not(.btn)");
-    let on = picked;
-    if (!on) {
-      const find = (h) => links.find((x) => x.getAttribute("href") === h);
-      on = find(page + location.search + location.hash) || find(page + location.hash) || find(location.hash) || find(page + location.search) || find(page)
-        || (["course.html", "wing.html"].includes(page) ? find("courses.html") : page === "exam.html" ? find("dashboard.html#exams") : null);
-    }
-    links.forEach((x) => x.classList.toggle("on", x === on));
-    $(".drop > a").classList.toggle("on", !!on?.closest(".drop"));
-  };
-  mark();
-  addEventListener("hashchange", () => mark());
-  addEventListener("pageshow", () => mark());
-  $("#nav").addEventListener("click", (e) => { const x = e.target.closest("a:not(.btn)"); if (x) mark(x); });
-  $("footer#contact")?.addEventListener("click", (e) => { if (e.target.closest("a")) setTimeout(mark); });
   sb.auth.getSession().then(({ data }) => { if (data.session) { $("#authLink").textContent = "আমার প্রোফাইল"; $("#authLink").href = "dashboard.html"; } });
   const f = $("footer#contact"); if (!f) return;
   settings().then((s) => {
@@ -76,32 +58,4 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 <div><h4>যোগাযোগ</h4>${[s.phone && "📞 " + esc(s.phone), s.contact_email && "✉️ " + esc(s.contact_email), s.address && "📍 " + esc(s.address)].filter(Boolean).map((x) => `<p>${x}</p>`).join("") || "<p>শীঘ্রই যোগ হবে</p>"}</div></div>`
       + (wa ? `<a class="fab" href="https://wa.me/${wa.startsWith("88") ? wa : "88" + wa}" target="_blank" rel="noopener" aria-label="WhatsApp">চ্যাট</a>` : "");
   });
-})();
-
-// ক্লিক ফিডব্যাক: ঢেউ, হালকা ভাইব্রেশন, আর পেজ বদলানোর সময় উপরে লোডিং দাগ (সব পেজে)
-(function feedback() {
-  const HIT = "a[href], button, summary, label.ck, input[type=checkbox], input[type=radio], select";
-  addEventListener("touchstart", () => {}, { passive: true }); // iPhone-এ :active চালু রাখতে
-  const stop = () => $$(".loadbar").forEach((b) => b.remove());
-  addEventListener("pageshow", stop); // ব্যাক বাটনে ফিরলে দাগ সরাও
-  document.addEventListener("click", (e) => {
-    const el = e.target.closest(HIT);
-    if (!el || el.disabled) return;
-    const box = el.getBoundingClientRect();
-    const dot = document.createElement("span");
-    dot.className = "tap";
-    dot.style.left = (e.clientX || box.left + box.width / 2) + "px"; // কিবোর্ডে চাপলে মাঝখানে
-    dot.style.top = (e.clientY || box.top + box.height / 2) + "px";
-    document.body.appendChild(dot);
-    setTimeout(() => dot.remove(), 550);
-    if (navigator.vibrate && matchMedia("(pointer:coarse)").matches) navigator.vibrate(12);
-    if (el.tagName !== "A" || el.target === "_blank" || el.hasAttribute("download") || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    const to = new URL(el.href, location.href);
-    if (to.origin !== location.origin || (to.pathname === location.pathname && to.search === location.search)) return;
-    stop();
-    const bar = document.createElement("div");
-    bar.className = "loadbar";
-    document.body.appendChild(bar);
-    setTimeout(stop, 8000);
-  }, true);
 })();
