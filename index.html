@@ -1,32 +1,33 @@
 <!doctype html>
 <html lang="bn"><head><title>পল্টন’স একাডেমি | চাকরি ও নার্সিং প্রস্তুতি</title><meta name="description" content="স্বপ্ন হোক বাস্তব, প্রস্তুতি হোক নির্ভুল। চাকরি ও নার্সিং ভর্তি প্রস্তুতির অনলাইন প্ল্যাটফর্ম।"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head>
 <body>
-<header><div class="wrap bar"><a class="logo" href="index.html">পল্টন’স <span>একাডেমি</span></a>
-<nav><a class="h" href="#wings">উইং</a><a class="h" href="#courses">কোর্স</a><a class="h" href="#teachers">শিক্ষক</a><a class="h" href="#reviews">রিভিউ</a><a class="h" href="#why">কেন আমরা</a><a class="h" href="#contact">যোগাযোগ</a><a class="btn o" id="authLink" href="login.html">লগইন</a></nav></div></header>
-<div class="notice"><div class="wrap" id="noticeBar">নোটিশ: নতুন ব্যাচে ভর্তি চলছে। বিস্তারিত জানতে যোগাযোগ করুন।</div></div>
+<header><div class="wrap bar"><a class="logo" href="index.html"><i>প</i>পল্টন’স <span>একাডেমি</span></a><button class="mt" id="mt" aria-label="মেনু">☰</button>
+<nav class="main"><a href="#wings">উইং</a><a href="#courses">কোর্স</a><a href="#teachers">শিক্ষক</a><a href="#reviews">রিভিউ</a><a href="#contact">যোগাযোগ</a><a class="btn o sm" id="authLink" href="login.html">লগইন</a></nav></div></header>
+<div class="notice" id="noticeBar">নোটিশ: নতুন ব্যাচে ভর্তি চলছে। বিস্তারিত জানতে যোগাযোগ করুন।</div>
 
-<section class="hero"><div class="wrap"><div>
-<h1>স্বপ্ন হোক বাস্তব, প্রস্তুতি হোক নির্ভুল।</h1>
-<p>চাকরি ও নার্সিং ভর্তি প্রস্তুতির জন্য কোর্স, মডেল টেস্ট আর অভিজ্ঞ শিক্ষক, সব এক জায়গায়।</p>
-<div class="btns"><a class="btn o" href="apply.html">অনলাইনে ভর্তি হন</a><a class="btn g" href="#courses">কোর্স দেখুন</a></div></div>
+<section class="hero"><div class="omr" id="omr" aria-hidden="true"></div><div class="wrap"><div>
+<h1><span>স্বপ্ন হোক বাস্তব,</span><span>প্রস্তুতি হোক নির্ভুল।</span></h1>
+<p class="lead">চাকরি ও নার্সিং ভর্তি প্রস্তুতির জন্য কোর্স, মডেল টেস্ট আর অভিজ্ঞ শিক্ষক, সব এক জায়গায়।</p>
+<div class="btns"><a class="btn o" href="#courses">কোর্স দেখুন</a><a class="btn g" href="login.html">লগইন / নতুন অ্যাকাউন্ট</a></div>
+<ul class="perks"><li>কোর্সভিত্তিক পরীক্ষা</li><li>তাৎক্ষণিক ফলাফল</li><li>ফ্রি ক্লাস দেখুন</li></ul></div>
 <div class="quiz" id="quiz" aria-live="polite"></div></div></section>
 
 <section class="sec" id="wings"><div class="wrap"><h2>আপনার লক্ষ্য কোন দিকে?</h2><p class="sub">দুটি আলাদা উইং, প্রতিটির জন্য আলাদা কোর্স ও পরীক্ষা।</p>
-<div class="wings"><div class="wing w1"><h3>Job Wing</h3><p>সরকারি ও বেসরকারি চাকরির প্রস্তুতি</p><ul><li>BCS</li><li>প্রাইমারি শিক্ষক</li><li>NTRCA</li><li>ব্যাংক জব</li><li>মন্ত্রণালয় ও অধিদপ্তরের চাকরি</li></ul></div>
-<div class="wing w2"><h3>Nursing Wing</h3><p>নার্সিং ও মিডওয়াইফারি ভর্তি প্রস্তুতি</p><ul><li>BSc নার্সিং</li><li>ডিপ্লোমা নার্সিং</li><li>মিডওয়াইফারি</li><li>নার্সিং ভর্তি প্রস্তুতি</li></ul></div></div></div></section>
+<div class="wings"><div class="wing w1" data-g="J"><h3>Job Wing</h3><p>সরকারি ও বেসরকারি চাকরির প্রস্তুতি</p><ul class="pills"><li>BCS</li><li>প্রাইমারি শিক্ষক</li><li>NTRCA</li><li>ব্যাংক জব</li><li>মন্ত্রণালয়ের চাকরি</li></ul></div>
+<div class="wing w2" data-g="N"><h3>Nursing Wing</h3><p>নার্সিং ও মিডওয়াইফারি ভর্তি প্রস্তুতি</p><ul class="pills"><li>BSc নার্সিং</li><li>ডিপ্লোমা নার্সিং</li><li>মিডওয়াইফারি</li><li>ভর্তি প্রস্তুতি</li></ul></div></div></div></section>
 
-<section class="sec alt" id="courses"><div class="wrap"><h2>জনপ্রিয় কোর্স</h2><p class="sub">কোর্সে ভর্তি হলে সেই কোর্সের সব পরীক্ষা ও স্টাডি ম্যাটেরিয়াল আপনার ড্যাশবোর্ডে পাবেন।</p>
-<div class="courses" id="courseGrid"><p>লোড হচ্ছে...</p></div><p class="sub" id="sampleNote" hidden style="margin:18px 0 0">এগুলো নমুনা কোর্স। অ্যাডমিন প্যানেল থেকে আসল কোর্স যোগ হলে এখানে নিজে থেকেই দেখা যাবে।</p></div></section>
+<section class="sec alt"><div class="wrap"><h2>শুরু করবেন যেভাবে</h2><p class="sub">ফ্রি ক্লাস দেখতে ভর্তি লাগে না। বাকি সব কোর্সে ভর্তির পর খুলে যায়।</p>
+<div class="steps"><div class="step"><h3>কোর্স বাছুন</h3><p>আপনার লক্ষ্য অনুযায়ী Job বা Nursing কোর্স দেখুন এবং ফ্রি প্রিভিউ ক্লাস দেখে নিন।</p></div>
+<div class="step"><h3>ভর্তি হন</h3><p>ফ্রি কোর্সে সাথে সাথে চালু। পেইড কোর্সে bKash TrxID জমা দিলে যাচাইয়ের পর চালু হবে।</p></div>
+<div class="step"><h3>পড়ুন ও পরীক্ষা দিন</h3><p>ক্লাস, নোট আর কোর্সের পরীক্ষা আপনার ড্যাশবোর্ডে, শুধু আপনার কোর্সের জন্য।</p></div></div></div></section>
 
-<section class="sec" id="teachers" hidden><div class="wrap"><h2>আমাদের শিক্ষকবৃন্দ</h2><p class="sub">অভিজ্ঞ শিক্ষকদের সাথে প্রস্তুতি।</p><div class="tgrid list"></div></div></section>
-<section class="sec alt" id="reviews" hidden><div class="wrap"><h2>শিক্ষার্থীদের কথা</h2><p class="sub">যারা আমাদের সাথে প্রস্তুতি নিয়েছেন, তাদের নিজের মুখে শুনুন।</p><div class="rv list"></div></div></section>
-<section class="sec" id="why"><div class="wrap"><h2>কেন পল্টন’স একাডেমি</h2><p class="sub">পড়া, অনুশীলন আর মূল্যায়ন একই জায়গায়।</p>
-<div class="why"><div><h3>কোর্সের সাথে যুক্ত পরীক্ষা</h3><p>যে কোর্সে ভর্তি, শুধু সেই কোর্সের মডেল টেস্ট আপনার জন্য খোলা থাকে।</p></div>
-<div><h3>তাৎক্ষণিক ফলাফল</h3><p>পরীক্ষা শেষ হওয়ামাত্র নম্বর, সঠিক উত্তর ও মেধাতালিকা।</p></div>
-<div><h3>নিজস্ব ড্যাশবোর্ড</h3><p>কোর্সের অগ্রগতি, পেমেন্ট, নোটিশ ও পরীক্ষার ইতিহাস এক পেজে।</p></div>
-<div><h3>মোবাইলে সহজ</h3><p>ফোনে খুললেও সব কিছু পরিষ্কার ও দ্রুত চলে।</p></div></div></div></section>
+<section class="sec" id="courses"><div class="wrap"><h2>জনপ্রিয় কোর্স</h2><p class="sub">কোর্সে ক্লিক করে বিস্তারিত ও ফ্রি প্রিভিউ ক্লাস দেখুন।</p>
+<div class="courses" id="courseGrid"><p>লোড হচ্ছে...</p></div><p class="sub" id="sampleNote" hidden style="margin:20px 0 0">এগুলো নমুনা কোর্স। অ্যাডমিন প্যানেল থেকে আসল কোর্স যোগ হলে এখানে নিজে থেকেই দেখা যাবে।</p></div></section>
 
-<svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#071c3f" d="M0 30C240 0 480 60 720 30s480-30 720 0V60H0z"/></svg>
-<footer id="contact"><div class="wrap"><span class="logo">পল্টন’স একাডেমি</span><p>পরিচালনায়: পল্টন’স জব কেয়ার ও এবিসি নার্সিং কোচিং</p><p>ফোন: ০১XXXXXXXXX | ঠিকানা: আপনার ঠিকানা এখানে লিখুন</p></div></footer>
+<section class="sec alt" id="teachers" hidden><div class="wrap"><h2>আমাদের শিক্ষকবৃন্দ</h2><p class="sub">অভিজ্ঞ শিক্ষকদের সাথে প্রস্তুতি।</p><div class="tgrid list"></div></div></section>
+<section class="sec" id="reviews" hidden><div class="wrap"><h2>শিক্ষার্থীদের কথা</h2><p class="sub">যারা আমাদের সাথে প্রস্তুতি নিয়েছেন, তাদের নিজের মুখে শুনুন।</p><div class="rv list"></div></div></section>
+
+<svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path fill="#06143a" d="M0 30C240 0 480 60 720 30s480-30 720 0V60H0z"/></svg>
+<footer id="contact"><div class="wrap"><a class="logo" href="index.html"><i>প</i>পল্টন’স একাডেমি</a><p>পরিচালনায়: পল্টন’স জব কেয়ার ও এবিসি নার্সিং কোচিং</p><p>ফোন: ০১XXXXXXXXX | ঠিকানা: আপনার ঠিকানা এখানে লিখুন</p></div></footer>
 <a class="fab" href="https://wa.me/8801XXXXXXXXX" aria-label="WhatsApp-এ যোগাযোগ">চ্যাট</a>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>
