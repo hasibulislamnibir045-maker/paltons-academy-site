@@ -72,3 +72,4 @@ body{background:#f7faff;overflow-x:hidden}
 @media(max-width:860px){.hx{padding:30px 0 86px;text-align:center}.hx .wrap,.wings,.cal,.promo{grid-template-columns:minmax(0,1fr)}.hx p{margin-inline:auto}.hx .row-btns{justify-content:center}
 .tiles{grid-template-columns:repeat(3,1fr);gap:10px}.tiles i{font-size:28px}.tiles b{font-size:13px}.why{grid-template-columns:1fr 1fr}.track{grid-auto-columns:82%}.track>.empty{grid-column:span 1}.f1{left:-2%}.f2{right:-3%}.f3{left:-3%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.rv{opacity:1;transform:none}.ticker span{padding-left:0}}
+@media(hover:none){.wing.in:hover,.tiles a:hover{transform:none}}
