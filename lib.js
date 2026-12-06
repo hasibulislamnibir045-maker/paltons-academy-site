@@ -45,7 +45,7 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 (function chrome() {
   const h = $("#hdr"); if (!h) return;
   h.innerHTML = `<div class="wrap bar"><a class="logo" href="index.html"><i>প</i>পল্টন’স <span>একাডেমি</span></a><button class="burger" id="burger" aria-label="মেনু" aria-expanded="false">☰</button>
-<nav id="nav"><a href="index.html">হোম</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=nursing">নার্সিং</a><a href="index.html#routine">ক্যালেন্ডার</a><a href="#contact">যোগাযোগ</a><a class="prof" id="authLink" href="login.html" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a></nav></div>`;
+<nav id="nav"><a href="index.html">হোম</a><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=nursing">নার্সিং</a><a href="#contact">যোগাযোগ</a><a class="prof" id="authLink" href="login.html" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a></nav></div>`;
   $("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
   $("#nav").onclick = (e) => { if (e.target.closest("a")) $("#nav").classList.remove("open"); };
   // কোন মেনুতে আছেন তা শুধু রঙ দিয়ে দেখানো
@@ -79,8 +79,8 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
     const wa = String(s.whatsapp || "").replace(/\D/g, "");
     const social = [["facebook", "Facebook"], ["youtube", "YouTube"]].filter(([k]) => url(s[k])).map(([k, n]) => `<a href="${esc(s[k])}" target="_blank" rel="noopener">${n}</a>`).join("");
     f.innerHTML = `<div class="wrap fgrid"><div><b>${esc(s.academy_name || "পল্টন’স একাডেমি")}</b><p>পরিচালনায়: পল্টন’স জব কেয়ার ও এবিসি নার্সিং কোচিং</p><p class="social">${social}</p></div>
-<div><h4>কোর্সসমূহ</h4><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=nursing">নার্সিং</a><a href="courses.html">সব কোর্স</a></div>
-<div><h4>সহায়তা</h4><a href="apply.html">ভর্তি আবেদন</a><a href="login.html">লগইন</a><a href="dashboard.html">আমার প্রোফাইল</a></div>
+<div><h4>কোর্সসমূহ</h4><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=nursing">নার্সিং</a><a href="courses.html">সব কোর্স</a></div>
+<div><h4>সহায়তা</h4><a href="login.html">লগইন</a><a href="dashboard.html">আমার প্রোফাইল</a></div>
 <div><h4>যোগাযোগ</h4>${[s.phone && "📞 " + esc(s.phone), s.contact_email && "✉️ " + esc(s.contact_email), s.address && "📍 " + esc(s.address)].filter(Boolean).map((x) => `<p>${x}</p>`).join("") || "<p>শীঘ্রই যোগ হবে</p>"}</div></div>`
       + (wa ? `<a class="fab" href="https://wa.me/${wa.startsWith("88") ? wa : "88" + wa}" target="_blank" rel="noopener" aria-label="WhatsApp">চ্যাট</a>` : "");
   });
