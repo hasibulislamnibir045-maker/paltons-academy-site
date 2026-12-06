@@ -1,8 +1,9 @@
 const k = WINGS[param("w")] ? param("w") : "job", W = WINGS[k];
 document.title = W.bn + " | পল্টন’স একাডেমি";
 $("#whero").className = "whero " + k;
-$("#whero .wrap").innerHTML = `<a href="index.html">← হোম</a><h1>${W.icon} ${W.bn}</h1><p>${W.text}</p><div class="chips">${W.items.map((i) => `<span>${i}</span>`).join("")}</div>
-<div class="row-btns"><a class="btn o" href="#courses">কোর্স দেখুন</a><a class="btn g" href="#routine">রুটিন ও ক্যালেন্ডার</a><a class="btn g" href="wing.html?w=${k === "job" ? "nursing" : "job"}">${WINGS[k === "job" ? "nursing" : "job"].bn} →</a></div>`;
+$("#whero .wrap").innerHTML = `<a href="index.html">← হোম</a><h1>${W.icon} ${W.title}</h1><p>${W.text}</p><div class="chips">${W.items.map((i) => `<span>${i}</span>`).join("")}</div>
+<div class="row-btns"><a class="btn o" href="#courses">কোর্স দেখুন</a><a class="btn g" href="#routine">রুটিন ও ক্যালেন্ডার</a></div>`;
+$("#whero .wrap").insertAdjacentHTML("beforeend", `<ul class="feats">${W.feats.map((i) => `<li>✔ ${i}</li>`).join("")}</ul><div class="chips other">${Object.entries(WINGS).filter(([x]) => x !== k).map(([x, o]) => `<a href="wing.html?w=${x}">${o.icon} ${o.bn} →</a>`).join("")}</div>`);
 (async () => {
   const [c, w] = await Promise.all([allCourses(), sb.from("wings").select("id,name")]);
   const rows = (c.data || []).filter((x) => inWing(x, k));

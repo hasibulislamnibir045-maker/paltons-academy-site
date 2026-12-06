@@ -140,3 +140,10 @@ input[type=file]{margin-top:6px;font-size:13.5px;padding:7px}
 .acard .note{margin:0;font-size:14px}
 .adm .stats .stat{border-left:4px solid var(--acc)}
 @media(max-width:860px){.agrid{grid-template-columns:minmax(0,1fr)}}
+
+.thumb.un{background:linear-gradient(135deg,#4c1d95,#7c3aed)}
+/* প্রোফাইল আইকন */
+header nav a.prof{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;background:var(--soft,#eef2ff);color:var(--pri,#4338ca);overflow:hidden;border:2px solid #fff;box-shadow:0 0 0 1px var(--line,#e5e7eb)}
+header nav a.prof.in{box-shadow:0 0 0 2px #4338ca}header nav a.prof img{width:100%;height:100%;object-fit:cover}header nav a.prof b{font:700 18px 'Anek Bangla',sans-serif}
+@media(max-width:860px){header nav a.prof{margin:8px 0 4px}}
+.avup{display:flex;align-items:center;gap:14px;margin-bottom:14px}.avup .av{width:64px;height:64px}

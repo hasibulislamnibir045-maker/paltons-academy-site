@@ -1,7 +1,8 @@
 // হোম, উইং ও কোর্স পেজের যৌথ অংশ
 const WINGS = {
-  job: { name: "Job Wing", bn: "জব উইং", match: "Job", icon: "💼", text: "সরকারি ও বেসরকারি চাকরির পূর্ণ প্রস্তুতি", items: ["BCS", "প্রাইমারি শিক্ষক", "NTRCA", "ব্যাংক জব", "মন্ত্রণালয়ের চাকরি"] },
-  nursing: { name: "Nursing Wing", bn: "নার্সিং উইং", match: "Nurs", icon: "🩺", text: "নার্সিং ও মিডওয়াইফারি ভর্তি প্রস্তুতি", items: ["BSc নার্সিং", "ডিপ্লোমা নার্সিং", "মিডওয়াইফারি", "ভর্তি প্রস্তুতি"] },
+  university: { name: "University Wing", bn: "বিশ্ববিদ্যালয়", match: "Univ", icon: "🎓", title: "স্বপ্নের ক্যাম্পাসে যাওয়ার স্মার্ট রোডম্যাপ।", text: "পাবলিক বিশ্ববিদ্যালয়ে ভর্তির পূর্ণাঙ্গ ও স্মার্ট প্রস্তুতি।", items: ["ক ইউনিট (বিজ্ঞান)", "খ ইউনিট (মানবিক)", "গ ইউনিট (ব্যবসায় শিক্ষা)", "গুচ্ছ ও বিশেষায়িত"], feats: ["বিগত বছরের প্রশ্নব্যাংক অ্যানালাইসিস", "টপিকভিত্তিক লাইভ ক্লাস", "Written ও MCQ Special Care", "Live Model Test", "Performance Analysis"] },
+  job: { name: "Job Wing", bn: "জব প্রস্তুতি", match: "Job", icon: "💼", title: "BCS থেকে গ্রেড ১১–২০, এক প্ল্যাটফর্মে সেরা প্রস্তুতি।", text: "চাকরির প্রস্তুতির জন্য কোর্স, মডেল টেস্ট আর অভিজ্ঞ শিক্ষক, সব এক জায়গায়।", items: ["BCS ও ব্যাংক", "প্রাইমারি ও NTRCA", "১১ম–২০তম গ্রেড", "মন্ত্রণালয়ের চাকরি"], feats: ["Preliminary ও Written", "Smart Practice", "Syllabus-based Preparation", "Model Test", "গুরুত্বপূর্ণ প্রশ্ন"] },
+  nursing: { name: "Nursing Wing", bn: "নার্সিং", match: "Nurs", icon: "🩺", title: "নার্সিং ভর্তি ও চাকরির প্রস্তুতি, আলাদা আলাদা পথে।", text: "নার্সিং ও মিডওয়াইফারি ভর্তি এবং নিয়োগ প্রস্তুতি।", items: ["BSc নার্সিং", "ডিপ্লোমা নার্সিং", "মিডওয়াইফারি", "সিনিয়র স্টাফ নার্স", "মিডওয়াইফ নিয়োগ"], feats: ["Admission প্রস্তুতি", "Job প্রস্তুতি (আলাদা)", "টপিকভিত্তিক প্রশ্ন", "Model Test"] },
 };
 const inWing = (c, k) => String(c.wings?.name || "").startsWith(WINGS[k].match);
 const wingCards = (courses) => Object.entries(WINGS).map(([k, w]) => `<a class="wing ${k} rv" href="wing.html?w=${k}"><span class="wi">${w.icon}</span><h3>${w.bn}</h3><p>${w.text}</p>
@@ -27,14 +28,16 @@ async function calendar(el, wingId) {
   const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const STATE = { changed: " (পরিবর্তিত)", cancelled: " (বাতিল)" };
   const ICON = { class: "🎬", exam: "📝", notice: "📢", holiday: "🌴" };
-  const items = [
+  const all = [
     ...(ev.data || []).map((e) => ({ d: e.event_date, t: e.title + (STATE[e.status] || ""), time: e.event_time || "", kind: e.kind, wing: e.wing_id })),
     ...(ex.data || []).map((x) => ({ d: key(new Date(x.starts_at)), t: x.title, time: new Date(x.starts_at).toLocaleTimeString("bn-BD", { hour: "numeric", minute: "2-digit" }), kind: "exam", wing: x.wing_id, href: "exam.html?id=" + x.id })),
   ].filter((i) => !wingId || !i.wing || i.wing === wingId).sort((a, b) => a.d.localeCompare(b.d));
+  let items = all;
   const today = key(new Date());
-  let month = new Date(new Date().getFullYear(), new Date().getMonth(), 1), picked = null;
+  let month = new Date(new Date().getFullYear(), new Date().getMonth(), 1), picked = null, kind = "";
   const row = (i) => `<${i.href ? `a href="${i.href}"` : "div"} class="ev ${i.kind}"><i>${ICON[i.kind] || "📌"}</i><span><b>${esc(i.t)}</b><small>${new Date(i.d + "T00:00").toLocaleDateString("bn-BD", { weekday: "short", day: "numeric", month: "long" })} ${esc(i.time)}</small></span></${i.href ? "a" : "div"}>`;
   function draw() {
+    items = all.filter((i) => !kind || i.kind === kind);
     const y = month.getFullYear(), m = month.getMonth(), lead = (month.getDay() + 1) % 7, days = new Date(y, m + 1, 0).getDate(); // সপ্তাহ শুরু শনিবার
     let cells = "<span></span>".repeat(lead);
     for (let n = 1; n <= days; n++) {
@@ -42,13 +45,14 @@ async function calendar(el, wingId) {
       cells += `<button class="${k === today ? "today " : ""}${k === picked ? "pick " : ""}${has.length ? "has " + has[0].kind : ""}" data-d="${k}" aria-label="${k}${has.length ? ", " + has.length + " টি আয়োজন" : ""}">${bn(n)}</button>`;
     }
     const list = picked ? items.filter((i) => i.d === picked) : items.filter((i) => i.d >= today).slice(0, 5);
-    el.innerHTML = `<div class="calbox"><div class="calh"><button data-m="-1" aria-label="আগের মাস">‹</button><b>${month.toLocaleDateString("bn-BD", { month: "long", year: "numeric" })}</b><button data-m="1" aria-label="পরের মাস">›</button></div>
+    el.innerHTML = `<div class="calbox"><div class="calf">${[["", "সব"], ["class", "ক্লাস"], ["exam", "পরীক্ষা"], ["notice", "নোটিশ"]].map(([v, l]) => `<button class="pill ${v === kind ? "on" : ""}" data-k="${v}">${l}</button>`).join("")}</div><div class="calh"><button data-m="-1" aria-label="আগের মাস">‹</button><b>${month.toLocaleDateString("bn-BD", { month: "long", year: "numeric" })}</b><button data-m="1" aria-label="পরের মাস">›</button></div>
 <div class="calg">${["শনি", "রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র"].map((d) => `<em>${d}</em>`).join("")}${cells}</div></div>
 <div class="agenda"><h3>${picked ? "ওই দিনের আয়োজন" : "সামনের ক্লাস ও পরীক্ষা"}</h3>${list.length ? list.map(row).join("") : empty(picked ? "ওই দিন কিছু নেই।" : "নতুন রুটিন শীঘ্রই জানানো হবে।")}</div>`;
   }
   el.onclick = (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.m) { month = new Date(month.getFullYear(), month.getMonth() + +b.dataset.m, 1); picked = null; }
+    if (b.dataset.k !== undefined) { kind = b.dataset.k; picked = null; }
+    else if (b.dataset.m) { month = new Date(month.getFullYear(), month.getMonth() + +b.dataset.m, 1); picked = null; }
     else picked = picked === b.dataset.d ? null : b.dataset.d;
     draw();
   };

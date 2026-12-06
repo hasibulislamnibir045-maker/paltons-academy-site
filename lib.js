@@ -26,7 +26,7 @@ const fee = (c) => Number(c.discount_price ?? c.price ?? 0);
 const priceHtml = (c) => fee(c) <= 0 ? "<b>ফ্রি</b>" : `<span>${c.discount_price != null && c.discount_price < c.price ? `<s>৳${bn(c.price)}</s> ` : ""}<b>৳${bn(fee(c))}</b></span>`;
 function courseCard(c, badge, foot) {
   const w = c.wings?.name || "";
-  return `<a class="course" href="course.html?id=${c.id}"><div class="thumb ${w.startsWith("Nurs") ? "nu" : ""}">${url(c.thumbnail_url) ? `<img src="${esc(c.thumbnail_url)}" alt="" loading="lazy">` : `<span>${esc((c.title || "?")[0])}</span>`}${badge || ""}</div>
+  return `<a class="course" href="course.html?id=${c.id}"><div class="thumb ${w.startsWith("Nurs") ? "nu" : w.startsWith("Univ") ? "un" : ""}">${url(c.thumbnail_url) ? `<img src="${esc(c.thumbnail_url)}" alt="" loading="lazy">` : `<span>${esc((c.title || "?")[0])}</span>`}${badge || ""}</div>
 <div class="cb">${w ? `<small class="tag">${esc(w)}</small>` : ""}<h3>${esc(c.title)}</h3>${c.short_description ? `<p>${esc(c.short_description)}</p>` : ""}<div class="meta">${foot || `<span>${esc(c.duration)}</span>${priceHtml(c)}`}</div></div></a>`;
 }
 async function settings() {
@@ -45,36 +45,41 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 (function chrome() {
   const h = $("#hdr"); if (!h) return;
   h.innerHTML = `<div class="wrap bar"><a class="logo" href="index.html"><i>প</i>পল্টন’স <span>একাডেমি</span></a><button class="burger" id="burger" aria-label="মেনু" aria-expanded="false">☰</button>
-<nav id="nav"><a href="index.html">হোম</a><div class="drop"><a href="courses.html" aria-haspopup="true">কোর্সসমূহ ▾</a><div><a href="wing.html?w=job">💼 জব উইং<small>BCS, প্রাইমারি, NTRCA, ব্যাংক</small></a><a href="wing.html?w=nursing">🩺 নার্সিং উইং<small>BSc, ডিপ্লোমা, মিডওয়াইফারি</small></a><a href="courses.html">📚 সব কোর্স দেখুন</a></div></div>
-<a href="dashboard.html#exams">পরীক্ষা</a><a href="index.html#routine">ক্যালেন্ডার</a><a href="apply.html">ভর্তি আবেদন</a><a href="#contact">যোগাযোগ</a><a class="btn sm" id="authLink" href="login.html">লগইন</a></nav></div>`;
+<nav id="nav"><a href="index.html">হোম</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=nursing">নার্সিং</a><a href="index.html#routine">ক্যালেন্ডার</a><a href="#contact">যোগাযোগ</a><a class="prof" id="authLink" href="login.html" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a></nav></div>`;
   $("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
   $("#nav").onclick = (e) => { if (e.target.closest("a")) $("#nav").classList.remove("open"); };
   // কোন মেনুতে আছেন তা শুধু রঙ দিয়ে দেখানো
   const mark = (picked) => {
     const page = location.pathname.split("/").pop() || "index.html";
-    const links = $$("#nav a:not(.btn)");
+    const links = $$("#nav a:not(.prof)");
     let on = picked;
     if (!on) {
       const find = (h) => links.find((x) => x.getAttribute("href") === h);
       on = find(page + location.search + location.hash) || find(page + location.hash) || find(location.hash) || find(page + location.search) || find(page)
-        || (["course.html", "wing.html"].includes(page) ? find("courses.html") : page === "exam.html" ? find("dashboard.html#exams") : null);
+        || null;
     }
     links.forEach((x) => x.classList.toggle("on", x === on));
-    $(".drop > a").classList.toggle("on", !!on?.closest(".drop"));
   };
   mark();
   addEventListener("hashchange", () => mark());
   addEventListener("pageshow", () => mark());
-  $("#nav").addEventListener("click", (e) => { const x = e.target.closest("a:not(.btn)"); if (x) mark(x); });
+  $("#nav").addEventListener("click", (e) => { const x = e.target.closest("a:not(.prof)"); if (x) mark(x); });
   window.markMenu = () => { mark(); $("#nav").classList.remove("open"); $("#burger").setAttribute("aria-expanded", "false"); };
-  sb.auth.getSession().then(({ data }) => { if (data.session) { $("#authLink").textContent = "আমার প্রোফাইল"; $("#authLink").href = "dashboard.html"; } });
+  sb.auth.getSession().then(async ({ data }) => {
+    if (!data.session) return;
+    const p = $("#authLink"); p.href = "dashboard.html"; p.classList.add("in");
+    const { data: pr } = await sb.from("profiles").select("avatar_url,full_name").eq("id", data.session.user.id).maybeSingle();
+    const name = pr?.full_name || data.session.user.email || "?";
+    p.title = name; p.setAttribute("aria-label", "আমার ড্যাশবোর্ড");
+    p.innerHTML = url(pr?.avatar_url) ? `<img src="${esc(pr.avatar_url)}" alt="">` : `<b>${esc(name[0].toUpperCase())}</b>`;
+  });
   let f = $("footer#contact");
   if (!f) { f = document.createElement("footer"); f.id = "contact"; f.hidden = true; $("body > script").before(f); }
   settings().then((s) => {
     const wa = String(s.whatsapp || "").replace(/\D/g, "");
     const social = [["facebook", "Facebook"], ["youtube", "YouTube"]].filter(([k]) => url(s[k])).map(([k, n]) => `<a href="${esc(s[k])}" target="_blank" rel="noopener">${n}</a>`).join("");
     f.innerHTML = `<div class="wrap fgrid"><div><b>${esc(s.academy_name || "পল্টন’স একাডেমি")}</b><p>পরিচালনায়: পল্টন’স জব কেয়ার ও এবিসি নার্সিং কোচিং</p><p class="social">${social}</p></div>
-<div><h4>কোর্সসমূহ</h4><a href="wing.html?w=job">জব উইং</a><a href="wing.html?w=nursing">নার্সিং উইং</a><a href="courses.html">সব কোর্স</a></div>
+<div><h4>কোর্সসমূহ</h4><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=nursing">নার্সিং</a><a href="courses.html">সব কোর্স</a></div>
 <div><h4>সহায়তা</h4><a href="apply.html">ভর্তি আবেদন</a><a href="login.html">লগইন</a><a href="dashboard.html">আমার প্রোফাইল</a></div>
 <div><h4>যোগাযোগ</h4>${[s.phone && "📞 " + esc(s.phone), s.contact_email && "✉️ " + esc(s.contact_email), s.address && "📍 " + esc(s.address)].filter(Boolean).map((x) => `<p>${x}</p>`).join("") || "<p>শীঘ্রই যোগ হবে</p>"}</div></div>`
       + (wa ? `<a class="fab" href="https://wa.me/${wa.startsWith("88") ? wa : "88" + wa}" target="_blank" rel="noopener" aria-label="WhatsApp">চ্যাট</a>` : "");

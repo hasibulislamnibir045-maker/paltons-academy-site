@@ -23,14 +23,14 @@ body{background:#f7faff;overflow-x:hidden}
 .nameplate{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);background:linear-gradient(90deg,#ea580c,#f97316);color:#fff;border-radius:16px;padding:6px 24px;text-align:center;white-space:nowrap;box-shadow:0 12px 24px #ea580c55;z-index:3}
 .nameplate b{display:block;font:800 20px 'Anek Bangla',sans-serif}.nameplate small{display:block;font-size:13px}
 /* রঙিন টাইল */
-.tiles{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:-62px;z-index:5}
+.tiles{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-62px;z-index:5}
 .tiles a{background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 55%,#0b1340));border-radius:20px;padding:14px 8px 8px;text-align:center;box-shadow:0 14px 28px #1e3a8a2e;transition:transform .25s;animation:up .6s var(--d) backwards}
 .tiles a:hover{transform:translateY(-8px)}.tiles i{display:block;font-style:normal;font-size:38px;line-height:1.5}
 .tiles b{display:block;background:#fff;color:var(--c);border-radius:12px;margin-top:8px;padding:3px 4px;font-size:15px}
 /* উইং */
-.wings{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.wings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .wing{position:relative;overflow:hidden;border-radius:24px;padding:28px;color:#fff;display:block}
-.wing.job,.whero.job{background:linear-gradient(140deg,#1e3a8a,#2563eb)}.wing.nursing,.whero.nursing{background:linear-gradient(140deg,#065f46,#10b981)}
+.wing.university,.whero.university{background:linear-gradient(140deg,#4c1d95,#7c3aed)}.wing.job,.whero.job{background:linear-gradient(140deg,#1e3a8a,#2563eb)}.wing.nursing,.whero.nursing{background:linear-gradient(140deg,#065f46,#10b981)}
 .wing.in:hover{transform:translateY(-6px);box-shadow:0 22px 40px #1e3a8a40}
 .wing .wi{position:absolute;right:-8px;top:-14px;font-size:120px;opacity:.22}.wing h3{font-size:30px}
 .wing ul,.whero .chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;padding:0}
@@ -77,6 +77,22 @@ body{background:#f7faff;overflow-x:hidden}
 .rv{opacity:1;transform:none;transition:box-shadow .2s}
 .hxt,.portrait,.tiles a,.whero{animation:none}
 /* তথ্য আসার আগেই জায়গা ধরে রাখা, যাতে নিচের অংশ লাফ না দেয় */
-#wingCards{min-height:250px}#courseGrid{min-height:360px;align-content:start}#rows{min-height:560px}#cal{min-height:430px}
+#wingCards{min-height:250px}#courseGrid{min-height:360px;align-content:start}#rows{min-height:560px}#cal{min-height:400px}
 #whero{min-height:310px}
-@media(max-width:860px){#wingCards{min-height:520px}#whero{min-height:420px}#cal{min-height:820px}#courseGrid{min-height:420px}}
+@media(max-width:860px){#wingCards{min-height:760px}#whero{min-height:420px}#cal{min-height:640px}#courseGrid{min-height:420px}}
+
+.tiles small{display:block;color:#ffffffcc;font-size:12.5px;margin-top:6px;padding-bottom:4px}
+.wing h3{font-size:26px}.promo.university{background:linear-gradient(140deg,#4c1d95,#7c3aed)}
+.whero .feats{margin-top:16px!important;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:0 0 16px;font-size:15px;opacity:.95}
+.whero .chips.other{margin-top:0}.whero .chips.other a{background:#ffffff1f;border-radius:99px;padding:4px 14px}
+/* ছোট ক্যালেন্ডার */
+.cal{grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:18px}
+.calbox,.agenda{padding:14px;border-radius:18px}
+.calf{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.calf .pill{padding:3px 12px;font-size:14px}
+.calg{gap:3px}.calg button{aspect-ratio:auto;height:36px;position:relative;border-radius:9px;font-size:14px}
+.calg button.has,.calg button.has.exam{background:#f4f7fd;font-weight:700}
+.calg button.has::after{content:"";position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#2563eb}
+.calg button.has.exam::after{background:#ea580c}.calg button.has.notice::after{background:#7c3aed}.calg button.has.holiday::after{background:#9ca3af}
+.calg button.pick{background:#2563eb;color:#fff}.calg button.pick::after{background:#fff}
+.agenda{max-height:430px;overflow:auto}
+@media(max-width:860px){.cal{grid-template-columns:minmax(0,1fr)}.agenda{max-height:none}.tiles{grid-template-columns:1fr;margin-top:-50px}.tiles a{display:flex;align-items:center;gap:12px;padding:10px 14px;text-align:left}.tiles i{font-size:30px}.tiles b{flex:1;margin:0}.tiles small{display:none}.wings{grid-template-columns:minmax(0,1fr)}}

@@ -27,7 +27,7 @@ const PANES = {
   results: () => results.length ? results.map(resultRow).join("") : empty("এখনো কোনো পরীক্ষা দেননি।", '<a class="btn" href="#exams">পরীক্ষা দেখুন</a>'),
   profile() {
     const p = M.profile, f = (id, l, v, x = "") => `<div><label for="${id}">${l}</label><input id="${id}" value="${esc(v || "")}" ${x}></div>`;
-    return `<form class="card" id="pf"><h3>আমার তথ্য</h3><div class="fields">${f("p_name", "নাম *", p.full_name)}${f("p_phone", "মোবাইল নম্বর", p.phone, 'type="tel"')}${f("p_inst", "শিক্ষা প্রতিষ্ঠান", p.institution)}${f("p_guard", "অভিভাবকের মোবাইল", p.guardian_phone, 'type="tel"')}${f("p_addr", "ঠিকানা", p.address)}${f("p_av", "ছবির লিংক (https://...)", p.avatar_url, 'type="url"')}</div><button class="btn" style="margin-top:14px">সেভ করুন</button></form>
+    return `<form class="card" id="pf"><h3>আমার তথ্য</h3><div class="avup">${url(p.avatar_url) ? `<img class="av" src="${esc(p.avatar_url)}" alt="">` : `<span class="av">${esc((p.full_name || M.user.email)[0].toUpperCase())}</span>`}<div><label for="p_file">ছবি আপলোড (সর্বোচ্চ ৩MB)</label><input id="p_file" type="file" accept="image/*"></div></div><div class="fields">${f("p_name", "নাম *", p.full_name)}${f("p_phone", "মোবাইল নম্বর", p.phone, 'type="tel"')}${f("p_inst", "শিক্ষা প্রতিষ্ঠান", p.institution)}${f("p_guard", "অভিভাবকের মোবাইল", p.guardian_phone, 'type="tel"')}${f("p_addr", "ঠিকানা", p.address)}${f("p_av", "ছবির লিংক (https://...)", p.avatar_url, 'type="url"')}</div><button class="btn" style="margin-top:14px">সেভ করুন</button></form>
 <form class="card qcard" id="wf"><h3>পাসওয়ার্ড বদলান</h3><div class="fields">${f("w1", "নতুন পাসওয়ার্ড", "", 'type="password" autocomplete="new-password"')}${f("w2", "আবার লিখুন", "", 'type="password" autocomplete="new-password"')}</div><button class="btn g" style="margin-top:14px">পাসওয়ার্ড আপডেট</button></form>`;
   },
 };
@@ -43,6 +43,19 @@ function draw() {
     const { error } = await sb.rpc("update_my_profile", { p_name: v("p_name"), p_phone: v("p_phone"), p_address: v("p_addr"), p_institution: v("p_inst"), p_guardian: v("p_guard"), p_avatar: v("p_av") });
     if (error) return toast(error.message, true);
     M = await me(); header(); toast("প্রোফাইল সেভ হয়েছে");
+  };
+  $("#p_file").onchange = async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    if (!/^image\//.test(file.type) || file.size > 3 * 1048576) return toast("৩MB-এর ছোট একটি ছবি দিন", true);
+    const path = `avatars/${M.user.id}/${Date.now()}.${(file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+    toast("আপলোড হচ্ছে...");
+    const up = await sb.storage.from("files").upload(path, file);
+    if (up.error) return toast("ছবি আপলোড হয়নি: " + up.error.message, true);
+    const link = sb.storage.from("files").getPublicUrl(path).data.publicUrl, p = M.profile;
+    const { error } = await sb.rpc("update_my_profile", { p_name: p.full_name || "", p_phone: p.phone || "", p_address: p.address || "", p_institution: p.institution || "", p_guardian: p.guardian_phone || "", p_avatar: link });
+    if (error) return toast(error.message, true);
+    M = await me(); header(); draw(); toast("প্রোফাইল ছবি বদলেছে");
+    const a = $("#authLink"); if (a) a.innerHTML = `<img src="${esc(link)}" alt="">`;
   };
   $("#wf").onsubmit = async (e) => {
     e.preventDefault();
