@@ -438,3 +438,6 @@ drop policy if exists "qb public read" on public.question_banks;
 create policy "qb public read" on public.question_banks for select to anon, authenticated using (is_published or public.is_admin());
 drop policy if exists "qb admin all" on public.question_banks;
 create policy "qb admin all" on public.question_banks for all to authenticated using (public.is_admin()) with check (public.is_admin());
+grant usage on schema public to anon, authenticated;
+grant select on public.question_banks to anon, authenticated;
+grant insert, update, delete on public.question_banks to authenticated;
