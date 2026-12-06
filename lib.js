@@ -49,7 +49,7 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 <a href="dashboard.html#exams">পরীক্ষা</a><a href="index.html#routine">ক্যালেন্ডার</a><a href="apply.html">ভর্তি আবেদন</a><a href="#contact">যোগাযোগ</a><a class="btn sm" id="authLink" href="login.html">লগইন</a></nav></div>`;
   $("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
   $("#nav").onclick = (e) => { if (e.target.closest("a")) $("#nav").classList.remove("open"); };
-  // কোন মেনুতে আছেন তা রঙ ও বোল্ড দিয়ে দেখানো
+  // কোন মেনুতে আছেন তা শুধু রঙ দিয়ে দেখানো
   const mark = (picked) => {
     const page = location.pathname.split("/").pop() || "index.html";
     const links = $$("#nav a:not(.btn)");
@@ -66,9 +66,10 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
   addEventListener("hashchange", () => mark());
   addEventListener("pageshow", () => mark());
   $("#nav").addEventListener("click", (e) => { const x = e.target.closest("a:not(.btn)"); if (x) mark(x); });
-  $("footer#contact")?.addEventListener("click", (e) => { if (e.target.closest("a")) setTimeout(mark); });
+  window.markMenu = () => { mark(); $("#nav").classList.remove("open"); $("#burger").setAttribute("aria-expanded", "false"); };
   sb.auth.getSession().then(({ data }) => { if (data.session) { $("#authLink").textContent = "আমার প্রোফাইল"; $("#authLink").href = "dashboard.html"; } });
-  const f = $("footer#contact"); if (!f) return;
+  let f = $("footer#contact");
+  if (!f) { f = document.createElement("footer"); f.id = "contact"; f.hidden = true; $("body > script").before(f); }
   settings().then((s) => {
     const wa = String(s.whatsapp || "").replace(/\D/g, "");
     const social = [["facebook", "Facebook"], ["youtube", "YouTube"]].filter(([k]) => url(s[k])).map(([k, n]) => `<a href="${esc(s[k])}" target="_blank" rel="noopener">${n}</a>`).join("");
@@ -81,13 +82,14 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 })();
 
 // অন্য পেজ থেকে #ক্যালেন্ডার ইত্যাদিতে এলে, তথ্য লোড শেষ না হওয়া পর্যন্ত ঠিক জায়গায় ধরে রাখে
-(function holdAnchor() {
-  const id = location.hash.slice(1), el = id && document.getElementById(id);
-  if (!el || !("ResizeObserver" in window)) return;
+function holdAnchor(el) {
+  if (!el) return;
   const go = () => el.scrollIntoView({ behavior: "instant", block: "start" });
-  const watch = new ResizeObserver(go);
-  const done = () => watch.disconnect();
+  if (!("ResizeObserver" in window)) return go();
+  const watch = new ResizeObserver(go), stop = new AbortController();
+  const done = () => { watch.disconnect(); stop.abort(); };
   watch.observe(document.body); go();
-  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((t) => addEventListener(t, done, { once: true, passive: true })); // ব্যবহারকারী নিজে নড়ালে ছেড়ে দেয়
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((t) => addEventListener(t, done, { passive: true, signal: stop.signal })); // ব্যবহারকারী নিজে নড়ালে ছেড়ে দেয়
   setTimeout(done, 4000);
-})();
+}
+holdAnchor(document.getElementById(location.hash.slice(1)));
