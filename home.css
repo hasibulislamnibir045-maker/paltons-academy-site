@@ -171,3 +171,19 @@ body{background:#f7faff;overflow-x:hidden}
 .course .counts .ic{width:14px;height:14px;margin-right:3px}
 .course .meta{gap:4px 8px;font-size:13px}.course .meta b{font-size:16px}
 .course .cta{margin-top:4px;padding:5px 10px;font-size:14px;border-radius:10px}
+
+/* রেফারেন্স-স্টাইল কার্ড: বড় ছবি আগের মতো, নিচের লেখা ছোট; একদিকে টাকা, অন্যদিকে কিনুন */
+.course .thumb{aspect-ratio:16/9;height:auto;font-size:56px}
+.course .cb{padding:9px 12px 11px;gap:4px}
+.course .cb h3{font-size:16px;line-height:1.35}
+.course .cb p{display:none}
+.course .tag{font-size:12px}
+.course .counts{display:flex;flex-wrap:nowrap;gap:10px;font-size:11.5px;color:#475569;margin:0;width:100%}
+.course .counts>span:nth-child(2){display:none}
+.course .counts .ic{width:14px;height:14px;margin-right:3px}
+.course .meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;margin-top:4px}
+.course .meta>span:not(.counts):not(.cta):not(:has(b)){display:none}
+.course .meta>span:has(b){font-size:13px;color:#64748b}.course .meta>span:has(b) b{font-size:22px;line-height:1.1}
+.course .cta{width:auto;margin:0;padding:6px 16px;font-size:14px;border-radius:10px;white-space:nowrap}
+.track{grid-auto-columns:minmax(250px,calc((100% - 54px)/4))}
+@media(max-width:860px){.track{grid-auto-columns:72%}}
