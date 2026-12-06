@@ -1,4 +1,4 @@
-const MENU = [["home", "📊 ড্যাশবোর্ড"], ["courses", "📚 কোর্স"], ["lessons", "🎬 ক্লাস / লেসন"], ["exams", "📝 পরীক্ষা"], ["payments", "💳 ভর্তি ও পেমেন্ট"], ["admissions", "📥 আবেদন"], ["students", "🎓 শিক্ষার্থী"], ["teachers", "👨‍🏫 শিক্ষক"], ["qbank", "📂 প্রশ্নব্যাংক ও PDF"], ["testimonials", "💬 রিভিউ"], ["notices", "📢 নোটিশ"], ["events", "📅 রুটিন ও ক্যালেন্ডার"], ["settings", "⚙️ সেটিংস"]];
+const MENU = [["home", "📊 ড্যাশবোর্ড"], ["courses", "📚 কোর্স"], ["lessons", "🎬 ক্লাস / লেসন"], ["exams", "📝 পরীক্ষা"], ["payments", "💳 ভর্তি ও পেমেন্ট"], ["admissions", "📥 আবেদন"], ["students", "🎓 শিক্ষার্থী"], ["teachers", "👨‍🏫 শিক্ষক"], ["qbank", "📂 প্রশ্নব্যাংক ও PDF"], ["books", "📖 বই"], ["bookcats", "🗂 বইয়ের ক্যাটাগরি"], ["orders", "🛒 বইয়ের অর্ডার"], ["testimonials", "💬 রিভিউ"], ["notices", "📢 নোটিশ"], ["events", "📅 রুটিন ও ক্যালেন্ডার"], ["settings", "⚙️ সেটিংস"]];
 const V = {}; // প্রতিটি পেজ
 let M, turn = 0;
 const pane = () => $("#pane");
@@ -235,7 +235,7 @@ ${mine.map((e) => `<div class="item"><span>${esc(cm[e.course_id] || "")}</span><
 
 V.settings = async () => {
   const S = await settings();
-  const F = [["academy_name", "একাডেমির নাম"], ["phone", "ফোন"], ["whatsapp", "WhatsApp নম্বর (01...)"], ["contact_email", "ইমেইল", "email"], ["bkash_number", "bKash নম্বর (Send Money)"], ["address", "ঠিকানা"], ["hero_title", "হোমপেজের বড় শিরোনাম"], ["hero_sub", "হোমপেজের ছোট লেখা", "area"], ["sir_name", "স্যারের নাম"], ["sir_title", "স্যারের পদবি / পরিচয়"], ["sir_photo_url", "স্যারের ছবির লিংক (https://...)", "file"], ["sir_message", "স্যারের বাণী (দিলে হোমপেজে দেখাবে)", "area"], ["facebook", "Facebook পেজ লিংক", "url"], ["youtube", "YouTube চ্যানেল লিংক", "url"]];
+  const F = [["academy_name", "একাডেমির নাম"], ["phone", "ফোন"], ["whatsapp", "WhatsApp নম্বর (01...)"], ["contact_email", "ইমেইল", "email"], ["bkash_number", "bKash নম্বর (Send Money)"], ["book_delivery_charge", "বইয়ের ডেলিভারি চার্জ (টাকা, শুধু সংখ্যা)"], ["address", "ঠিকানা"], ["hero_title", "হোমপেজের বড় শিরোনাম"], ["hero_sub", "হোমপেজের ছোট লেখা", "area"], ["sir_name", "স্যারের নাম"], ["sir_title", "স্যারের পদবি / পরিচয়"], ["sir_photo_url", "স্যারের ছবির লিংক (https://...)", "file"], ["sir_message", "স্যারের বাণী (দিলে হোমপেজে দেখাবে)", "area"], ["facebook", "Facebook পেজ লিংক", "url"], ["youtube", "YouTube চ্যানেল লিংক", "url"]];
   pane().innerHTML = `<h1>সেটিংস</h1><form class="card" id="sf"><div class="fields">${F.map((f) => field(f, S[f[0]])).join("")}</div><button class="btn" style="margin-top:14px">সেভ করুন</button></form>
 <form class="card qcard" id="wf"><h3>অ্যাডমিন পাসওয়ার্ড বদলান</h3><label for="w1">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="w1" type="password" autocomplete="new-password"><button class="btn g" style="margin-top:12px">আপডেট</button></form>`;
   $("#sf").onsubmit = async (e) => {
