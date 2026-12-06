@@ -171,3 +171,14 @@ body{background:#f7faff;overflow-x:hidden}
 .course .counts .ic{width:14px;height:14px;margin-right:3px}
 .course .meta{gap:4px 8px;font-size:13px}.course .meta b{font-size:16px}
 .course .cta{margin-top:4px;padding:5px 10px;font-size:14px;border-radius:10px}
+
+/* আরও চাপা কার্ড: ছবি ছোট */
+.course .thumb{aspect-ratio:auto;height:92px;font-size:38px}
+.course .thumb .chip{top:8px;left:8px;font-size:12px;padding:1px 9px}
+.course .cb{padding:8px 11px 10px;gap:2px}
+.course .cb h3{font-size:16px}
+.course .counts{font-size:11.5px;gap:1px 6px}
+.course .cta{padding:3px 10px;font-size:13.5px;margin-top:3px}
+.course .meta{font-size:12.5px}
+.track{grid-auto-columns:minmax(230px,250px)}
+@media(max-width:860px){.track{grid-auto-columns:72%}.course .thumb{height:84px}}

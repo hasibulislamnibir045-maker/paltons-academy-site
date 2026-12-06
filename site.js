@@ -16,7 +16,7 @@ const counts = (o) => o ? `<span class="counts"><span><svg class="ic" viewBox="0
 const card = (c) => {
   const off = c.discount_price > 0 && c.price > c.discount_price ? Math.round((1 - c.discount_price / c.price) * 100) : 0;
   return courseCard(c, `<span class="chip ${fee(c) ? "wait" : "ok"}">${!fee(c) ? "ফ্রি" : off ? bn(off) + "% ছাড়" : "পেইড"}</span>`,
-    `${counts(c.o)}<span>${esc(c.duration)}</span>${priceHtml(c)}<span class="btn o sm cta">বিস্তারিত দেখুন →</span>`);
+    `${counts(c.o)}<span>${esc(c.duration)}</span>${priceHtml(c)}<span class="btn o sm cta">${fee(c) ? "কোর্সটি কিনুন" : "ফ্রি ভর্তি হোন"} →</span>`);
 };
 
 // স্ক্রল করলে ভেসে ওঠা
