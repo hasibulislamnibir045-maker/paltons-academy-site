@@ -408,8 +408,8 @@ begin
 end $$;
 commit;
 -- ধাপ ২: বিশ্ববিদ্যালয় উইং + স্টুডেন্টের নিজের ছবি আপলোডের অনুমতি (বারবার চালালেও সমস্যা নেই)
-insert into public.wings (name)
-select 'University Wing' where not exists (select 1 from public.wings where name ilike 'Univ%');
+insert into public.wings (name, slug)
+select 'University Wing', 'university' where not exists (select 1 from public.wings where name ilike 'Univ%' or slug = 'university');
 
 do $$ begin
   if to_regclass('storage.buckets') is null then return; end if;
