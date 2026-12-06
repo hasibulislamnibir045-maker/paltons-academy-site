@@ -29,6 +29,16 @@ function courseCard(c, badge, foot) {
   return `<a class="course" href="course.html?id=${c.id}"><div class="thumb ${w.startsWith("Nurs") ? "nu" : w.startsWith("Univ") ? "un" : ""}">${url(c.thumbnail_url) ? `<img src="${esc(c.thumbnail_url)}" alt="" loading="lazy">` : `<span>${esc((c.title || "?")[0])}</span>`}${badge || ""}</div>
 <div class="cb">${w ? `<small class="tag">${esc(w)}</small>` : ""}<h3>${esc(c.title)}</h3>${c.short_description ? `<p>${esc(c.short_description)}</p>` : ""}<div class="meta">${foot || `<span>${esc(c.duration)}</span>${priceHtml(c)}`}</div></div></a>`;
 }
+// সুপাবেসের লাইভ আপডেট: টেবিল বদলালে fn চলে (একটু দেরি করে একবার)
+function live(tables, fn) {
+  try {
+    const ch = sb.channel("live-" + Math.random().toString(36).slice(2)); let t;
+    tables.forEach((tb) => ch.on("postgres_changes", { event: "*", schema: "public", table: tb }, () => { clearTimeout(t); t = setTimeout(fn, 600); }));
+    ch.subscribe();
+    const off = () => { clearTimeout(t); try { sb.removeChannel(ch); } catch (e) { /* চুপচাপ */ } };
+    (window.__leave = window.__leave || []).push(off); return off;
+  } catch (e) { return () => {}; }
+}
 async function settings() {
   const { data } = await sb.from("site_settings").select("key,value");
   return Object.fromEntries((data || []).map((r) => [r.key, r.value]));
@@ -45,7 +55,7 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 (function chrome() {
   const h = $("#hdr"); if (!h) return;
   h.innerHTML = `<div class="wrap bar"><a class="logo" href="index.html"><i>প</i>পল্টন’স <span>একাডেমি</span></a><button class="burger" id="burger" aria-label="মেনু" aria-expanded="false">☰</button>
-<nav id="nav"><a href="index.html">হোম</a><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=nursing">নার্সিং</a><a href="qbank.html">প্রশ্নব্যাংক</a><a href="#contact">যোগাযোগ</a><a class="prof" id="authLink" href="login.html" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a></nav></div>`;
+<nav id="nav"><a href="index.html">হোম</a><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=nursing">নার্সিং</a><a href="qbank.html">প্রশ্নব্যাংক</a><a href="books.html">বই</a><a href="#contact">যোগাযোগ</a><a class="prof" id="authLink" href="login.html" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a></nav></div>`;
   $("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
   $("#nav").onclick = (e) => { if (e.target.closest("a")) $("#nav").classList.remove("open"); };
   // কোন মেনুতে আছেন তা শুধু রঙ দিয়ে দেখানো

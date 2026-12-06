@@ -147,3 +147,18 @@ header nav a.prof{display:grid;place-items:center;width:40px;height:40px;padding
 header nav a.prof.in{box-shadow:0 0 0 2px #4338ca}header nav a.prof img{width:100%;height:100%;object-fit:cover}header nav a.prof b{font:700 18px 'Anek Bangla',sans-serif}
 @media(max-width:860px){header nav a.prof{margin:8px 0 4px}}
 .avup{display:flex;align-items:center;gap:14px;margin-bottom:14px}.avup .av{width:64px;height:64px}
+.tablewrap{overflow-x:auto;margin:10px 0}.rt{border-collapse:collapse;min-width:900px;width:100%}.rt th{text-align:left;font-size:13px;color:var(--mute);padding:4px}.rt td{padding:3px}.rt input,.rt select{padding:6px 8px;font-size:14px;min-width:90px}
+
+.idrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}.ev>i{font-style:normal;font-size:22px}.ev>span{flex:1;min-width:0}.ev b{display:block}.ev small{color:var(--mute);display:block}
+.ev.class{border-left:5px solid #16a34a}.ev.exam{border-left:5px solid #dc2626}.ev .row-btns{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+#who .chip{white-space:nowrap}
+@media(max-width:640px){#who{flex-wrap:wrap}#who .acts{flex-basis:100%;display:flex;gap:6px;flex-wrap:wrap}#who h2{font-size:20px}}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.adm .item{flex-wrap:wrap}.adm .item .acts{display:flex;flex-wrap:wrap;gap:6px}
+.an .anh{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.an .anh h3{margin:0}.an .cr{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.an .cr input{width:auto}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:16px}.charts .card h4{margin:0 0 10px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:16px}.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;gap:3px}.bar i{width:100%;max-width:34px;border-radius:7px 7px 2px 2px;min-height:3px}.bar b{font-size:11px;color:var(--mute);white-space:nowrap}.bar span{font-size:11px;color:var(--mute);max-width:100%;overflow:hidden;white-space:nowrap}
+.mrow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}.mrow small{display:block;color:var(--mute)}
+.stat b small{font-size:13px;color:var(--mute);font-weight:500}
+.adm .item>span{flex:1 1 220px;min-width:0}.adm .item .acts{max-width:100%}

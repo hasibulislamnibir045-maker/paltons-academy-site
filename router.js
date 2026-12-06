@@ -34,7 +34,7 @@
     const login = () => { if (mine === turn) go(new URL("login.html?next=" + encodeURIComponent(page + location.search + location.hash), location.href), "replace"); };
     new Function("$", "$$", "addEventListener", "toLogin", code + "\n//# sourceURL=" + files[files.length - 1])(q, qa, on, login);
   }
-  const stop = () => { listeners.forEach(([t, f, o]) => removeEventListener(t, f, o)); listeners = []; };
+  const stop = () => { (window.__leave || []).splice(0).forEach((f) => f()); listeners.forEach(([t, f, o]) => removeEventListener(t, f, o)); listeners = []; };
 
   function style(doc) {
     const need = !!doc.querySelector('link[href="home.css"]');
@@ -69,6 +69,7 @@
       footer.hidden = !doc.querySelector("footer#contact");
       markMenu(); jump(u, y);
       await run(page, view, mine);
+      if (mine === turn) watch(page);
       if (y && mine === turn) restore(y);
     } catch (e) {
       console.error(e);
@@ -136,5 +137,6 @@
     else if (hiddenAt && Date.now() - hiddenAt > 15000) refresh().catch((e) => console.error(e));
   });
 
-  run(pageOf(new URL(location.href)) || "index.html", view, turn).catch((e) => { console.error(e); toast("পাতা পুরো লোড হয়নি, আবার চেষ্টা করুন", true); });
+  const watch = (page) => { if (LIVE.includes(page)) live(["courses", "events", "event_links", "exams", "enrollments", "lessons"], () => refresh().catch((e) => console.error(e))); };
+  run(pageOf(new URL(location.href)) || "index.html", view, turn).then(() => watch(pageOf(new URL(location.href)) || "index.html")).catch((e) => { console.error(e); toast("পাতা পুরো লোড হয়নি, আবার চেষ্টা করুন", true); });
 })();
