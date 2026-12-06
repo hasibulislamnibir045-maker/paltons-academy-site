@@ -105,7 +105,7 @@ body{background:#f7faff;overflow-x:hidden}
 /* উইং সেকশন: প্রতিটির নিজের হালকা রঙ */
 .promo{position:relative;overflow:hidden;padding:20px;gap:18px;grid-template-columns:minmax(0,.9fr) minmax(0,2.1fr);border-left:6px solid var(--w)}
 .promo::after{content:attr(data-i);position:absolute;right:-6px;bottom:-26px;font-size:130px;opacity:.07;pointer-events:none}
-.promo.job{--w:#2563eb;background:linear-gradient(120deg,#dbe8ff,#f6f9ff 60%,#fff)}.promo.university{--w:#7c3aed;background:linear-gradient(120deg,#e9ddff,#f8f5ff 60%,#fff)}.promo.nursing{--w:#059669;background:linear-gradient(120deg,#d3f5e6,#f3fcf8 60%,#fff)}
+.promo.job{--w:#1d4ed8;background:linear-gradient(120deg,#bcd3ff,#e3edff 55%,#f5f9ff);border-color:#93b4f8}.promo.university{--w:#6d28d9;background:linear-gradient(120deg,#d9c6ff,#ece3ff 55%,#f9f6ff);border-color:#b79cf5}.promo.nursing{--w:#047857;background:linear-gradient(120deg,#a7ecca,#d6f6e7 55%,#f3fcf8);border-color:#6fd1a4}
 .promo small{color:var(--w);font-weight:700}.promo h3{font-size:21px}.promo p{font-size:14.5px;margin-bottom:12px}.promo .btn{background:var(--w);color:#fff}
 .mini{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .mc{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 6px 14px #1e3a8a10;transition:transform .2s}
@@ -131,3 +131,34 @@ body{background:#f7faff;overflow-x:hidden}
 .mt-row.job{border-left-color:#2563eb}.mt-row.university{border-left-color:#7c3aed}.mt-row.nursing{border-left-color:#059669}
 .mt-row i{font-style:normal;font-size:26px}.mt-row span{flex:1;min-width:0}.mt-row b{display:block}.mt-row small{color:var(--mute)}
 @media(max-width:860px){.promo{padding:14px;grid-template-columns:minmax(0,1fr)}.promo p{display:none}.mini{grid-template-columns:minmax(0,1fr)}.mtgrid{grid-template-columns:minmax(0,1fr)}.f4{right:-2%}.f5{right:-3%}#rows{min-height:0}}
+
+.promo::after{opacity:.08}
+/* স্পষ্ট আইকন */
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-3px;margin-right:4px}
+.counts,.mb small{display:flex;flex-wrap:wrap;gap:4px 12px;color:#334155}.counts>span,.mb small>span{display:inline-flex;align-items:center;white-space:nowrap}
+.counts .ic,.mb small .ic{color:#4338ca;width:17px;height:17px}.mb small{font-size:12.5px;gap:2px 10px}
+.float{display:inline-flex;align-items:center;gap:7px;padding:7px 15px 7px 9px;font-size:15px;color:#14213d}
+.float .ic{width:28px;height:28px;margin:0;padding:5px;border-radius:50%;color:#fff;background:var(--k,#4338ca);stroke-width:2.2}
+.c1{--k:#db2777}.c2{--k:#2563eb}.c3{--k:#059669}.c4{--k:#7c3aed}.c5{--k:#ea580c}
+.tiles i svg{width:36px;height:36px;stroke-width:2}.tiles i{width:66px;height:66px;background:#ffffff33}
+@media(max-width:860px){.tiles i{width:54px;height:54px}.tiles i svg{width:30px;height:30px}.float{font-size:13px;padding:5px 11px 5px 6px}.float .ic{width:24px;height:24px}}
+/* ক্যালেন্ডার নতুন ডিজাইন */
+.calbox{padding:0;overflow:hidden;border:0;box-shadow:0 18px 40px #1e3a8a30}
+.calbox .calf{padding:12px 14px 0}
+.calh{margin:12px 0 0;padding:12px 14px;background:linear-gradient(120deg,#1e3a8a,#4338ca 60%,#7c3aed);color:#fff}
+.calh b{font-size:20px}.calh button{background:#ffffff2e;color:#fff}.calh button:hover{background:#ffffff4d}
+.calg{padding:10px 12px 14px;gap:5px}
+.calg em{font-weight:700;color:#1e3a8a;padding:4px 0;font-size:13px}.calg em:nth-child(7){color:#dc2626}
+.calg button{background:#fff;border:1.5px solid #e3e8f5;font-weight:600;color:#14213d;height:40px}
+.calg button:hover{border-color:#4338ca;background:#eef2ff}
+.calg button.has.class{background:linear-gradient(135deg,#22c55e,#15803d);border-color:#15803d;color:#fff}
+.calg button.has.exam{background:linear-gradient(135deg,#f43f5e,#b91c1c);border-color:#b91c1c;color:#fff}
+.calg button.has.notice{background:linear-gradient(135deg,#a78bfa,#6d28d9);border-color:#6d28d9;color:#fff}
+.calg button.has.holiday{background:linear-gradient(135deg,#9ca3af,#4b5563);border-color:#4b5563;color:#fff}
+.calg button.today{border:2px solid #ea580c;color:#ea580c}.calg button.today.has{color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px #ea580c}
+.calg button.pick{outline:3px solid #14213d;outline-offset:1px}
+.agenda{border:0;box-shadow:0 18px 40px #1e3a8a1f;background:linear-gradient(180deg,#fff,#f5f8ff)}
+.calleg{padding:8px 12px;background:#fff;border-radius:12px;border:1px solid var(--line);font-weight:600;color:#334155}
+.ev.class{background:#f0fdf4;border-radius:12px;border:1px solid #bbf7d0;border-left:5px solid #16a34a;padding:10px;margin-top:8px}
+.ev.exam{background:#fef2f2;border-radius:12px;border:1px solid #fecaca;border-left:5px solid #dc2626;padding:10px;margin-top:8px}
+.ev.notice{background:#f5f3ff;border-radius:12px;border:1px solid #ddd6fe;border-left:5px solid #7c3aed;padding:10px;margin-top:8px}
