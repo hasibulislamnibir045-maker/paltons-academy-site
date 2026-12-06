@@ -162,3 +162,12 @@ body{background:#f7faff;overflow-x:hidden}
 .ev.class{background:#f0fdf4;border-radius:12px;border:1px solid #bbf7d0;border-left:5px solid #16a34a;padding:10px;margin-top:8px}
 .ev.exam{background:#fef2f2;border-radius:12px;border:1px solid #fecaca;border-left:5px solid #dc2626;padding:10px;margin-top:8px}
 .ev.notice{background:#f5f3ff;border-radius:12px;border:1px solid #ddd6fe;border-left:5px solid #7c3aed;padding:10px;margin-top:8px}
+/* কোর্স কার্ড: ছবি আগের মতোই, নিচের অংশ ছোট */
+.course .cb{padding:9px 12px 11px;gap:3px}
+.course .cb h3{font-size:17px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.course .cb p{flex:none;font-size:13px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.course .tag{font-size:12.5px}
+.course .counts{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:12px;margin-top:2px}
+.course .counts .ic{width:14px;height:14px;margin-right:3px}
+.course .meta{gap:4px 8px;font-size:13px}.course .meta b{font-size:16px}
+.course .cta{margin-top:4px;padding:5px 10px;font-size:14px;border-radius:10px}
