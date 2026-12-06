@@ -112,11 +112,11 @@ footer{background:#0f1533;color:#c3cbe6;padding:30px 0;margin-top:44px;font-size
 .drop:hover>div,.drop:focus-within>div{display:block}.drop>div a{display:block;padding:9px 12px;border-radius:10px}.drop>div a:hover{background:var(--soft)}.drop small{display:block;color:var(--mute);font-size:13px}
 footer{background:linear-gradient(160deg,#172a6e,#0b1340)}.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:22px}.fgrid h4{color:#fff;margin-bottom:6px}.fgrid a{display:block}.social{display:flex;gap:14px}
 @media(max-width:860px){.drop>div{display:block;position:static;box-shadow:none;border:0;padding:4px 0 0 12px;min-width:0}.fgrid{grid-template-columns:1fr 1fr}}
-/* বেছে নেওয়া মেনু */
+/* বেছে নেওয়া মেনু: শুধু রঙ বদলায় */
 header nav a:not(.btn){border-radius:10px;padding:3px 10px}
-header nav a:not(.btn):hover{color:#ea580c;background:#fff7ed}
-header nav a.on:not(.btn),header nav a:not(.btn):active{color:#fff;background:#ea580c;-webkit-text-stroke:.6px currentColor}
-header nav a.on small,header nav a:not(.btn):active small{color:#ffedd5}
+@media(hover:hover){header nav a:not(.btn):hover{color:#ea580c}}
+header nav a.on:not(.btn),header nav a:not(.btn):active{color:#ea580c}
+header nav a.on small,header nav a:not(.btn):active small{color:#ea580c}
 header nav{gap:6px}
 @media(max-width:1000px){header nav a:not(.btn){padding:3px 5px;font-size:15px}}
 @media(max-width:860px){header nav a:not(.btn){padding:6px 10px;font-size:16px}}
@@ -128,14 +128,9 @@ html{scrollbar-gutter:stable}
 header#hdr{min-height:63px}.adm main{min-height:100vh}
 /* টাচ স্ক্রিনে চাপ দিলে কার্ড যেন না নড়ে */
 @media(hover:none){.btn:hover,.course:hover,.wing.in:hover,.tiles a:hover{transform:none}}
-/* পেজ বদল নরমভাবে (যে ব্রাউজার সমর্থন করে) */
-@view-transition{navigation:auto}
-header#hdr{view-transition-name:site-header}
-::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.18s}
 html{scroll-behavior:auto}
 main#app,#app{min-height:85vh}#pane{min-height:70vh}#who{min-height:104px}
-body>main{min-height:calc(100vh - 63px)}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+#view>main{min-height:calc(100vh - 63px)}
 .counts{width:100%;font-size:13px;color:var(--mute)}
 input[type=file]{margin-top:6px;font-size:13.5px;padding:7px}
 .agrid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
