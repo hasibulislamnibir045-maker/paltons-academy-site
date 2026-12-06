@@ -82,7 +82,7 @@ body{background:#f7faff;overflow-x:hidden}
 @media(max-width:860px){#wingCards{min-height:760px}#whero{min-height:420px}#cal{min-height:640px}#courseGrid{min-height:420px}}
 
 .tiles small{display:block;color:#ffffffcc;font-size:12.5px;margin-top:6px;padding-bottom:4px}
-.wing h3{font-size:26px}.promo.university{background:linear-gradient(140deg,#4c1d95,#7c3aed)}
+.wing h3{font-size:26px}.promo.university{background:linear-gradient(120deg,#f0e9ff,#fff)}.promo.university small{color:#6d28d9}
 .whero .feats{margin-top:16px!important;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:0 0 16px;font-size:15px;opacity:.95}
 .whero .chips.other{margin-top:0}.whero .chips.other a{background:#ffffff1f;border-radius:99px;padding:4px 14px}
 /* ছোট ক্যালেন্ডার */
