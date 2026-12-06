@@ -43,7 +43,7 @@ body{background:#f7faff;overflow-x:hidden}
 .track>*{scroll-snap-align:start}.track>.empty{grid-column:span 4}
 .course .meta{flex-wrap:wrap}.cta{width:100%;margin-top:6px}
 .promo{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2.2fr);gap:22px;align-items:center;border-radius:24px;padding:24px;margin-bottom:20px;border:1px solid var(--line)}
-.promo.job{background:linear-gradient(120deg,#e8f0ff,#fff)}.promo.nursing{background:linear-gradient(120deg,#e6f9f1,#fff)}
+
 .promo h3{font-size:23px;margin:4px 0 8px}.promo p{color:var(--mute);margin-bottom:14px}
 .mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .sirmsg{max-width:760px;text-align:center}.sirmsg img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 10px 22px #1e3a8a30}
@@ -77,12 +77,12 @@ body{background:#f7faff;overflow-x:hidden}
 .rv{opacity:1;transform:none;transition:box-shadow .2s}
 .hxt,.portrait,.tiles a,.whero{animation:none}
 /* তথ্য আসার আগেই জায়গা ধরে রাখা, যাতে নিচের অংশ লাফ না দেয় */
-#wingCards{min-height:250px}#courseGrid{min-height:360px;align-content:start}#rows{min-height:560px}#cal{min-height:400px}
+#wingCards{min-height:250px}#courseGrid{min-height:360px;align-content:start}#rows{min-height:400px}#cal{min-height:400px}
 #whero{min-height:310px}
 @media(max-width:860px){#wingCards{min-height:760px}#whero{min-height:420px}#cal{min-height:640px}#courseGrid{min-height:420px}}
 
 .tiles small{display:block;color:#ffffffcc;font-size:12.5px;margin-top:6px;padding-bottom:4px}
-.wing h3{font-size:26px}.promo.university{background:linear-gradient(120deg,#f0e9ff,#fff)}.promo.university small{color:#6d28d9}
+.wing h3{font-size:26px}
 .whero .feats{margin-top:16px!important;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:0 0 16px;font-size:15px;opacity:.95}
 .whero .chips.other{margin-top:0}.whero .chips.other a{background:#ffffff1f;border-radius:99px;padding:4px 14px}
 /* ছোট ক্যালেন্ডার */
@@ -101,3 +101,33 @@ body{background:#f7faff;overflow-x:hidden}
 .tiles i svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tiles a:hover i{background:#ffffff38}
 @media(max-width:860px){.tiles{grid-template-columns:1fr 1fr;gap:10px}.tiles a{display:block;text-align:center;padding:12px 8px 8px}.tiles i{width:50px;height:50px}.tiles i svg{width:27px;height:27px}.tiles small{display:block;font-size:11.5px}.tiles a:last-child{grid-column:1/-1}}
+
+/* উইং সেকশন: প্রতিটির নিজের হালকা রঙ */
+.promo{position:relative;overflow:hidden;padding:20px;gap:18px;grid-template-columns:minmax(0,.9fr) minmax(0,2.1fr);border-left:6px solid var(--w)}
+.promo::after{content:attr(data-i);position:absolute;right:-6px;bottom:-26px;font-size:130px;opacity:.07;pointer-events:none}
+.promo.job{--w:#2563eb;background:linear-gradient(120deg,#dbe8ff,#f6f9ff 60%,#fff)}.promo.university{--w:#7c3aed;background:linear-gradient(120deg,#e9ddff,#f8f5ff 60%,#fff)}.promo.nursing{--w:#059669;background:linear-gradient(120deg,#d3f5e6,#f3fcf8 60%,#fff)}
+.promo small{color:var(--w);font-weight:700}.promo h3{font-size:21px}.promo p{font-size:14.5px;margin-bottom:12px}.promo .btn{background:var(--w);color:#fff}
+.mini{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.mc{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 6px 14px #1e3a8a10;transition:transform .2s}
+.mc:hover{transform:translateY(-3px)}
+.mt{flex:none;width:58px;height:58px;border-radius:12px;background:linear-gradient(135deg,var(--pri2),#6366f1);color:#fff;font:800 24px 'Anek Bangla',sans-serif;display:grid;place-items:center;overflow:hidden;position:relative}
+.mt.nu{background:linear-gradient(135deg,#065f46,#10b981)}.mt.un{background:linear-gradient(135deg,#4c1d95,#7c3aed)}.mt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mb{min-width:0;display:flex;flex-direction:column;gap:1px}.mb b{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mb small{font-size:12px;color:var(--mute)}.mb em{font-style:normal;font-weight:700;color:#ea580c;font-size:14px}.mb s{color:var(--mute);font-weight:400;font-size:12px}
+/* ক্যালেন্ডার: ক্লাস সবুজ, পরীক্ষা লাল, পুরো ঘর রঙিন */
+.calg button.has,.calg button.has.exam{color:#fff;font-weight:700}
+.calg button.has.class{background:#16a34a}.calg button.has.exam{background:#dc2626}.calg button.has.notice{background:#7c3aed}.calg button.has.holiday{background:#6b7280}
+.calg button.has::after,.calg button.has.exam::after{display:none}
+.calg button.pick{outline:3px solid #14213d;outline-offset:1px}.calg button.today{box-shadow:inset 0 0 0 2px #2563eb}
+.calg button.today.has{box-shadow:inset 0 0 0 2px #fff}
+.ev.class i{background:#dcfce7}.ev.exam i{background:#fee2e2}.ev.notice i{background:#ede9fe}
+.ev.class{border-left:4px solid #16a34a;padding-left:10px}.ev.exam{border-left:4px solid #dc2626;padding-left:10px}
+.calf .pill{font-size:14px}.calleg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:10px}.calleg b{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:4px}
+/* হিরো ভাসমান ট্যাগ */
+.f4{top:-1%;right:6%;animation-delay:-.8s}.f5{bottom:4%;right:-4%;animation-delay:-2.4s}
+.float{animation:float 5s ease-in-out infinite,glow 3.5s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 12px 30px #ea580c55}}
+/* মডেল টেস্ট পেজ */
+.mtgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-top:14px}
+.mt-row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:5px solid #94a3b8;border-radius:14px;padding:12px}
+.mt-row.job{border-left-color:#2563eb}.mt-row.university{border-left-color:#7c3aed}.mt-row.nursing{border-left-color:#059669}
+.mt-row i{font-style:normal;font-size:26px}.mt-row span{flex:1;min-width:0}.mt-row b{display:block}.mt-row small{color:var(--mute)}
+@media(max-width:860px){.promo{padding:14px;grid-template-columns:minmax(0,1fr)}.promo p{display:none}.mini{grid-template-columns:minmax(0,1fr)}.mtgrid{grid-template-columns:minmax(0,1fr)}.f4{right:-2%}.f5{right:-3%}#rows{min-height:0}}

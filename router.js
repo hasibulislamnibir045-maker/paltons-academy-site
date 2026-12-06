@@ -2,7 +2,7 @@
 // exam.html ও অ্যাডমিন প্যানেল আগের মতোই আলাদা করে লোড হয় (টাইমার ও আলাদা লেআউটের জন্য)।
 (function router() {
   const PAGES = {
-    "index.html": ["site.js", "home.js"], "wing.html": ["site.js", "wing.js"], "courses.html": ["site.js", "courses.js"], "written.html": ["site.js", "written.js"],
+    "index.html": ["site.js", "home.js"], "wing.html": ["site.js", "wing.js"], "courses.html": ["site.js", "courses.js"], "written.html": ["site.js", "written.js"], "modeltest.html": ["site.js", "modeltest.js"],
     "course.html": ["course.js"], "dashboard.html": ["dashboard.js"], "apply.html": ["apply.js"], "login.html": ["login.js"],
   };
   const LIVE = ["index.html", "wing.html", "courses.html", "course.html", "dashboard.html"]; // ট্যাবে ফিরলে নিজে আপডেট হয়

@@ -42,12 +42,13 @@ async function calendar(el, wingId) {
     let cells = "<span></span>".repeat(lead);
     for (let n = 1; n <= days; n++) {
       const k = key(new Date(y, m, n)), has = items.filter((i) => i.d === k);
-      cells += `<button class="${k === today ? "today " : ""}${k === picked ? "pick " : ""}${has.length ? "has " + has[0].kind : ""}" data-d="${k}" aria-label="${k}${has.length ? ", " + has.length + " টি আয়োজন" : ""}">${bn(n)}</button>`;
+      const top = has.find((i) => i.kind === "exam") || has.find((i) => i.kind === "class") || has[0];
+      cells += `<button class="${k === today ? "today " : ""}${k === picked ? "pick " : ""}${top ? "has " + top.kind : ""}" data-d="${k}" aria-label="${k}${has.length ? ", " + has.length + " টি আয়োজন" : ""}">${bn(n)}</button>`;
     }
     const list = picked ? items.filter((i) => i.d === picked) : items.filter((i) => i.d >= today).slice(0, 5);
     el.innerHTML = `<div class="calbox"><div class="calf">${[["", "সব"], ["class", "ক্লাস"], ["exam", "পরীক্ষা"], ["notice", "নোটিশ"]].map(([v, l]) => `<button class="pill ${v === kind ? "on" : ""}" data-k="${v}">${l}</button>`).join("")}</div><div class="calh"><button data-m="-1" aria-label="আগের মাস">‹</button><b>${month.toLocaleDateString("bn-BD", { month: "long", year: "numeric" })}</b><button data-m="1" aria-label="পরের মাস">›</button></div>
 <div class="calg">${["শনি", "রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র"].map((d) => `<em>${d}</em>`).join("")}${cells}</div></div>
-<div class="agenda"><h3>${picked ? "ওই দিনের আয়োজন" : "সামনের ক্লাস ও পরীক্ষা"}</h3>${list.length ? list.map(row).join("") : empty(picked ? "ওই দিন কিছু নেই।" : "নতুন রুটিন শীঘ্রই জানানো হবে।")}</div>`;
+<div class="agenda"><div class="calleg"><span><b style="background:#16a34a"></b>ক্লাস</span><span><b style="background:#dc2626"></b>পরীক্ষা</span><span><b style="background:#7c3aed"></b>নোটিশ</span></div><h3 style="margin-top:8px">${picked ? "ওই দিনের আয়োজন" : "সামনের ক্লাস ও পরীক্ষা"}</h3>${list.length ? list.map(row).join("") : empty(picked ? "ওই দিন কিছু নেই।" : "নতুন রুটিন শীঘ্রই জানানো হবে।")}</div>`;
   }
   el.onclick = (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -58,3 +59,10 @@ async function calendar(el, wingId) {
   };
   draw();
 }
+
+// ছোট ও তথ্যভরা কোর্স কার্ড (উইং সেকশনে)
+const miniCard = (c) => {
+  const o = c.o, w = c.wings?.name || "";
+  return `<a class="mc" href="course.html?id=${c.id}"><span class="mt ${w.startsWith("Nurs") ? "nu" : w.startsWith("Univ") ? "un" : ""}">${url(c.thumbnail_url) ? `<img src="${esc(c.thumbnail_url)}" alt="" loading="lazy">` : esc((c.title || "?")[0])}</span>
+<span class="mb"><b>${esc(c.title)}</b><small>${o ? `🎬 ${bn(o.done)}${o.total ? "/" + bn(o.total) : ""} ক্লাস · 📝 ${bn(o.exams.length)} পরীক্ষা · 👥 ${bn(o.students)} জন` : esc(c.duration || "")}</small><em>${fee(c) <= 0 ? "ফ্রি" : "৳" + bn(fee(c))}${c.discount_price != null && c.discount_price < c.price ? ` <s>৳${bn(c.price)}</s>` : ""}</em></span></a>`;
+};

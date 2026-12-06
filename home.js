@@ -31,9 +31,9 @@ settings().then((s) => {
   draw("");
   $$("[data-slide]").forEach((b) => b.onclick = () => track.scrollBy({ left: +b.dataset.slide * track.clientWidth * .8, behavior: "smooth" }));
   $("#rows").innerHTML = Object.entries(WINGS).map(([k, w]) => {
-    const rows = list.filter((c) => inWing(c, k)).slice(0, 3);
-    return `<div class="promo ${k} rv"><div><small>${w.icon} ${w.name}</small><h3>${w.text}</h3><p>${w.items.join(" · ")}</p><a class="btn" href="wing.html?w=${k}">সব কোর্স দেখুন →</a></div>
-<div class="mini">${rows.length ? rows.map(card).join("") : empty("এই উইং-এর কোর্স শীঘ্রই আসছে।")}</div></div>`;
+    const rows = list.filter((c) => inWing(c, k)).slice(0, 4);
+    return `<div class="promo ${k} rv" data-i="${w.icon}"><div><small>${w.icon} ${w.name}</small><h3>${w.text}</h3><p>${w.items.join(" · ")}</p><a class="btn" href="wing.html?w=${k}">সব কোর্স দেখুন →</a></div>
+<div class="mini">${rows.length ? rows.map(miniCard).join("") : empty("এই উইং-এর কোর্স শীঘ্রই আসছে।")}</div></div>`;
   }).join("");
   reveal();
 })();
