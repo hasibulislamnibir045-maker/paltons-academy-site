@@ -1,4 +1,4 @@
-const MENU = [["home", "📊 ড্যাশবোর্ড"], ["courses", "📚 কোর্স"], ["lessons", "🎬 ক্লাস / লেসন"], ["exams", "📝 পরীক্ষা"], ["payments", "💳 ভর্তি ও পেমেন্ট"], ["admissions", "📥 আবেদন"], ["students", "🎓 শিক্ষার্থী"], ["teachers", "👨‍🏫 শিক্ষক"], ["testimonials", "💬 রিভিউ"], ["notices", "📢 নোটিশ"], ["events", "📅 রুটিন ও ক্যালেন্ডার"], ["settings", "⚙️ সেটিংস"]];
+const MENU = [["home", "📊 ড্যাশবোর্ড"], ["courses", "📚 কোর্স"], ["lessons", "🎬 ক্লাস / লেসন"], ["exams", "📝 পরীক্ষা"], ["payments", "💳 ভর্তি ও পেমেন্ট"], ["admissions", "📥 আবেদন"], ["students", "🎓 শিক্ষার্থী"], ["teachers", "👨‍🏫 শিক্ষক"], ["qbank", "📂 প্রশ্নব্যাংক ও PDF"], ["testimonials", "💬 রিভিউ"], ["notices", "📢 নোটিশ"], ["events", "📅 রুটিন ও ক্যালেন্ডার"], ["settings", "⚙️ সেটিংস"]];
 const V = {}; // প্রতিটি পেজ
 let M, turn = 0;
 const pane = () => $("#pane");
@@ -142,6 +142,13 @@ V.lessons = async () => {
 
 V.teachers = () => crud({ table: "teachers", title: "শিক্ষক", name: "name", flag: "is_active", order: "sort_order", asc: true, sub: (r) => r.qualification || "",
   fields: [["name", "নাম *"], ["qualification", "যোগ্যতা"], ["photo_url", "ছবির লিংক", "file"], ["sort_order", "ক্রম", "number"]], prepare: (o) => ({ ...o, sort_order: o.sort_order ?? 0 }) });
+const WING_OPTS = [["university", "বিশ্ববিদ্যালয়"], ["job", "জব প্রস্তুতি"], ["nursing", "নার্সিং"]];
+V.qbank = () => crud({ table: "question_banks", title: "প্রশ্নব্যাংক ও PDF নোট", name: "title", flag: "is_published", order: "sort_order", asc: true,
+  sub: (r) => `${(WING_OPTS.find((w) => w[0] === r.wing) || [])[1] || r.wing} · ${r.category || "ক্যাটাগরি নেই"} · ${r.kind === "notes" ? "নোট" : "প্রশ্ন"}`,
+  defaults: { wing: "university", kind: "question" },
+  extra: `<p class="mute">গুগল ড্রাইভে ফাইল "Anyone with the link" করে লিংক পেস্ট করুন। ক্যাটাগরি যেমন: ক ইউনিট, খ ইউনিট, গুচ্ছ, BCS, NTRCA, BSc নার্সিং।</p>`,
+  fields: [["title", "শিরোনাম *"], ["wing", "উইং", "select", WING_OPTS], ["category", "ক্যাটাগরি (যেমন: ক ইউনিট)"], ["kind", "ধরন", "select", [["question", "প্রশ্নব্যাংক"], ["notes", "PDF নোট"]]], ["drive_url", "গুগল ড্রাইভ লিংক *", "url"], ["thumbnail_url", "থাম্বনেইল", "file"], ["description", "বিবরণ", "area"], ["sort_order", "ক্রম", "number"]],
+  prepare: (o) => { if (!/^https?:\/\//i.test(o.drive_url || "")) { toast("ড্রাইভ লিংক দিন (https:// দিয়ে শুরু)", true); throw new Error("url"); } return { ...o, sort_order: o.sort_order ?? 0 }; } });
 V.testimonials = () => crud({ table: "testimonials", title: "রিভিউ", name: "student_name", flag: "is_published", sub: (r) => r.course_name || "",
   fields: [["student_name", "শিক্ষার্থীর নাম *"], ["course_name", "কোর্সের নাম"], ["video_url", "YouTube ভিডিও লিংক", "url"], ["text", "মতামত", "area"]] });
 V.notices = () => crud({ table: "notices", title: "নোটিশ", name: "title", flag: "is_published", sub: (r) => day(r.created_at), fields: [["title", "শিরোনাম *"], ["body", "বিস্তারিত", "area"]] });

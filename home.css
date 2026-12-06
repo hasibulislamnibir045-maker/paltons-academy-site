@@ -195,3 +195,13 @@ body{background:#f7faff;overflow-x:hidden}
 .course .meta>span:has(b) b{font-size:21px}
 .course .cta{flex:none;padding:6px 12px;font-size:13.5px}
 .track{grid-auto-columns:minmax(265px,calc((100% - 54px)/4))}
+
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:6px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 20px #1e3a8a12;border-top:4px solid #2563eb}
+.qcard.university{border-top-color:#7c3aed}.qcard.nursing{border-top-color:#059669}
+.qh{aspect-ratio:16/8;background:linear-gradient(135deg,#eef2ff,#e0e7ff);display:grid;place-items:center;font-size:44px;overflow:hidden}.qh img{width:100%;height:100%;object-fit:cover}
+.qb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}.qb small{color:#64748b;font-size:12px}.qb b{font-size:16px;line-height:1.35}.qb p{font-size:13px;color:#64748b;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.qb .btn{margin-top:auto;align-self:flex-start}
+.qbhome{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.qbhome a{display:block;border-radius:20px;padding:20px;color:#fff;box-shadow:0 14px 30px #1e3a8a2e;transition:transform .2s}.qbhome a:hover{transform:translateY(-4px)}
+.qbhome b{font-size:20px;display:block}.qbhome p{opacity:.92;font-size:14px;margin:6px 0 10px}.qbhome ul{list-style:none;padding:0;margin:0 0 12px;font-size:13.5px;display:grid;gap:3px}.qbhome span{display:inline-block;background:#fff;color:#14213d;border-radius:99px;padding:4px 14px;font-weight:700;font-size:14px}
+@media(max-width:860px){.qbhome{grid-template-columns:minmax(0,1fr)}}
