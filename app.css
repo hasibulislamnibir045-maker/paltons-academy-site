@@ -235,3 +235,35 @@ header nav a.prof.in{box-shadow:0 0 0 2px #4338ca}header nav a.prof img{width:10
 .pslide .course:hover{transform:translateY(-4px)}
 @media(max-width:860px){.pslide .course{width:220px}}
 @media(prefers-reduced-motion:reduce){.pslide{overflow-x:auto}}
+/* ===== আপডেট ১১: app.css-এর একদম শেষে (update10-এর নিচে) পেস্ট করুন ===== */
+
+/* ১. লোগো: "পল্টন’স একাডেমি" পুরোটা দেখাবে, কাটা যাবে না */
+#hdr .logo{width:auto!important;max-width:none!important;overflow:visible!important;flex-shrink:0!important}
+#hdr .logo span{display:inline!important;width:auto!important;max-width:none!important;overflow:visible!important;
+  font-size:inherit!important;position:static!important;clip-path:none!important;text-overflow:clip!important;white-space:nowrap!important;color:#ea580c}
+
+/* ২. মেনুর "কোর্স" লেখা বাকি মেনুর সমান */
+@media(min-width:861px){
+  #hdr nav>a,#hdr .drop>b{font-size:16px!important;font-weight:600!important;color:#14213d;line-height:1.4}
+  #hdr .drop>b{display:inline-flex;align-items:center;gap:4px}
+}
+
+/* ৩. উইং বক্সের কোর্স কার্ড: আগের সাধারণ সাইজ, হালকা ছায়া, ছবি বড় আর টাইটেল স্পষ্ট */
+.pslide{-webkit-mask-image:none;mask-image:none;padding:4px 2px}
+.ptrack.loop{animation-duration:calc(var(--n)*10s)}
+.pslide .course{width:215px;box-shadow:0 2px 8px #1e3a8a14;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pslide .course:hover{transform:none}
+.pslide .course .thumb{aspect-ratio:16/10;border-radius:0}
+.pslide .course .cb{padding:8px 10px 10px;gap:4px}
+.pslide .course .tag,.pslide .course .counts{display:none!important}
+.pslide .course .cb h3{font-size:16px;line-height:1.35;font-weight:700;-webkit-line-clamp:2}
+.pslide .course .meta{margin-top:2px}
+.pslide .course .meta>span:has(b) b{font-size:17px}
+.pslide .course .cta{padding:4px 10px;font-size:13px;border-radius:8px;box-shadow:none}
+@media(max-width:860px){.pslide .course{width:190px}}
+
+/* ৪. নিচের রঙিন বক্স: এখন ৬টি */
+.tiles{grid-template-columns:repeat(6,1fr)!important;gap:12px}
+.tiles b{font-size:14.5px;white-space:nowrap}
+@media(max-width:1000px) and (min-width:861px){.tiles small{display:none}}
+@media(max-width:860px){.tiles{grid-template-columns:1fr 1fr!important}.tiles a:last-child{grid-column:auto}}
