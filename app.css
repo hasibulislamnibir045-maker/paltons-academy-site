@@ -267,3 +267,28 @@ header nav a.prof.in{box-shadow:0 0 0 2px #4338ca}header nav a.prof img{width:10
 .tiles b{font-size:14.5px;white-space:nowrap}
 @media(max-width:1000px) and (min-width:861px){.tiles small{display:none}}
 @media(max-width:860px){.tiles{grid-template-columns:1fr 1fr!important}.tiles a:last-child{grid-column:auto}}
+/* ===== আপডেট ১২: app.css-এর একদম শেষে (update11-এর নিচে) পেস্ট করুন ===== */
+
+/* ১. স্যারের ছবির চারপাশের ট্যাগ: বৃত্তের ওপর সমান মাপে, দুই পাশে মিলিয়ে বসানো */
+.portrait .float{right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)}
+.portrait .float.f1{left:50%!important;top:-3%!important}     /* মডেল টেস্ট: ঠিক উপরে মাঝখানে */
+.portrait .float.f4{left:4%!important;top:26%!important}      /* বিশ্ববিদ্যালয়: উপরে বামে */
+.portrait .float.f2{left:96%!important;top:26%!important}     /* চাকরি: উপরে ডানে */
+.portrait .float.f3{left:4%!important;top:74%!important}      /* নার্সিং: নিচে বামে */
+.portrait .float.f5{left:96%!important;top:74%!important}     /* লিখিত: নিচে ডানে */
+.portrait .float{min-width:118px;justify-content:flex-start}
+@media(max-width:860px){.portrait .float{min-width:0}.portrait .float.f4,.portrait .float.f3{left:10%!important}.portrait .float.f2,.portrait .float.f5{left:90%!important}}
+
+/* ২. মেনুর "কোর্স"-এ দুটো তীর চিহ্ন → একটি */
+#hdr .drop>b::after,#hdr .drop>b::before{display:none!important;content:none!important}
+
+/* লোগোর "প" বক্স যেন চেপে না যায় */
+#hdr .logo i{flex:none!important;width:36px;height:36px;display:grid!important;place-items:center;border-radius:10px;font-style:normal}
+
+/* ৩. প্রশ্নব্যাংক বক্সে উইং বক্সের মতো বড় হালকা আইকন (ওয়াটারমার্ক) */
+.qbhome a{position:relative;overflow:hidden}
+.qbhome a>*{position:relative;z-index:1}
+.qbhome a::after{position:absolute;right:-8px;bottom:-26px;font-size:130px;line-height:1;opacity:.14;filter:grayscale(1) brightness(2.2);pointer-events:none}
+.qbhome a[href*="university"]::after{content:"🎓"}
+.qbhome a[href*="job"]::after{content:"💼"}
+.qbhome a[href*="nursing"]::after{content:"🩺"}
