@@ -58,11 +58,23 @@ sb.from("teachers").select("name,qualification,photo_url").eq("is_active", true)
   $("#teacherTrack").classList.toggle("loop", loop); $("#teachers").hidden = false; reveal();
 });
 
-sb.from("testimonials").select("student_name,course_name,text,video_url,photo_url").eq("is_published", true).order("created_at", { ascending: false }).limit(9).then(({ data }) => {
+const WTAG = { job: "জব", university: "বিশ্ববিদ্যালয়", nursing: "নার্সিং" };
+
+// ===== রিভিউ: ফেসবুক স্ক্রিনশট বা রিলের মতো লম্বা ভিডিও =====
+sb.from("testimonials").select("student_name,course_name,text,video_url,photo_url").eq("is_published", true).order("created_at", { ascending: false }).limit(12).then(({ data }) => {
   if (!data?.length) return;
-  $("#reviews .grid").innerHTML = data.map((r) => `<article class="card review">${embed(r.video_url) ? `<div class="player"><iframe src="${esc(embed(r.video_url))}" title="${esc(r.student_name)}" loading="lazy" allowfullscreen></iframe></div>` : url(r.photo_url) ? `<div class="rphoto"><img src="${esc(r.photo_url)}" alt="${esc(r.student_name)}" loading="lazy"><i>📸</i></div>` : ""}<p>${esc(r.text)}</p><b>${esc(r.student_name)}</b><small class="tag">${esc(r.course_name)}</small></article>`).join("");
+  const box = $("#reviews .grid"); box.className = "reels";
+  box.innerHTML = data.map((r) => {
+    const v = embed(r.video_url), p = url(r.photo_url);
+    const media = v ? `<iframe src="${esc(v)}" title="${esc(r.student_name)}" loading="lazy" allowfullscreen></iframe><i class="rbadge">▶ ভিডিও</i>`
+      : p ? `<a href="${esc(r.photo_url)}" target="_blank" rel="noopener"><img src="${esc(r.photo_url)}" alt="${esc(r.student_name)}-এর রিভিউ" loading="lazy"></a><i class="rbadge">💬 ফেসবুক রিভিউ</i>`
+      : `<blockquote>“${esc(r.text)}”</blockquote>`;
+    return `<article class="reel ${v ? "vid" : p ? "pic" : "txt"}"><div class="rmedia">${media}</div>
+<div class="rfoot"><b>${esc(r.student_name)}</b>${r.course_name ? `<small>${esc(r.course_name)}</small>` : ""}${(v || p) && r.text ? `<p>${esc(r.text)}</p>` : ""}</div></article>`;
+  }).join("");
   $("#reviews").hidden = false; reveal();
 });
+
 
 // ফ্রি ক্লাস: যেসব লেসনে "ফ্রি প্রিভিউ" টিক দেওয়া
 sb.from("lessons").select("id,title,video_url,courses(title)").eq("is_preview", true).eq("is_active", true).order("created_at", { ascending: false }).limit(8).then(({ data }) => {
@@ -77,10 +89,21 @@ sb.from("lessons").select("id,title,video_url,courses(title)").eq("is_preview", 
 });
 reveal();
 
-// শিক্ষার্থীদের সাফল্য: প্রতিটি কার্ড ছবি বা ভিডিও
-sb.from("student_success").select("*").eq("is_published", true).order("created_at", { ascending: false }).limit(9).then(({ data }) => {
+// ===== সাফল্য: শিক্ষার্থীর ছবি বড়, ছবির ওপর বিশ্ববিদ্যালয় ও উইং =====
+sb.from("student_success").select("*").eq("is_published", true).order("created_at", { ascending: false }).limit(12).then(({ data }) => {
   if (!data?.length) { $("#success").hidden = true; return; }
-  $("#succGrid").innerHTML = data.map((s) => `<div class="qcard ${s.wing || ""}"><div class="qh">${url(s.photo_url) ? `<img src="${esc(s.photo_url)}" alt="" loading="lazy">` : embed(s.video_url) ? `<span class="svid">🎬</span>` : "<span>🏆</span>"}</div>
-<div class="qb"><small>${esc(s.name || "")}${s.course_title || s.courses?.title ? " · " + esc(s.course_title || s.courses?.title) : ""}</small><b>${esc(s.title || s.name || "সাফল্য")}</b>${s.description ? `<p>${esc(s.description)}</p>` : ""}${embed(s.video_url) ? `<a class="btn o sm" href="${esc(s.video_url)}" target="_blank" rel="noopener">▶ ভিডিও দেখুন</a>` : ""}</div></div>`).join("");
-  reveal();
+  const box = $("#succGrid"); box.className = "succ";
+  box.innerHTML = data.map((s) => {
+    const v = embed(s.video_url), p = url(s.photo_url);
+    const place = s.course_title || s.courses?.title || "";
+    const media = v ? `<iframe src="${esc(v)}" title="${esc(s.name || "")}" loading="lazy" allowfullscreen></iframe>`
+      : p ? `<img src="${esc(s.photo_url)}" alt="${esc(s.name || "")}" loading="lazy">` : `<span class="sph">🏆</span>`;
+    return `<article class="scard ${s.wing || ""} ${v ? "vid" : ""}"><div class="sphoto">${media}
+${s.wing && WTAG[s.wing] ? `<i class="swing">${WTAG[s.wing]}</i>` : ""}${place ? `<i class="splace">🎓 ${esc(place)}</i>` : ""}
+${v ? "" : `<div class="sname"><b>${esc(s.name || "")}</b>${s.title ? `<small>${esc(s.title)}</small>` : ""}</div>`}</div>
+${v ? `<div class="sbody"><b>${esc(s.name || "")}</b>${s.title ? `<small>${esc(s.title)}</small>` : ""}</div>` : ""}
+${s.description ? `<p class="squote">“${esc(s.description)}”</p>` : ""}</article>`;
+  }).join("");
+  $("#success").hidden = false; reveal();
 }).catch(() => { $("#success").hidden = true; });
+
