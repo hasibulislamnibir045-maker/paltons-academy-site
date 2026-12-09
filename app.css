@@ -184,3 +184,54 @@ header nav a.prof.in{box-shadow:0 0 0 2px #4338ca}header nav a.prof img{width:10
 .stat b small{font-size:13px;color:var(--mute);font-weight:500}
 .adm .item>span{flex:1 1 220px;min-width:0}.adm .item .acts{max-width:100%}
 /* উইং লিংক এখন শুধু "কোর্স ▾" ড্রপডাউনে */
+/* ===== আপডেট ১০: app.css-এর একদম শেষে পেস্ট করুন (সব পেজে কাজ করবে) ===== */
+
+/* ১. হেডার: পুরনো ডিজাইনের মতো — বামে পুরো লোগো, ডানে এক লাইনে মেনু */
+@media(min-width:861px){
+  #hdr{position:sticky;top:0;z-index:60;background:#fff}
+  #hdr .bar{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;gap:20px;min-height:68px;flex-direction:row!important}
+  #hdr .logo{flex:none;display:flex;align-items:center;gap:8px;white-space:nowrap;font:800 23px 'Anek Bangla',sans-serif;max-width:none!important;overflow:visible!important}
+  #hdr .logo span{display:inline!important;color:#ea580c}
+  #hdr nav{display:flex!important;align-items:center;gap:2px;flex-wrap:nowrap;margin-left:auto;width:auto!important;position:static!important}
+  #hdr nav>a,#hdr .drop>b{padding:8px 11px;border-radius:10px;white-space:nowrap;font-weight:600;cursor:pointer}
+  #hdr nav>a:hover,#hdr .drop:hover>b{background:#eef2ff;color:#2563eb}
+  #hdr .drop{position:relative}
+  #hdr .drop>div{position:absolute;top:100%;left:0;min-width:250px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 20px 40px #1e3a8a26;display:grid;gap:2px;opacity:0;visibility:hidden;translate:0 8px;transition:.2s;z-index:70}
+  #hdr .drop:hover>div,#hdr .drop:focus-within>div{opacity:1;visibility:visible;translate:0 0}
+  #hdr .drop>div a{display:block;padding:8px 12px;border-radius:10px;font-weight:600}
+  #hdr .drop>div a:hover{background:#f1f5ff}
+  #hdr .drop>div small{display:block;font-weight:400;font-size:12.5px;color:var(--mute)}
+}
+
+/* ২. হেডিংয়ের নিচের দাগ যেন নিচের লেখার ওপর না পড়ে (সব পেজ) */
+.stitle h2{line-height:1.35}
+.stitle em{display:inline-block;line-height:1.3;padding-bottom:9px;background-position:left bottom!important}
+.stitle p{margin-top:6px;position:relative}
+
+/* ৩. স্যারের ছবি: ট্যাগগুলো আর লম্বা হবে না, চারপাশে গুছানো */
+.portrait .float{left:auto;right:auto;top:auto;bottom:auto}
+.portrait .float.f4{top:3%;left:-12%}
+.portrait .float.f1{top:3%;right:-12%}
+.portrait .float.f3{top:45%;left:-18%}
+.portrait .float.f2{top:45%;right:-18%}
+.portrait .float.f5{bottom:16%;right:-17%}
+.nameplate{bottom:-26px;padding:9px 28px 10px;border-radius:18px;line-height:1.35}
+.nameplate b{font-size:23px!important;letter-spacing:.2px}
+.nameplate small{font-size:14px!important;opacity:.95;margin-top:2px}
+@media(max-width:860px){
+  .portrait .float.f4{top:2%;left:-4%}.portrait .float.f1{top:2%;right:-4%}
+  .portrait .float.f3{top:46%;left:-6%}.portrait .float.f2{top:46%;right:-6%}
+  .portrait .float.f5{bottom:14%;right:-6%}
+  .nameplate{bottom:-20px;padding:6px 18px}.nameplate b{font-size:18px!important}.nameplate small{font-size:12px!important}
+}
+
+/* ৪. উইং বক্স: সাইজ একই, ভেতরে বড় কোর্স কার্ড লুপ স্লাইডারে চলবে */
+.pslide{overflow:hidden;min-width:0;padding:6px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ptrack{display:flex;gap:16px;width:max-content}
+.ptrack .dup{display:flex;gap:16px}
+.ptrack.loop{animation:slide calc(var(--n)*6s) linear infinite}
+.pslide:hover .ptrack{animation-play-state:paused}
+.pslide .course{width:250px;flex:none;box-shadow:0 12px 26px #1e3a8a1f;transition:transform .2s}
+.pslide .course:hover{transform:translateY(-4px)}
+@media(max-width:860px){.pslide .course{width:220px}}
+@media(prefers-reduced-motion:reduce){.pslide{overflow-x:auto}}
