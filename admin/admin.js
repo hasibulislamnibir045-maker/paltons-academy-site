@@ -1,4 +1,4 @@
-const MENU = [["home", "📊 ড্যাশবোর্ড"], ["courses", "📚 কোর্স"], ["lessons", "🎬 ক্লাস / লেসন"], ["exams", "📝 পরীক্ষা"], ["payments", "💳 ভর্তি ও পেমেন্ট"], ["admissions", "📥 আবেদন"], ["students", "🎓 শিক্ষার্থী"], ["teachers", "👨‍🏫 শিক্ষক"], ["qbank", "📂 প্রশ্নব্যাংক ও PDF"], ["books", "📖 বই"], ["bookcats", "🗂 বইয়ের ক্যাটাগরি"], ["orders", "🛒 বইয়ের অর্ডার"], ["testimonials", "💬 রিভিউ"], ["notices", "📢 নোটিশ"], ["events", "📅 রুটিন ও ক্যালেন্ডার"], ["settings", "⚙️ সেটিংস"]];
+const MENU = [["home", "📊 ড্যাশবোর্ড"], ["courses", "📚 কোর্স"], ["lessons", "🎬 ক্লাস / লেসন"], ["exams", "📝 পরীক্ষা"], ["payments", "💳 ভর্তি ও পেমেন্ট"], ["admissions", "📥 আবেদন"], ["students", "🎓 শিক্ষার্থী"], ["teachers", "👨‍🏫 শিক্ষক"], ["qbank", "📂 প্রশ্নব্যাংক ও PDF"], ["books", "📖 বই"], ["bookcats", "🗂 বইয়ের ক্যাটাগরি"], ["orders", "🛒 বইয়ের অর্ডার"], ["testimonials", "💬 রিভিউ"], ["success", "🏆 শিক্ষার্থী সাফল্য"], ["notices", "📢 নোটিশ"], ["events", "📅 রুটিন ও ক্যালেন্ডার"], ["settings", "⚙️ সেটিংস"]];
 const V = {}; // প্রতিটি পেজ
 let M, turn = 0;
 const pane = () => $("#pane");
@@ -150,7 +150,11 @@ V.qbank = () => crud({ table: "question_banks", title: "প্রশ্নব্
   fields: [["title", "শিরোনাম *"], ["wing", "উইং", "select", WING_OPTS], ["category", "ক্যাটাগরি (যেমন: ক ইউনিট)"], ["kind", "ধরন", "select", [["question", "প্রশ্নব্যাংক"], ["notes", "PDF নোট"]]], ["drive_url", "গুগল ড্রাইভ লিংক *", "url"], ["thumbnail_url", "থাম্বনেইল", "file"], ["description", "বিবরণ", "area"], ["sort_order", "ক্রম", "number"]],
   prepare: (o) => { if (!/^https?:\/\//i.test(o.drive_url || "")) { toast("ড্রাইভ লিংক দিন (https:// দিয়ে শুরু)", true); throw new Error("url"); } return { ...o, sort_order: o.sort_order ?? 0 }; } });
 V.testimonials = () => crud({ table: "testimonials", title: "রিভিউ", name: "student_name", flag: "is_published", sub: (r) => r.course_name || "",
-  fields: [["student_name", "শিক্ষার্থীর নাম *"], ["course_name", "কোর্সের নাম"], ["video_url", "YouTube ভিডিও লিংক", "url"], ["text", "মতামত", "area"]] });
+  fields: [["student_name", "শিক্ষার্থীর নাম *"], ["course_name", "কোর্সের নাম"], ["photo_url", "ছবি (ভিডিও না থাকলে দেখাবে)", "file"], ["video_url", "YouTube ভিডিও লিংক", "url"], ["text", "মতামত", "area"]] });
+V.success = () => crud({ table: "student_success", title: "শিক্ষার্থী সাফল্য", name: "title", flag: "is_published",
+  sub: (r) => [r.name, r.course_title].filter(Boolean).join(" · "),
+  defaults: { wing: "" },
+  fields: [["title", "শিরোনাম * (যেমন: এমবিবিএস ভর্তি হয়েছে)"], ["name", "শিক্ষার্থীর নাম"], ["course_title", "কোর্সের নাম"], ["wing", "উইং", "select", [["", "সব উইং"], ["university", "বিশ্ববিদ্যালয়"], ["job", "জব প্রস্তুতি"], ["nursing", "নার্সিং"]]], ["description", "বিবরণ", "area"], ["photo_url", "ছবি", "file"], ["video_url", "ভিডিও লিংক (YouTube/Drive)", "url"]] });
 V.notices = () => crud({ table: "notices", title: "নোটিশ", name: "title", flag: "is_published", sub: (r) => day(r.created_at), fields: [["title", "শিরোনাম *"], ["body", "বিস্তারিত", "area"]] });
 
 let eventCourse = "";

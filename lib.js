@@ -1,3 +1,4 @@
+// সব পাবলিক পেজের যৌথ হেল্পার, হেডার ও ফুটার
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -55,13 +56,17 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 (function chrome() {
   const h = $("#hdr"); if (!h) return;
   h.innerHTML = `<div class="wrap bar"><a class="logo" href="index.html"><i>প</i>পল্টন’স <span>একাডেমি</span></a><button class="burger" id="burger" aria-label="মেনু" aria-expanded="false">☰</button>
-<nav id="nav"><a href="index.html">হোম</a><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=nursing">নার্সিং</a><a href="qbank.html">প্রশ্নব্যাংক</a><a href="books.html">বই</a><a href="#contact">যোগাযোগ</a><a class="prof" id="authLink" href="login.html" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a></nav></div>`;
+<nav id="nav"><a href="index.html">হোম</a><div class="drop"><b>কোর্স ▾</b><div><a href="wing.html?w=job">💼 জব প্রস্তুতি<small>BCS · প্রাইমারি · ব্যাংক</small></a><a href="wing.html?w=university">🎓 বিশ্ববিদ্যালয়<small>ক · খ · গ · গুচ্ছ</small></a><a href="wing.html?w=nursing">🩺 নার্সিং<small>BSc · ডিপ্লোমা · মিডওয়াইফারি</small></a><a href="modeltest.html">📝 মডেল টেস্ট<small>পরীক্ষা দিন</small></a><a href="written.html">✍️ লিখিত ব্যাচ<small>Written ব্যাচ ও কোর্স</small></a><a href="courses.html">📚 সব কোর্স<small>সবগুলো এক জায়গায়</small></a></div></div><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=nursing">নার্সিং</a><a href="qbank.html">প্রশ্নব্যাংক</a><a href="books.html">বই</a><a href="#contact">যোগাযোগ</a><a class="prof" id="authLink" href="login.html" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a></nav></div>`;
   $("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
-  $("#nav").onclick = (e) => { if (e.target.closest("a")) $("#nav").classList.remove("open"); };
-  // কোন মেনুতে আছেন তা শুধু রঙ দিয়ে দেখানো
+  $("#nav").onclick = (e) => {
+    const d = e.target.closest(".drop");
+    if (d && e.target.closest("b")) { e.preventDefault(); d.classList.toggle("open"); return; } // মোবাইলে "কোর্স ▾" চাপলে খোলে-বন্ধ হয়
+    if (e.target.closest("a")) { $$(".drop.open").forEach((x) => x.classList.remove("open")); $("#nav").classList.remove("open"); }
+  };
+  // কোন মেনুতে আছেন তা শুধু রঙ দিয়ে দেখানো (শুধু টপ-লেভেল লিংকে)
   const mark = (picked) => {
     const page = location.pathname.split("/").pop() || "index.html";
-    const links = $$("#nav a:not(.prof)");
+    const links = $$("#nav>a:not(.prof):not(.drop)");
     let on = picked;
     if (!on) {
       const find = (h) => links.find((x) => x.getAttribute("href") === h);
@@ -73,7 +78,7 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
   mark();
   addEventListener("hashchange", () => mark());
   addEventListener("pageshow", () => mark());
-  $("#nav").addEventListener("click", (e) => { const x = e.target.closest("a:not(.prof)"); if (x) mark(x); });
+  $("#nav").addEventListener("click", (e) => { const x = e.target.closest("#nav>a:not(.prof):not(.drop)"); if (x) mark(x); });
   window.markMenu = () => { mark(); $("#nav").classList.remove("open"); $("#burger").setAttribute("aria-expanded", "false"); };
   sb.auth.getSession().then(async ({ data }) => {
     if (!data.session) return;
@@ -89,7 +94,7 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
     const wa = String(s.whatsapp || "").replace(/\D/g, "");
     const social = [["facebook", "Facebook"], ["youtube", "YouTube"]].filter(([k]) => url(s[k])).map(([k, n]) => `<a href="${esc(s[k])}" target="_blank" rel="noopener">${n}</a>`).join("");
     f.innerHTML = `<div class="wrap fgrid"><div><b>${esc(s.academy_name || "পল্টন’স একাডেমি")}</b><p>পরিচালনায়: পল্টন’স জব কেয়ার ও এবিসি নার্সিং কোচিং</p><p class="social">${social}</p></div>
-<div><h4>কোর্সসমূহ</h4><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=nursing">নার্সিং</a><a href="courses.html">সব কোর্স</a></div>
+<div><h4>কোর্সসমূহ</h4><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=nursing">নার্সিং</a><a href="modeltest.html">মডেল টেস্ট</a><a href="written.html">লিখিত ব্যাচ</a><a href="courses.html">সব কোর্স</a></div>
 <div><h4>সহায়তা</h4><a href="login.html">লগইন</a><a href="dashboard.html">আমার প্রোফাইল</a></div>
 <div><h4>যোগাযোগ</h4>${[s.phone && "📞 " + esc(s.phone), s.contact_email && "✉️ " + esc(s.contact_email), s.address && "📍 " + esc(s.address)].filter(Boolean).map((x) => `<p>${x}</p>`).join("") || "<p>শীঘ্রই যোগ হবে</p>"}</div></div>`
       + (wa ? `<a class="fab" href="https://wa.me/${wa.startsWith("88") ? wa : "88" + wa}" target="_blank" rel="noopener" aria-label="WhatsApp">চ্যাট</a>` : "");

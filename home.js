@@ -48,9 +48,9 @@ sb.from("teachers").select("name,qualification,photo_url").eq("is_active", true)
   $("#teacherTrack").classList.toggle("loop", loop); $("#teachers").hidden = false; reveal();
 });
 
-sb.from("testimonials").select("student_name,course_name,text,video_url").eq("is_published", true).order("created_at", { ascending: false }).limit(9).then(({ data }) => {
+sb.from("testimonials").select("student_name,course_name,text,video_url,photo_url").eq("is_published", true).order("created_at", { ascending: false }).limit(9).then(({ data }) => {
   if (!data?.length) return;
-  $("#reviews .grid").innerHTML = data.map((r) => `<article class="card review">${embed(r.video_url) ? `<div class="player"><iframe src="${esc(embed(r.video_url))}" title="${esc(r.student_name)}" loading="lazy" allowfullscreen></iframe></div>` : ""}<p>${esc(r.text)}</p><b>${esc(r.student_name)}</b><small class="tag">${esc(r.course_name)}</small></article>`).join("");
+  $("#reviews .grid").innerHTML = data.map((r) => `<article class="card review">${embed(r.video_url) ? `<div class="player"><iframe src="${esc(embed(r.video_url))}" title="${esc(r.student_name)}" loading="lazy" allowfullscreen></iframe></div>` : url(r.photo_url) ? `<div class="rphoto"><img src="${esc(r.photo_url)}" alt="${esc(r.student_name)}" loading="lazy"><i>📸</i></div>` : ""}<p>${esc(r.text)}</p><b>${esc(r.student_name)}</b><small class="tag">${esc(r.course_name)}</small></article>`).join("");
   $("#reviews").hidden = false; reveal();
 });
 
@@ -66,3 +66,11 @@ sb.from("lessons").select("id,title,video_url,courses(title)").eq("is_preview", 
   $("#free").hidden = false; play(0); reveal();
 });
 reveal();
+
+// শিক্ষার্থীদের সাফল্য: প্রতিটি কার্ড ছবি বা ভিডিও
+sb.from("student_success").select("*").eq("is_published", true).order("created_at", { ascending: false }).limit(9).then(({ data }) => {
+  if (!data?.length) { $("#success").hidden = true; return; }
+  $("#succGrid").innerHTML = data.map((s) => `<div class="qcard ${s.wing || ""}"><div class="qh">${url(s.photo_url) ? `<img src="${esc(s.photo_url)}" alt="" loading="lazy">` : embed(s.video_url) ? `<span class="svid">🎬</span>` : "<span>🏆</span>"}</div>
+<div class="qb"><small>${esc(s.name || "")}${s.course_title || s.courses?.title ? " · " + esc(s.course_title || s.courses?.title) : ""}</small><b>${esc(s.title || s.name || "সাফল্য")}</b>${s.description ? `<p>${esc(s.description)}</p>` : ""}${embed(s.video_url) ? `<a class="btn o sm" href="${esc(s.video_url)}" target="_blank" rel="noopener">▶ ভিডিও দেখুন</a>` : ""}</div></div>`).join("");
+  reveal();
+}).catch(() => { $("#success").hidden = true; });
