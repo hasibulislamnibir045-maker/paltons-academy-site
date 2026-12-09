@@ -56,7 +56,7 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 (function chrome() {
   const h = $("#hdr"); if (!h) return;
   h.innerHTML = `<div class="wrap bar"><a class="logo" href="index.html"><i>প</i>পল্টন’স <span>একাডেমি</span></a><button class="burger" id="burger" aria-label="মেনু" aria-expanded="false">☰</button>
-<nav id="nav"><a href="index.html">হোম</a><div class="drop"><b>কোর্স ▾</b><div><a href="wing.html?w=job">💼 জব প্রস্তুতি<small>BCS · প্রাইমারি · ব্যাংক</small></a><a href="wing.html?w=university">🎓 বিশ্ববিদ্যালয়<small>ক · খ · গ · গুচ্ছ</small></a><a href="wing.html?w=nursing">🩺 নার্সিং<small>BSc · ডিপ্লোমা · মিডওয়াইফারি</small></a><a href="modeltest.html">📝 মডেল টেস্ট<small>পরীক্ষা দিন</small></a><a href="written.html">✍️ লিখিত ব্যাচ<small>Written ব্যাচ ও কোর্স</small></a><a href="courses.html">📚 সব কোর্স<small>সবগুলো এক জায়গায়</small></a></div></div><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=nursing">নার্সিং</a><a href="qbank.html">প্রশ্নব্যাংক</a><a href="books.html">বই</a><a href="#contact">যোগাযোগ</a><a class="prof" id="authLink" href="login.html" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a></nav></div>`;
+<nav id="nav"><a href="index.html">হোম</a><div class="drop"><b>কোর্স ▾</b><div><a href="wing.html?w=job">💼 জব প্রস্তুতি<small>BCS · প্রাইমারি · ব্যাংক</small></a><a href="wing.html?w=university">🎓 বিশ্ববিদ্যালয়<small>ক · খ · গ · গুচ্ছ</small></a><a href="wing.html?w=nursing">🩺 নার্সিং<small>BSc · ডিপ্লোমা · মিডওয়াইফারি</small></a><a href="modeltest.html">📝 মডেল টেস্ট<small>পরীক্ষা দিন</small></a><a href="written.html">✍️ লিখিত ব্যাচ<small>Written ব্যাচ ও কোর্স</small></a><a href="courses.html">📚 সব কোর্স<small>সবগুলো এক জায়গায়</small></a></div></div><a href="qbank.html">প্রশ্নব্যাংক</a><a href="books.html">বই</a><a href="#contact">যোগাযোগ</a><a class="prof" id="authLink" href="login.html" aria-label="লগইন / প্রোফাইল" title="লগইন / প্রোফাইল"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></a></nav></div>`;
   $("#burger").onclick = () => $("#burger").setAttribute("aria-expanded", $("#nav").classList.toggle("open"));
   $("#nav").onclick = (e) => {
     const d = e.target.closest(".drop");
@@ -68,6 +68,8 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
     const page = location.pathname.split("/").pop() || "index.html";
     const links = $$("#nav>a:not(.prof):not(.drop)");
     let on = picked;
+    // উইং/মডেল টেস্ট/লিখিত/কোর্স পেজে থাকলে "কোর্স ▾" সক্রিয় দেখাবে
+    if (!on && /^wing|modeltest|written|courses\.html/.test(page)) on = links[0];
     if (!on) {
       const find = (h) => links.find((x) => x.getAttribute("href") === h);
       on = find(page + location.search + location.hash) || find(page + location.hash) || find(location.hash) || find(page + location.search) || find(page)
