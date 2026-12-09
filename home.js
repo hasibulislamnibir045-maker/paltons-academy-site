@@ -30,11 +30,21 @@ settings().then((s) => {
   $("#filters").onclick = (e) => { const b = e.target.closest("button"); if (b) draw(b.dataset.w); };
   draw("");
   $$("[data-slide]").forEach((b) => b.onclick = () => track.scrollBy({ left: +b.dataset.slide * track.clientWidth * .8, behavior: "smooth" }));
-  $("#rows").innerHTML = Object.entries(WINGS).map(([k, w]) => {
-    const rows = list.filter((c) => inWing(c, k)).slice(0, 4);
-    return `<div class="promo ${k} rv" data-i="${w.icon}"><div><small>${w.icon} ${w.name}</small><h3>${w.text}</h3><p>${w.items.join(" · ")}</p><a class="btn" href="wing.html?w=${k}">সব কোর্স দেখুন →</a></div>
-<div class="mini">${rows.length ? rows.map(miniCard).join("") : empty("এই উইং-এর কোর্স শীঘ্রই আসছে।")}</div></div>`;
-  }).join("");
+ // হোম পেজের JS-এ  $("#rows").innerHTML = Object.entries(WINGS).map(...  থেকে  }).join("");  পর্যন্ত
+// পুরো অংশটা মুছে নিচের কোড বসান। বাকি সব আগের মতোই থাকবে।
+
+$("#rows").innerHTML = Object.entries(WINGS).map(([k, w]) => {
+  const rows = list.filter((c) => inWing(c, k));
+  const loop = rows.length > 1;
+  // কার্ড কম হলে বারবার বসিয়ে জায়গা ভরানো, যাতে লুপে ফাঁকা না দেখায়
+  const base = loop && rows.length < 4 ? Array(Math.ceil(4 / rows.length)).fill(rows).flat() : rows;
+  const cards = base.map(card).join("");
+  const slider = rows.length
+    ? `<div class="ptrack ${loop ? "loop" : ""}" style="--n:${base.length}">${cards}${loop ? `<div class="dup" aria-hidden="true">${cards}</div>` : ""}</div>`
+    : empty("এই উইং-এর কোর্স শীঘ্রই আসছে।");
+  return `<div class="promo ${k} rv" data-i="${w.icon}"><div><small>${w.icon} ${w.name}</small><h3>${w.text}</h3><p>${w.items.join(" · ")}</p><a class="btn" href="wing.html?w=${k}">সব কোর্স দেখুন →</a></div>
+<div class="pslide">${slider}</div></div>`;
+}).join("");
   reveal();
 })();
 
