@@ -133,7 +133,7 @@ body{background:#f7faff;overflow-x:hidden}
 @media(max-width:860px){.promo{padding:14px;grid-template-columns:minmax(0,1fr)}.promo p{display:none}.mini{grid-template-columns:minmax(0,1fr)}.mtgrid{grid-template-columns:minmax(0,1fr)}.f4{right:-2%}.f5{right:-3%}#rows{min-height:0}}
 
 .promo::after{opacity:.08}
-/* স্পষ্ট আইকন */
+/* স্পষ্ট আকন */
 .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-3px;margin-right:4px}
 .counts,.mb small{display:flex;flex-wrap:wrap;gap:4px 12px;color:#334155}.counts>span,.mb small>span{display:inline-flex;align-items:center;white-space:nowrap}
 .counts .ic,.mb small .ic{color:#4338ca;width:17px;height:17px}.mb small{font-size:12.5px;gap:2px 10px}
@@ -205,3 +205,65 @@ body{background:#f7faff;overflow-x:hidden}
 .qbhome a{display:block;border-radius:20px;padding:20px;color:#fff;box-shadow:0 14px 30px #1e3a8a2e;transition:transform .2s}.qbhome a:hover{transform:translateY(-4px)}
 .qbhome b{font-size:20px;display:block}.qbhome p{opacity:.92;font-size:14px;margin:6px 0 10px}.qbhome ul{list-style:none;padding:0;margin:0 0 12px;font-size:13.5px;display:grid;gap:3px}.qbhome span{display:inline-block;background:#fff;color:#14213d;border-radius:99px;padding:4px 14px;font-weight:700;font-size:14px}
 @media(max-width:860px){.qbhome{grid-template-columns:minmax(0,1fr)}}
+
+
+/* ===== নতুন ডিজাইন আপডেট (আপডেট ৯) ===== */
+/* কোর্স পেজের সেকশন ব্যান্ড: প্রতিটি উইংয়ের নিজের হালকা রঙ */
+.wsec{position:relative;overflow:hidden;border-radius:24px;margin:10px auto;max-width:1160px;padding:26px 0}
+.wsec::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,var(--wc1),var(--wc2));opacity:.10;pointer-events:none}
+.wsec.job{--wc1:#dbeafe;--wc2:#eff6ff}.wsec.university{--wc1:#ede9fe;--wc2:#f5f3ff}.wsec.nursing{--wc1:#d1fae5;--wc2:#ecfdf5}
+.wsec.exambatch{--wc1:#ffe4e6;--wc2:#fff1f2}.wsec.writtenbatch{--wc1:#ffedd5;--wc2:#fff7ed}.wsec.modeltest{--wc1:#fce7f3;--wc2:#fdf2f8}
+.whead{display:flex;align-items:center;gap:14px;margin-bottom:18px;position:relative}
+.whead .wico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:var(--hc,#fff);box-shadow:0 10px 24px #1e3a8a24}
+.whead.job .wico{--hc:#dbeafe}.whead.university .wico{--hc:#ede9fe}.whead.nursing .wico{--hc:#d1fae5}.whead.exambatch .wico{--hc:#ffe4e6}.whead.writtenbatch .wico{--hc:#ffedd5}.whead.modeltest .wico{--hc:#fce7f3}
+.whead h2{font-size:26px}
+.whead small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.whead>a{margin-left:auto;flex:none}
+@media(max-width:860px){.whead{flex-wrap:wrap}.whead>a{margin-left:0}}
+
+/* বড় ও সুন্দর কোর্স কার্ড */
+.course .cb h3{font-size:18px}
+.course{border-radius:18px}
+.course .thumb{border-radius:18px 18px 0 0}
+.course .meta>span:has(b) b{font-size:23px}
+.course .cta{padding:8px 18px;font-size:15px;border-radius:12px}
+
+/* রিভিউ কার্ডে ছবি */
+.rphoto{position:relative;border-radius:14px;overflow:hidden;margin:-4px -4px 10px;aspect-ratio:16/10;background:linear-gradient(135deg,#eef2ff,#e0e7ff)}
+.rphoto img{width:100%;height:100%;object-fit:cover}
+.rphoto i{position:absolute;right:10px;bottom:10px;background:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-style:normal;font-size:16px;box-shadow:0 6px 14px #0003}
+
+/* প্রশ্নব্যাংক কার্ডে উইং ট্যাগ */
+.wing-tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#e2e8f0;color:#334155}
+.wing-tag.job{background:#dbeafe;color:#1d4ed8}
+.wing-tag.university{background:#ede9fe;color:#6d28d9}
+.wing-tag.nursing{background:#d1fae5;color:#047857}
+
+/* উইং পেজের অটো-স্লাইডার: স্ক্রলবার লুকানো */
+.track.loopable{scrollbar-width:none}
+.track.loopable::-webkit-scrollbar{display:none}
+
+/* হেডারের রঙিন ব্যান্ডের নিচে সেকশন যেন না ঢাকা পড়ে */
+html{scroll-padding-top:80px}
+
+/* উইং কার্ড আরেকটু বড় ও আরামদায়ক */
+.wing{padding:32px}
+.wing h3{font-size:30px}
+.wing p{font-size:15px;opacity:.92}
+.wing li{font-size:14.5px}
+
+
+/* হিরো পোর্ট্রেট: ভাসমান ট্যাগ ছবির চারপাশে সুন্দরভাবে সাজানো */
+.portrait{width:min(320px,74vw)}
+.f1{top:-4%;right:-9%}      /* মডেল টেস্ট — উপরে ডানে */
+.f4{top:-4%;left:-9%}       /* বিশ্ববিদ্যালয় — উপরে বামে */
+.f2{top:38%;right:-14%}     /* চাকরি — মাঝে ডানে */
+.f3{bottom:32%;left:-14%}   /* নার্সিং — মাঝে বামে */
+.f5{bottom:-4%;right:-6%}   /* লিখিত — নিচে ডানে */
+.nameplate{bottom:-22px;padding:5px 18px;box-shadow:0 10px 22px #ea580c55}
+.nameplate b{font-size:17px}
+.nameplate small{font-size:12px}
+@media(max-width:860px){
+  .f1{top:-3%;right:-3%}.f4{top:-3%;left:-3%}.f2{top:40%;right:-5%}.f3{bottom:34%;left:-5%}.f5{bottom:-3%;right:-2%}
+  .nameplate{bottom:-16px;padding:4px 14px}.nameplate b{font-size:15px}.nameplate small{font-size:11px}
+}
