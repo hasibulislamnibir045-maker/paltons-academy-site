@@ -6,15 +6,27 @@ const examRow = (x) => {
   return `<a class="item" href="exam.html?id=${x.id}"><span>📝 ${esc(x.title)}<small>${esc(x.course || "ফ্রি পরীক্ষা")} · ${x.kind === "written" ? "লিখিত পরীক্ষা" : bn(x.questions) + "টি প্রশ্ন · " + bn(x.duration_min) + " মিনিট"}${soon ? " · শুরু " + day(x.starts_at) : ""}</small></span><span class="chip ${over ? "bad" : soon ? "wait" : "ok"}">${over ? "শেষ" : soon ? "আসছে" : x.used ? "দিয়েছেন" : "চলছে"}</span></a>`;
 };
 const resultRow = (r) => `<a class="item" href="exam.html?result=${r.id}"><span>${esc(r.title)}<small>${day(r.at)}</small></span><span class="chip ${r.passed ? "ok" : "bad"}">${bn(r.score)}/${bn(r.total)}</span></a>`;
-const mine = (list) => list.length ? `<div class="grid">${list.map((e) => {
-  const c = e.courses || {}, o = ov[e.course_id] || {}, total = o.total || 0, done = o.done || 0, pct = total ? Math.min(100, Math.round(done / total * 100)) : 0;
+const wingKey = (c) => { const n = c.wings?.name || ""; return /^univ/i.test(n) ? "un" : /^nurs/i.test(n) ? "nu" : "jo"; };
+const courseCard = (e) => {
+  const c = e.courses || {}, o = ov[e.course_id] || {}, total = o.total || 0, done = o.done || 0, pct = total ? Math.min(100, Math.round(done / total * 100)) : 0, ok = e.status === "active";
   const soon = (o.exams || []).filter((x) => x.starts_at && new Date(x.starts_at) > new Date()).length;
-  return `<div class="course"><div class="thumb ${(c.wings?.name || "").startsWith("Nurs") ? "nu" : (c.wings?.name || "").startsWith("Univ") ? "un" : ""}">${url(c.thumbnail_url) ? `<img src="${esc(c.thumbnail_url)}" alt="">` : esc((c.title || "?")[0])}<span class="chip ${STATUS[e.status]?.[1]}">${STATUS[e.status]?.[0]}</span></div>
-<div class="cb"><span class="tag">${esc(c.wings?.name || "")}</span><h3>${esc(c.title)}</h3>
-<div class="progress"><i style="width:${pct}%"></i></div><small>অগ্রগতি ${bn(pct)}% · মোট ক্লাস ${total ? bn(total) : "-"} · সম্পন্ন ${bn(done)} · আসন্ন পরীক্ষা ${bn(soon)}</small>
-<div class="meta"><a class="btn o sm cta" href="course.html?id=${e.course_id}">${e.status === "active" ? "পড়া চালিয়ে যান →" : "দেখুন"}</a></div></div></div>`;
-}).join("")}</div>`
+  const body = ok ? `<div class="progress"><i style="width:${pct}%"></i></div><small>অগ্রগতি ${bn(pct)}% · মোট ক্লাস ${total ? bn(total) : "-"} · সম্পন্ন ${bn(done)} · আসন্ন পরীক্ষা ${bn(soon)}</small><div class="meta"><a class="btn o sm cta" href="course.html?id=${e.course_id}">পড়া চালিয়ে যান →</a></div>`
+    : e.status === "pending" ? `<p class="lock">⏳ অ্যাডমিনের অনুমোদনের অপেক্ষায়। অনুমোদন হলে ক্লাস খুলবে।</p>` : `<p class="lock">এই কোর্সে এখন প্রবেশাধিকার নেই।</p>`;
+  return `<div class="course ${ok ? "" : "locked"}"><div class="thumb w-${wingKey(c)}">${url(c.thumbnail_url) ? `<img src="${esc(c.thumbnail_url)}" alt="">` : esc((c.title || "?")[0])}<span class="chip ${STATUS[e.status]?.[1]}">${STATUS[e.status]?.[0]}</span></div><div class="cb"><span class="tag">${esc(c.wings?.name || "")}</span><h3>${esc(c.title)}</h3>${body}</div></div>`;
+};
+const mine = (list) => list.length ? `<div class="grid">${list.map(courseCard).join("")}</div>`
   : empty("এখনো কোনো কোর্সে যুক্ত হননি।", '<a class="btn" href="index.html#courses">কোর্স দেখুন</a>');
+const pendingBox = () => { const p = enrolls.filter((e) => e.status === "pending"); return p.length ? `<h3 class="sh">⏳ অনুমোদনের অপেক্ষায়</h3><div class="grid">${p.map(courseCard).join("")}</div>` : ""; };
+
+let calM = new Date(); calM.setDate(1); let calSel = "";
+const miniCal = () => {
+  const y = calM.getFullYear(), m = calM.getMonth(), first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), pad = (v) => String(v).padStart(2, "0");
+  const has = new Set(events.filter((r) => r.status !== "cancelled").map((r) => r.event_date)), t = today();
+  let cells = "".padStart(first, "x").split("").map(() => "<span></span>").join("");
+  for (let d = 1; d <= n; d++) { const ds = `${y}-${pad(m + 1)}-${pad(d)}`; cells += `<button type="button" class="d ${has.has(ds) ? "has" : ""} ${ds === t ? "td" : ""} ${ds === calSel ? "sel" : ""}" data-d="${ds}">${bn(d)}</button>`; }
+  const sel = calSel ? events.filter((r) => r.event_date === calSel) : [];
+  return `<div class="mcal"><div class="mc-h"><button type="button" data-m="-1" aria-label="আগের মাস">‹</button><b>${calM.toLocaleDateString("bn-BD", { month: "long", year: "numeric" })}</b><button type="button" data-m="1" aria-label="পরের মাস">›</button></div><div class="mc-w">${["র", "সো", "ম", "বু", "বৃ", "শু", "শ"].map((x) => `<i>${x}</i>`).join("")}</div><div class="mc-g">${cells}</div></div>${calSel ? `<h3 class="sh">${new Date(calSel + "T00:00:00").toLocaleDateString("bn-BD", { day: "numeric", month: "long" })}-এর ক্লাস</h3>${sel.length ? sel.map(evCard).join("") : empty("এই দিনে কিছু নেই।")}` : ""}`;
+};
 
 const today = () => new Date().toLocaleDateString("en-CA");
 const evCard = (r) => {
@@ -37,17 +49,18 @@ const PANES = {
     const active = enrolls.filter((e) => e.status === "active"), avg = results.length ? Math.round(results.reduce((a, r) => a + Math.max(0, r.score) / r.total * 100, 0) / results.length) : 0;
     const prog = active.length ? Math.round(active.reduce((a, e) => a + (ov[e.course_id]?.total ? Math.min(100, (ov[e.course_id].done / ov[e.course_id].total) * 100) : 0), 0) / active.length) : 0;
     const td = events.filter((r) => r.event_date === today() && r.status !== "cancelled");
-    return `<div class="stats"><a class="stat" href="#courses">চালু কোর্স<b>${bn(active.length)}</b></a><a class="stat" href="#exams">মোট পরীক্ষা<b>${bn(exams.length)}</b></a><a class="stat" href="#results">পরীক্ষা দিয়েছেন<b>${bn(results.length)}</b></a><a class="stat" href="#results">গড় নম্বর<b>${bn(avg)}%</b></a><a class="stat" href="#courses">প্রস্তুতির অগ্রগতি<b>${bn(prog)}%</b></a></div>
+    const pend = enrolls.filter((e) => e.status === "pending").length;
+    return `<div class="stats"><a class="stat" href="#courses">চালু কোর্স<b>${bn(active.length)}</b></a><a class="stat" href="#courses">অনুমোদনের অপেক্ষায়<b>${bn(pend)}</b></a><a class="stat" href="#exams">মোট পরীক্ষা<b>${bn(exams.length)}</b></a><a class="stat" href="#results">পরীক্ষা দিয়েছেন<b>${bn(results.length)}</b></a><a class="stat" href="#results">গড় নম্বর<b>${bn(avg)}%</b></a><a class="stat" href="#courses">প্রস্তুতির অগ্রগতি<b>${bn(prog)}%</b></a></div>
 <h3>আজকের ক্লাস</h3>${td.length ? td.map(evCard).join("") : empty("আজ কোনো ক্লাস বা পরীক্ষা নেই।", '<a class="btn g sm" href="#routine">পুরো রুটিন দেখুন</a>')}
-<h3 style="margin-top:22px">আমার কোর্স</h3>${mine(active)}${exams.length ? `<h3 style="margin-top:22px">সাম্প্রতিক পরীক্ষা</h3>${exams.slice(0, 4).map(examRow).join("")}` : ""}`;
+<h3 style="margin-top:22px">আমার কোর্স</h3>${mine(active)}${pendingBox()}${exams.length ? `<h3 style="margin-top:22px">সাম্প্রতিক পরীক্ষা</h3>${exams.slice(0, 4).map(examRow).join("")}` : ""}`;
   },
   routine() {
     const t = today(), live = events.filter((r) => r.status !== "cancelled" || r.event_date >= t);
     const up = live.filter((r) => r.event_date > t), td = events.filter((r) => r.event_date === t), pastL = events.filter((r) => r.event_date < t).reverse().slice(0, 15);
     if (!events.length) return empty(enrolls.some((e) => e.status === "active") ? "আপনার কোর্সের রুটিন এখনো দেওয়া হয়নি।" : "রুটিন দেখতে কোনো কোর্সে ভর্তি হোন।", '<a class="btn" href="index.html#courses">কোর্স দেখুন</a>');
-    return `<div class="cal-mini" id="mycal"></div>${evGroup("আজকের ক্লাস", td)}${evGroup("আসন্ন ক্লাস ও পরীক্ষা", up.filter((r) => r.kind !== "exam"))}${evGroup("আসন্ন পরীক্ষা", up.filter((r) => r.kind === "exam"))}${evGroup("আগের ক্লাস", pastL)}`;
+    return `<div id="mycal">${miniCal()}</div>${evGroup("আজকের ক্লাস", td)}${evGroup("আসন্ন ক্লাস ও পরীক্ষা", up.filter((r) => r.kind !== "exam"))}${evGroup("আসন্ন পরীক্ষা", up.filter((r) => r.kind === "exam"))}${evGroup("আগের ক্লাস", pastL)}`;
   },
-  courses: () => mine(enrolls),
+  courses: () => mine(enrolls.filter((e) => e.status === "active")) + pendingBox() + (enrolls.some((e) => !["active", "pending"].includes(e.status)) ? `<h3 class="sh">অন্যান্য</h3>${mine(enrolls.filter((e) => !["active", "pending"].includes(e.status)))}` : ""),
   exams: () => exams.length ? exams.map(examRow).join("") : empty("আপনার জন্য এখন কোনো পরীক্ষা নেই।"),
   results: () => results.length ? results.map(resultRow).join("") : empty("এখনো কোনো পরীক্ষা দেননি।", '<a class="btn" href="#exams">পরীক্ষা দেখুন</a>'),
   profile() {
@@ -57,6 +70,11 @@ const PANES = {
   },
 };
 
+function calClick(e) {
+  const b = e.target.closest("[data-m],[data-d]"); if (!b || !$("#mycal")) return;
+  if (b.dataset.m) calM.setMonth(calM.getMonth() + +b.dataset.m); else calSel = calSel === b.dataset.d ? "" : b.dataset.d;
+  $("#mycal").innerHTML = miniCal();
+}
 function draw() {
   const k = PANES[location.hash.slice(1)] ? location.hash.slice(1) : "home";
   $("#tabs").innerHTML = TABS.map(([t, l]) => `<a class="pill ${t === k ? "on" : ""}" href="#${t}">${l}</a>`).join("");
@@ -105,5 +123,5 @@ function draw() {
   links = Object.fromEntries(((await sb.from("event_links").select("*").in("event_id", events.map((z) => z.id))).data || []).map((l) => [l.event_id, l]));
   if (e.error || x.error || r.error) toast("কিছু তথ্য লোড হয়নি: " + (e.error || x.error || r.error).message, true);
   header();
-  draw(); addEventListener("hashchange", draw);
+  draw(); addEventListener("hashchange", draw); addEventListener("click", calClick);
 })();

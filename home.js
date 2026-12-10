@@ -1,3 +1,6 @@
+// বিজ্ঞাপন ব্যানার: অ্যাডমিন যেটা চালু করেছে সেটাই দেখাবে, না থাকলে জায়গা ফাঁকা থাকবে না
+renderBanners("home", $("#adBanners")).then(() => { $("#adBand").hidden = $("#adBanners").hidden; });
+
 sb.from("notices").select("title").eq("is_published", true).order("created_at", { ascending: false }).limit(5).then(({ data }) => {
   if (!data?.length) return;
   $("#ticker span").textContent = data.map((n) => n.title).join("     ✦     "); $("#ticker").hidden = false;
@@ -60,19 +63,49 @@ sb.from("teachers").select("name,qualification,photo_url").eq("is_active", true)
 
 const WTAG = { job: "জব", university: "বিশ্ববিদ্যালয়", nursing: "নার্সিং" };
 
-// ===== রিভিউ: ফেসবুক স্ক্রিনশট বা রিলের মতো লম্বা ভিডিও =====
-sb.from("testimonials").select("student_name,course_name,text,video_url,photo_url").eq("is_published", true).order("created_at", { ascending: false }).limit(12).then(({ data }) => {
+// ===== লাইটবক্স (ভিডিও / ছবি বড় করে দেখা) =====
+let lb = null;
+const closeLb = () => { if (lb) { lb.remove(); lb = null; } };
+(window.__leave ||= []).push(closeLb);
+const openLb = (html) => {
+  closeLb(); lb = document.createElement("div"); lb.className = "lb";
+  lb.innerHTML = `<button class="lb-x" aria-label="বন্ধ করুন">✕</button><div class="lb-in">${html}</div>`;
+  lb.onclick = (e) => { if (e.target === lb || e.target.closest(".lb-x")) closeLb(); };
+  document.body.appendChild(lb);
+};
+addEventListener("keydown", (e) => { if (e.key === "Escape") closeLb(); });
+const ytId = (u) => (String(u || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/) || [])[1];
+const WCOL = { job: "#2563eb", university: "#7c3aed", nursing: "#059669" };
+const WICO = { job: "💼", university: "🎓", nursing: "🩺" };
+const WTABS = [["", "সব"], ["job", "💼 জব"], ["university", "🎓 বিশ্ববিদ্যালয়"], ["nursing", "🩺 নার্সিং"]];
+const tabsHtml = (k) => WTABS.map(([v, l]) => `<button class="pill ${v === k ? "on" : ""}" data-w="${v}" ${v ? `style="--wc:${WCOL[v]}"` : ""}>${l}</button>`).join("");
+const initials = (n) => esc(String(n || "?").trim().slice(0, 1));
+const stars = (n) => `<span class="rw-st" aria-label="${n} স্টার">${"★".repeat(Math.max(0, Math.min(5, n)))}${"☆".repeat(5 - Math.max(0, Math.min(5, n)))}</span>`;
+const playSvg = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+
+// ===== রিভিউ ওয়াল: ভিডিও, স্ক্রিনশট ও লেখা, উইং ট্যাবসহ =====
+sb.from("testimonials").select("*").eq("is_published", true).order("created_at", { ascending: false }).limit(40).then(({ data }) => {
   if (!data?.length) return;
-  const box = $("#reviews .grid"); box.className = "reels";
-  box.innerHTML = data.map((r) => {
-    const v = embed(r.video_url), p = url(r.photo_url);
-    const media = v ? `<iframe src="${esc(v)}" title="${esc(r.student_name)}" loading="lazy" allowfullscreen></iframe><i class="rbadge">▶ ভিডিও</i>`
-      : p ? `<a href="${esc(r.photo_url)}" target="_blank" rel="noopener"><img src="${esc(r.photo_url)}" alt="${esc(r.student_name)}-এর রিভিউ" loading="lazy"></a><i class="rbadge">💬 ফেসবুক রিভিউ</i>`
-      : `<blockquote>“${esc(r.text)}”</blockquote>`;
-    return `<article class="reel ${v ? "vid" : p ? "pic" : "txt"}"><div class="rmedia">${media}</div>
-<div class="rfoot"><b>${esc(r.student_name)}</b>${r.course_name ? `<small>${esc(r.course_name)}</small>` : ""}${(v || p) && r.text ? `<p>${esc(r.text)}</p>` : ""}</div></article>`;
-  }).join("");
-  $("#reviews").hidden = false; reveal();
+  const track = $("#rwTrack");
+  const card = (r) => {
+    const v = embed(r.video_url), p = url(r.photo_url), yid = ytId(r.video_url), wk = WCOL[r.wing] ? r.wing : "";
+    const who = `<div class="rw-who"><i class="rw-av" ${wk ? `style="background:${WCOL[wk]}"` : ""}>${initials(r.student_name)}</i><span><b>${esc(r.student_name)}</b>${r.course_name ? `<small>${esc(r.course_name)}</small>` : ""}</span></div>`;
+    const tag = wk ? `<i class="rw-tag" style="background:${WCOL[wk]}">${WICO[wk]}</i>` : "";
+    if (v) return `<article class="rw-c vid" data-v="${esc(v)}" tabindex="0" role="button" aria-label="${esc(r.student_name)}-এর ভিডিও রিভিউ চালান"><div class="rw-m" ${yid ? `style="background-image:url(https://i.ytimg.com/vi/${yid}/hqdefault.jpg)"` : ""}><span class="rw-play">${playSvg}</span><i class="rbadge">▶ ভিডিও</i>${tag}</div><div class="rw-f">${who}${r.text ? `<p>${esc(r.text)}</p>` : ""}</div></article>`;
+    if (p) return `<article class="rw-c pic" data-p="${esc(r.photo_url)}" tabindex="0" role="button" aria-label="${esc(r.student_name)}-এর রিভিউ বড় করে দেখুন"><div class="rw-m"><img src="${esc(r.photo_url)}" alt="${esc(r.student_name)}-এর রিভিউ" loading="lazy"><i class="rbadge">💬 রিভিউ</i>${tag}</div><div class="rw-f">${who}${r.text ? `<p>${esc(r.text)}</p>` : ""}</div></article>`;
+    return `<article class="rw-c txt"><div class="rw-q"><span class="rw-qm">“</span>${stars(r.rating || 5)}<blockquote>${esc(r.text || "")}</blockquote></div><div class="rw-f">${who}${tag}</div></article>`;
+  };
+  const draw = (k) => {
+    const rows = data.filter((r) => !k || r.wing === k);
+    track.innerHTML = rows.length ? rows.map(card).join("") : `<p class="rw-empty">এই উইং-এর রিভিউ শীঘ্রই আসছে।</p>`;
+    track.scrollLeft = 0; $("#rwTabs").innerHTML = tabsHtml(k);
+  };
+  $("#rwTabs").onclick = (e) => { const b = e.target.closest("button"); if (b) draw(b.dataset.w); };
+  const act = (c) => { if (!c) return; if (c.dataset.v) openLb(`<iframe src="${c.dataset.v}${c.dataset.v.includes("?") ? "&" : "?"}autoplay=1" title="রিভিউ ভিডিও" allow="autoplay;fullscreen" allowfullscreen></iframe>`); else if (c.dataset.p) openLb(`<img src="${c.dataset.p}" alt="রিভিউ">`); };
+  track.onclick = (e) => act(e.target.closest(".rw-c"));
+  track.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(e.target.closest(".rw-c")); } };
+  $$("[data-rw]").forEach((b) => b.onclick = () => track.scrollBy({ left: +b.dataset.rw * track.clientWidth * .8, behavior: "smooth" }));
+  draw(""); $("#reviews").hidden = false; reveal();
 });
 
 
@@ -89,21 +122,25 @@ sb.from("lessons").select("id,title,video_url,courses(title)").eq("is_preview", 
 });
 reveal();
 
-// ===== সাফল্য: শিক্ষার্থীর ছবি বড়, ছবির ওপর বিশ্ববিদ্যালয় ও উইং =====
-sb.from("student_success").select("*").eq("is_published", true).order("created_at", { ascending: false }).limit(12).then(({ data }) => {
+// ===== সাফল্য: বড় ছবির কার্ড, প্রথমটি ফিচার্ড, উইং ফিল্টারসহ =====
+sb.from("student_success").select("*").eq("is_published", true).order("created_at", { ascending: false }).limit(24).then(({ data }) => {
   if (!data?.length) { $("#success").hidden = true; return; }
-  const box = $("#succGrid"); box.className = "succ";
-  box.innerHTML = data.map((s) => {
-    const v = embed(s.video_url), p = url(s.photo_url);
-    const place = s.course_title || s.courses?.title || "";
-    const media = v ? `<iframe src="${esc(v)}" title="${esc(s.name || "")}" loading="lazy" allowfullscreen></iframe>`
-      : p ? `<img src="${esc(s.photo_url)}" alt="${esc(s.name || "")}" loading="lazy">` : `<span class="sph">🏆</span>`;
-    return `<article class="scard ${s.wing || ""} ${v ? "vid" : ""}"><div class="sphoto">${media}
-${s.wing && WTAG[s.wing] ? `<i class="swing">${WTAG[s.wing]}</i>` : ""}${place ? `<i class="splace">🎓 ${esc(place)}</i>` : ""}
-${v ? "" : `<div class="sname"><b>${esc(s.name || "")}</b>${s.title ? `<small>${esc(s.title)}</small>` : ""}</div>`}</div>
-${v ? `<div class="sbody"><b>${esc(s.name || "")}</b>${s.title ? `<small>${esc(s.title)}</small>` : ""}</div>` : ""}
-${s.description ? `<p class="squote">“${esc(s.description)}”</p>` : ""}</article>`;
-  }).join("");
-  $("#success").hidden = false; reveal();
+  const box = $("#succGrid");
+  const card = (s) => {
+    const v = embed(s.video_url), p = url(s.photo_url), yid = ytId(s.video_url), place = s.course_title || s.courses?.title || "", wk = WCOL[s.wing] ? s.wing : "";
+    const bg = p ? `<img src="${esc(s.photo_url)}" alt="${esc(s.name || "")}" loading="lazy">` : yid ? `<img src="https://i.ytimg.com/vi/${yid}/hqdefault.jpg" alt="" loading="lazy">` : `<span class="sx-ph">🏆</span>`;
+    return `<article class="sx-c ${v ? "vid" : ""}" style="--wc:${WCOL[wk] || "#f59e0b"}" ${v ? `data-v="${esc(v)}" tabindex="0" role="button" aria-label="${esc(s.name || "")}-এর ভিডিও চালান"` : ""}>${bg}<i class="sx-shade"></i>
+${wk ? `<i class="sx-wing">${WICO[wk]} ${WTAG[wk]}</i>` : ""}${s.badge ? `<i class="sx-badge">★ ${esc(s.badge)}</i>` : ""}${v ? `<span class="sx-play">${playSvg}</span>` : ""}
+<div class="sx-info"><b>${esc(s.name || "")}</b>${s.title ? `<strong>${esc(s.title)}</strong>` : ""}${place ? `<small>🎓 ${esc(place)}</small>` : ""}${s.description ? `<p>“${esc(s.description)}”</p>` : ""}</div></article>`;
+  };
+  const draw = (k) => {
+    const rows = data.filter((r) => !k || r.wing === k);
+    box.innerHTML = rows.length ? rows.map(card).join("") : `<p class="rw-empty">এই উইং-এর সাফল্যের গল্প শীঘ্রই আসছে।</p>`;
+    box.scrollLeft = 0; $("#sxTabs").innerHTML = tabsHtml(k); reveal();
+  };
+  $("#sxTabs").onclick = (e) => { const b = e.target.closest("button"); if (b) draw(b.dataset.w); };
+  const act = (c) => { if (c?.dataset.v) openLb(`<iframe src="${c.dataset.v}${c.dataset.v.includes("?") ? "&" : "?"}autoplay=1" title="সাফল্যের ভিডিও" allow="autoplay;fullscreen" allowfullscreen></iframe>`); };
+  box.onclick = (e) => act(e.target.closest(".sx-c"));
+  box.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(e.target.closest(".sx-c")); } };
+  draw(""); $("#success").hidden = false;
 }).catch(() => { $("#success").hidden = true; });
-

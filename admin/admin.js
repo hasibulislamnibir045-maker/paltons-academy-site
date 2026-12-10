@@ -1,4 +1,13 @@
-const MENU = [["home", "📊 ড্যাশবোর্ড"], ["courses", "📚 কোর্স"], ["lessons", "🎬 ক্লাস / লেসন"], ["exams", "📝 পরীক্ষা"], ["payments", "💳 ভর্তি ও পেমেন্ট"], ["admissions", "📥 আবেদন"], ["students", "🎓 শিক্ষার্থী"], ["teachers", "👨‍🏫 শিক্ষক"], ["qbank", "📂 প্রশ্নব্যাংক ও PDF"], ["books", "📖 বই"], ["bookcats", "🗂 বইয়ের ক্যাটাগরি"], ["orders", "🛒 বইয়ের অর্ডার"], ["testimonials", "💬 রিভিউ"], ["success", "🏆 শিক্ষার্থী সাফল্য"], ["notices", "📢 নোটিশ"], ["events", "📅 রুটিন ও ক্যালেন্ডার"], ["settings", "⚙️ সেটিংস"]];
+const GROUPS = [
+  ["", [["home", "📊", "ড্যাশবোর্ড"]]],
+  ["একাডেমি", [["courses", "📚", "কোর্স"], ["coursecontent", "🗃️", "কোর্স কনটেন্ট"], ["lessons", "🎬", "ক্লাস / লেসন"], ["events", "📅", "রুটিন ও ক্যালেন্ডার"], ["exams", "📝", "পরীক্ষা"]]],
+  ["শিক্ষার্থী", [["students", "🎓", "শিক্ষার্থী"], ["payments", "💳", "ভর্তি ও পেমেন্ট"], ["admissions", "📥", "আবেদন"], ["teachers", "👨‍🏫", "শিক্ষক"]]],
+  ["কনটেন্ট ও প্রচার", [["banners", "🪧", "বিজ্ঞাপন ব্যানার"], ["testimonials", "💬", "রিভিউ"], ["success", "🏆", "শিক্ষার্থী সাফল্য"], ["notices", "📢", "নোটিশ"], ["qbank", "📂", "প্রশ্নব্যাংক ও PDF"]]],
+  ["বইঘর", [["books", "📖", "বই"], ["bookcats", "🗂", "বইয়ের ক্যাটাগরি"], ["orders", "🛒", "বইয়ের অর্ডার"]]],
+  ["সেটিংস", [["settings", "⚙️", "সেটিংস"]]],
+];
+const MENU = GROUPS.flatMap(([, l]) => l.map(([k, ic, t]) => [k, ic + " " + t]));
+let globalQ = "";
 const V = {}; // প্রতিটি পেজ
 let M, turn = 0;
 const pane = () => $("#pane");
@@ -37,7 +46,7 @@ document.addEventListener("change", async (e) => {
 });
 
 // যোগ, সম্পাদনা, লুকানো, মোছা: সব তালিকার জন্য একটাই কোড
-async function crud({ table, title, fields, name, sub, flag, order = "created_at", asc = false, defaults = {}, filter, prepare, extra = "" }) {
+async function crud({ table, title, fields, name, sub, flag, order = "created_at", asc = false, defaults = {}, filter, prepare, extra = "", view }) {
   const t = turn;
   let query = sb.from(table).select("*").order(order, { ascending: asc });
   if (filter) query = query.eq(...filter);
@@ -46,7 +55,7 @@ async function crud({ table, title, fields, name, sub, flag, order = "created_at
   const on = (r) => flag === "status" ? r.status === "published" : r[flag];
   pane().innerHTML = `<h1>${title}</h1>${extra}<form class="card" id="form"></form><input id="find" placeholder="খুঁজুন..." style="margin-top:14px"><div id="list"></div>`;
   function form(row) {
-    const v = row || defaults;
+    const v = row ? (view ? view(row) : row) : defaults;
     $("#form").innerHTML = `<h3>${row ? "সম্পাদনা" : "নতুন যোগ করুন"}</h3><div class="fields">${fields.map((f) => field(f, v[f[0]])).join("")}</div><div class="row-btns" style="margin-top:14px"><button class="btn">${row ? "আপডেট করুন" : "যোগ করুন"}</button>${row ? '<button type="button" class="btn g" id="cancel">বাতিল</button>' : ""}</div>`;
     if (row) $("#cancel").onclick = () => form();
     $("#form").onsubmit = async (e) => {
@@ -97,6 +106,7 @@ V.home = async () => {
 <div class="row-btns">${live ? "" : `<button class="btn o sm" data-pub="${c.id}">ওয়েবে প্রকাশ করুন</button>`}<button class="btn sm" data-go="lessons" data-c="${c.id}">ক্লাস ও নোট</button><button class="btn g sm" data-go="events" data-c="${c.id}">রুটিন</button><a class="btn g sm" href="#exams">পরীক্ষা</a><a class="btn g sm" target="_blank" href="../course.html?id=${c.id}">পেজ দেখুন</a></div></article>`;
   };
   pane().innerHTML = `<h1>স্বাগতম, ${esc(M.profile.full_name || "অ্যাডমিন")}</h1>
+${pe + ad ? `<a class="alertbar" href="#${pe ? "payments" : "admissions"}"><span>⏳</span><b>${pe ? bn(pe) + " জনের ভর্তি অনুমোদনের অপেক্ষায়" : ""}${pe && ad ? " · " : ""}${ad ? bn(ad) + "টি নতুন আবেদন" : ""}</b><em>দেখুন →</em></a>` : ""}
 ${check.error ? '<p class="note">⚠ <b>ডেটাবেস আপডেট বাকি।</b> রিপোর <b>setup.sql</b> ফাইলটি Supabase → SQL Editor-এ চালান। না চালালে রুটিন, কোর্সের হিসাব, লিখিত পরীক্ষা ও আপলোড কাজ করবে না।</p>' : ""}
 <div class="stats">${s("শিক্ষার্থী", bn(st), "students")}${s("কোর্স", bn(courses.length), "courses")}${s("পরীক্ষা দেওয়া হয়েছে", bn(at), "exams")}${s("পেমেন্ট যাচাই বাকি", bn(pe), "payments")}${s("নতুন আবেদন", bn(ad), "admissions")}${s("মোট আয়", "৳" + bn(en.filter((x) => x.status === "active").reduce((a, r) => a + Number(r.amount || 0), 0)), "payments")}</div>
 <div class="row-btns" style="margin-bottom:18px"><a class="btn o" href="#exams">+ পরীক্ষা</a><a class="btn" href="#courses">+ কোর্স</a><a class="btn g" href="#lessons">+ ক্লাস ও নোট</a><a class="btn g" href="#events">+ রুটিন</a><a class="btn g" href="#notices">+ নোটিশ</a></div>
@@ -150,11 +160,12 @@ V.qbank = () => crud({ table: "question_banks", title: "প্রশ্নব্
   fields: [["title", "শিরোনাম *"], ["wing", "উইং", "select", WING_OPTS], ["category", "ক্যাটাগরি (যেমন: ক ইউনিট)"], ["kind", "ধরন", "select", [["question", "প্রশ্নব্যাংক"], ["notes", "PDF নোট"]]], ["drive_url", "গুগল ড্রাইভ লিংক *", "url"], ["thumbnail_url", "থাম্বনেইল", "file"], ["description", "বিবরণ", "area"], ["sort_order", "ক্রম", "number"]],
   prepare: (o) => { if (!/^https?:\/\//i.test(o.drive_url || "")) { toast("ড্রাইভ লিংক দিন (https:// দিয়ে শুরু)", true); throw new Error("url"); } return { ...o, sort_order: o.sort_order ?? 0 }; } });
 V.testimonials = () => crud({ table: "testimonials", title: "রিভিউ", name: "student_name", flag: "is_published", sub: (r) => r.course_name || "",
-  fields: [["student_name", "শিক্ষার্থীর নাম *"], ["course_name", "কোর্সের নাম"], ["photo_url", "ছবি (ভিডিও না থাকলে দেখাবে)", "file"], ["video_url", "YouTube ভিডিও লিংক", "url"], ["text", "মতামত", "area"]] });
+  fields: [["student_name", "শিক্ষার্থীর নাম *"], ["course_name", "কোর্সের নাম"], ["photo_url", "ছবি (ভিডিও না থাকলে দেখাবে)", "file"], ["video_url", "YouTube ভিডিও লিংক", "url"], ["rating", "রেটিং (১-৫)", "select", [["5", "★★★★★ (৫)"], ["4", "★★★★ (৪)"], ["3", "★★★ (৩)"], ["2", "★★ (২)"], ["1", "★ (১)"]]], ["wing", "উইং", "select", [["", "সব উইং"], ["job", "জব প্রস্তুতি"], ["university", "বিশ্ববিদ্যালয়"], ["nursing", "নার্সিং"]]], ["text", "মতামত", "area"]],
+  defaults: { rating: 5 }, prepare: (o) => ({ ...o, rating: Number(o.rating) || 5, wing: o.wing || null }) });
 V.success = () => crud({ table: "student_success", title: "শিক্ষার্থী সাফল্য", name: "title", flag: "is_published",
   sub: (r) => [r.name, r.course_title].filter(Boolean).join(" · "),
   defaults: { wing: "" },
-  fields: [["title", "শিরোনাম * (যেমন: এমবিবিএস ভর্তি হয়েছে)"], ["name", "শিক্ষার্থীর নাম"], ["course_title", "কোর্সের নাম"], ["wing", "উইং", "select", [["", "সব উইং"], ["university", "বিশ্ববিদ্যালয়"], ["job", "জব প্রস্তুতি"], ["nursing", "নার্সিং"]]], ["description", "বিবরণ", "area"], ["photo_url", "ছবি", "file"], ["video_url", "ভিডিও লিংক (YouTube/Drive)", "url"]] });
+  fields: [["title", "শিরোনাম * (যেমন: এমবিবিএস ভর্তি হয়েছে)"], ["name", "শিক্ষার্থীর নাম"], ["course_title", "কোর্সের নাম"], ["wing", "উইং", "select", [["", "সব উইং"], ["university", "বিশ্ববিদ্যালয়"], ["job", "জব প্রস্তুতি"], ["nursing", "নার্সিং"]]], ["description", "বিবরণ", "area"], ["badge", "ব্যাজ (যেমন: মেধাক্রম ১২, GPA 5.00)"], ["photo_url", "ছবি", "file"], ["video_url", "ভিডিও লিংক (YouTube/Drive)", "url"]] });
 V.notices = () => crud({ table: "notices", title: "নোটিশ", name: "title", flag: "is_published", sub: (r) => day(r.created_at), fields: [["title", "শিরোনাম *"], ["body", "বিস্তারিত", "area"]] });
 
 let eventCourse = "";
@@ -179,8 +190,8 @@ V.payments = async () => {
   if (t !== turn) return;
   const pm = Object.fromEntries(people.map((p) => [p.id, p])), cm = Object.fromEntries(courses.map((c) => [c.id, c.title]));
   const list = en.filter((x) => !payFilter || x.status === payFilter);
-  pane().innerHTML = `<h1>ভর্তি ও পেমেন্ট</h1><div class="chips">${[["pending", "যাচাই বাকি"], ["active", "চালু"], ["rejected", "বাতিল"], ["", "সব"]].map(([k, l]) => `<button class="pill ${k === payFilter ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}</div>
-<div id="list">${list.length ? list.map((x) => { const u = pm[x.user_id] || {}; return `<div class="item"><span><b>${esc(u.full_name || u.email || "-")}</b> · ${esc(cm[x.course_id] || "")}<small>${x.amount > 0 ? "৳" + bn(x.amount) : "ফ্রি"} · TrxID: ${esc(x.trx_id || "-")} · bKash: ${esc(x.pay_phone || "-")} · ${day(x.created_at)}</small></span><div class="acts">${chip(x.status)}${x.status !== "active" ? `<button class="btn sm" data-s="active" data-id="${x.id}">অনুমোদন</button>` : ""}${x.status !== "rejected" ? `<button class="btn d sm" data-s="rejected" data-id="${x.id}">${x.status === "active" ? "অ্যাক্সেস বন্ধ" : "বাতিল"}</button>` : ""}</div></div>`; }).join("") : empty("এই তালিকায় কিছু নেই।")}</div>`;
+  pane().innerHTML = `<h1>ভর্তি ও পেমেন্ট</h1><p class="sub">শিক্ষার্থী ভর্তির আবেদন করলে এখানে "যাচাই বাকি" থাকে। আপনি <b>অনুমোদন (কোর্স চালু)</b> চাপলেই শুধু ওই কোর্সের ক্লাস খুলবে। ফ্রি কোর্সেও একই নিয়ম।</p><div class="chips">${[["pending", "যাচাই বাকি"], ["active", "চালু"], ["rejected", "বাতিল"], ["", "সব"]].map(([k, l]) => `<button class="pill ${k === payFilter ? "on" : ""}" data-f="${k}">${l}</button>`).join("")}</div>
+<div id="list">${list.length ? list.map((x) => { const u = pm[x.user_id] || {}; return `<div class="item"><span><b>${esc(u.full_name || u.email || "-")}</b> · ${esc(cm[x.course_id] || "")}<small>${x.amount > 0 ? "৳" + bn(x.amount) : "ফ্রি"} · TrxID: ${esc(x.trx_id || "-")} · bKash: ${esc(x.pay_phone || "-")} · ${day(x.created_at)}</small></span><div class="acts">${chip(x.status)}${x.status !== "active" ? `<button class="btn sm" data-s="active" data-id="${x.id}">✔ অনুমোদন (কোর্স চালু)</button>` : ""}${x.status !== "rejected" ? `<button class="btn d sm" data-s="rejected" data-id="${x.id}">${x.status === "active" ? "অ্যাক্সেস বন্ধ" : "বাতিল"}</button>` : ""}</div></div>`; }).join("") : empty("এই তালিকায় কিছু নেই।")}</div>`;
   $(".chips").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) { payFilter = b.dataset.f; V.payments(); } };
   $("#list").onclick = async (e) => {
     const b = e.target.closest("[data-s]"); if (!b || (b.dataset.s === "rejected" && !confirm("নিশ্চিত?"))) return;
@@ -206,6 +217,7 @@ V.students = async () => {
   if (t !== turn) return;
   const cm = Object.fromEntries(courses.map((c) => [c.id, c.title]));
   pane().innerHTML = `<h1>শিক্ষার্থী (${bn(people.length)})</h1><input id="find" placeholder="নাম, ইমেইল বা মোবাইল দিয়ে খুঁজুন"><div id="list"></div>`;
+  if (globalQ) { $("#find").value = globalQ; globalQ = ""; }
   let open = null;
   const draw = () => {
     const s = $("#find").value.toLowerCase();
@@ -267,6 +279,7 @@ async function route() {
   if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k);
   turn++;
   $$("#side a.m").forEach((a) => a.classList.toggle("on", a.hash === "#" + k));
+  const tt = MENU.find((m) => m[0] === k); if ($("#ttl") && tt) $("#ttl").textContent = tt[1];
   $("#side").classList.remove("open");
   pane().innerHTML = "<p>লোড হচ্ছে...</p>";
   try { await V[k](); }
@@ -277,9 +290,12 @@ async function start() {
   M = await me();
   if (!M) return location.replace("index.html");
   if (!ADMIN.includes(M.profile.role)) { $("#side").remove(); pane().innerHTML = empty(`${esc(M.user.email)} অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।`, '<button class="btn" id="out">অন্য অ্যাকাউন্টে লগইন</button>'); $("#out").onclick = logout; return; }
-  $("#side").innerHTML = `<a class="logo" href="#home"><i>প</i>অ্যাডমিন</a>${MENU.map(([k, l]) => `<a class="m" href="#${k}"><span>${l}</span></a>`).join("")}<a class="m" href="../index.html" target="_blank">🌐 ওয়েবসাইট</a><a class="m" href="#" id="out">🚪 লগআউট</a>`;
+  $("#side").innerHTML = `<a class="logo" href="#home"><i>প</i><span>পল্টন’স<small>অ্যাডমিন প্যানেল</small></span></a>${GROUPS.map(([g, l]) => `<div class="grp">${g ? `<h6>${g}</h6>` : ""}${l.map(([k, ic, t]) => `<a class="m" href="#${k}"><i>${ic}</i><span>${t}</span></a>`).join("")}</div>`).join("")}<div class="grp"><h6>লিংক</h6><a class="m" href="../index.html" target="_blank"><i>🌐</i><span>ওয়েবসাইট</span></a><a class="m" href="../books.html" target="_blank"><i>📖</i><span>বইঘর</span></a><a class="m" href="#" id="out"><i>🚪</i><span>লগআউট</span></a></div>`;
+  const nm = esc(M.profile.full_name || M.user.email || "অ্যাডমিন");
+  $("#tbar").innerHTML = `<button class="burger" id="burger2" aria-label="মেনু">☰</button><h2 id="ttl"></h2><form id="gs" role="search"><input id="gq" placeholder="শিক্ষার্থী খুঁজুন (নাম/ইমেইল/মোবাইল)" aria-label="খুঁজুন"></form><span class="me"><i>${nm.slice(0, 1)}</i><b>${nm}</b></span>`;
+  $("#gs").onsubmit = (e) => { e.preventDefault(); globalQ = $("#gq").value.trim(); $("#gq").value = ""; if (location.hash === "#students") V.students(); else location.hash = "students"; };
+  $("#burger2").onclick = (e) => { e.stopPropagation(); $("#side").classList.toggle("open"); };
   $("#out").onclick = (e) => { e.preventDefault(); logout(); };
-  $("#burger").onclick = (e) => { e.stopPropagation(); $("#side").classList.toggle("open"); };
   pane().onclick = () => $("#side").classList.remove("open");
   addEventListener("hashchange", route); route(); badges();
 }

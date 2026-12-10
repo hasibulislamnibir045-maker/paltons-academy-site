@@ -1,0 +1,11 @@
+/* উইং/কোর্স তালিকা পেজের হালকা সাজ — তিন উইংয়ের রঙ */
+:root{--w-job:#2563eb;--w-uni:#7c3aed;--w-nur:#059669}
+.course{transition:transform .2s,box-shadow .2s;border-radius:18px;overflow:hidden}
+.course:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,23,42,.12)}
+.course:has(.thumb.un),.course:has(.un){border-top:4px solid var(--w-uni)}
+.course:has(.thumb.nu),.course:has(.nu){border-top:4px solid var(--w-nur)}
+.course:has(.thumb.job),.course:has(.jb){border-top:4px solid var(--w-job)}
+.whero,.hero{border-radius:0 0 22px 22px}
+.mt-row,.item{transition:border-color .15s,transform .15s}
+a.item:hover{border-color:var(--pri);transform:translateX(2px)}
+@media(max-width:600px){.course:hover{transform:none}}

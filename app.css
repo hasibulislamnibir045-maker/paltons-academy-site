@@ -328,3 +328,20 @@ header nav a.prof.in{box-shadow:0 0 0 2px #4338ca}header nav a.prof img{width:10
 .sbody{padding:10px 12px 0}.sbody small{color:var(--mute);font-size:13px}
 .squote{margin:0;padding:10px 14px 14px;font-size:14px;line-height:1.55;color:#334155;border-top:3px solid #ea580c22}
 @media(max-width:860px){.reels{grid-auto-columns:68%}.succ{grid-template-columns:1fr 1fr;gap:12px}.sname b{font-size:16px}}
+
+/* ===== আপডেট ১৪: কোর্স ড্রপডাউনের রঙ লিংক ধরে (নতুন "এক্সাম ব্যাচ" যোগ হওয়ায়) ===== */
+.drop>div a[href*="wing.html?w=job"]{color:#1d4ed8}.drop>div a[href*="wing.html?w=university"]{color:#6d28d9}.drop>div a[href*="wing.html?w=nursing"]{color:#047857}
+.drop>div a[href*="exambatch"]{color:#dc2626}.drop>div a[href*="modeltest"]{color:#db2777}.drop>div a[href*="written"]{color:#ea580c}.drop>div a[href*="courses.html"]{color:#4338ca}
+
+/* ===== বিজ্ঞাপন ব্যানার (renderBanners) ===== */
+.bns{position:relative;overflow:hidden;border-radius:18px;margin:0 auto;max-width:1180px}
+.bn-track{display:flex;transition:transform .6s cubic-bezier(.4,0,.2,1)}
+.bn{flex:0 0 100%;display:flex;align-items:center;gap:18px;padding:22px 26px;min-height:130px;color:#fff;text-decoration:none;background:linear-gradient(120deg,var(--a),var(--b))}
+.bn-indigo{--a:#312e81;--b:#6366f1}.bn-orange{--a:#c2410c;--b:#f59e0b}.bn-green{--a:#065f46;--b:#10b981}.bn-rose{--a:#9f1239;--b:#f43f5e}.bn-violet{--a:#5b21b6;--b:#a855f7}.bn-blue{--a:#1e40af;--b:#38bdf8}
+.bn img{width:110px;height:110px;object-fit:cover;border-radius:14px;flex:none;box-shadow:0 6px 18px #0004}
+.bn-ic{font-size:44px;flex:none;filter:drop-shadow(0 4px 8px #0004)}
+.bn-t{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}.bn-t b{font-size:clamp(18px,2.6vw,26px);line-height:1.3}.bn-t small{opacity:.92;font-size:14px}
+.bn-t em{font-style:normal;align-self:flex-start;background:#fff;color:#111827;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.bn-b{flex:none;background:#fff;color:#111827;font-weight:700;padding:10px 18px;border-radius:99px;font-size:14px;white-space:nowrap}
+.bn-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px}.bn-dots i{width:7px;height:7px;border-radius:50%;background:#fff6;cursor:pointer}.bn-dots i.on{background:#fff;width:20px;border-radius:9px}
+@media(max-width:640px){.bn{padding:16px;gap:12px;min-height:110px;flex-wrap:wrap}.bn img{width:70px;height:70px}.bn-b{padding:8px 14px}}

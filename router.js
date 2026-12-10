@@ -3,9 +3,9 @@
 (function router() {
   const PAGES = {
     "index.html": ["site.js", "home.js"], "wing.html": ["site.js", "wing.js"], "courses.html": ["site.js", "courses.js"], "written.html": ["site.js", "written.js"], "modeltest.html": ["site.js", "modeltest.js"], "qbank.html": ["site.js", "qbank.js"],
-    "course.html": ["course.js"], "dashboard.html": ["dashboard.js"], "apply.html": ["apply.js"], "login.html": ["login.js"],
+    "course.html": ["course.js"], "dashboard.html": ["dashboard.js"], "apply.html": ["apply.js"], "login.html": ["login.js"], "exambatch.html": ["site.js", "exambatch.js"],
   };
-  const LIVE = ["index.html", "wing.html", "courses.html", "course.html", "dashboard.html"]; // ট্যাবে ফিরলে নিজে আপডেট হয়
+  const LIVE = ["index.html", "wing.html", "courses.html", "course.html", "dashboard.html", "exambatch.html"]; // ট্যাবে ফিরলে নিজে আপডেট হয়
   const base = new URL(".", location.href).pathname;
   const pageOf = (u) => (u.pathname.startsWith(base) ? u.pathname.slice(base.length) || "index.html" : "");
   const key = (u) => pageOf(u) + u.search;
@@ -36,13 +36,21 @@
   }
   const stop = () => { (window.__leave || []).splice(0).forEach((f) => f()); listeners.forEach(([t, f, o]) => removeEventListener(t, f, o)); listeners = []; };
 
+  // পাতার নিজস্ব CSS (home.css বাদে) যেটা এখনো লোড হয়নি, সেটা এখানে যোগ হয় এবং পরে থেকে যায়
+  function extraStyles(doc) {
+    const wanted = [...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute("href")).filter((h) => h && !/^(https?:)?\/\//.test(h) && !/(^|\/)(app|home)\.css$/.test(h));
+    return Promise.all(wanted.filter((h) => !document.querySelector(`link[rel="stylesheet"][href="${h}"]`)).map((h) => new Promise((ok) => {
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = base + h; l.onload = l.onerror = ok; document.head.appendChild(l);
+    })));
+  }
   function style(doc) {
     const need = !!doc.querySelector('link[href="home.css"]');
     let link = $('link[href$="home.css"]');
-    if (link) { link.disabled = !need; return Promise.resolve(); }
-    if (!need) return Promise.resolve();
+    const extra = extraStyles(doc);
+    if (link) { link.disabled = !need; return extra; }
+    if (!need) return extra;
     link = document.createElement("link"); link.rel = "stylesheet"; link.href = base + "home.css";
-    return new Promise((ok) => { link.onload = link.onerror = ok; document.head.appendChild(link); });
+    return Promise.all([extra, new Promise((ok) => { link.onload = link.onerror = ok; document.head.appendChild(link); })]);
   }
   function build(doc) {
     const box = document.createElement("div"); box.id = "view";
