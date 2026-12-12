@@ -25,11 +25,16 @@ const pendingBox = () => { const p = enrolls.filter((e) => e.status === "pending
 let calM = new Date(); calM.setDate(1); let calSel = "";
 const miniCal = () => {
   const y = calM.getFullYear(), m = calM.getMonth(), first = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate(), pad = (v) => String(v).padStart(2, "0");
-  const has = new Set(events.filter((r) => r.status !== "cancelled").map((r) => r.event_date)), t = today();
+  const KC = { class: "#16a34a", exam: "#dc2626", notice: "#7c3aed", holiday: "#64748b" }, KL = { class: "ক্লাস", exam: "পরীক্ষা", notice: "নোটিশ", holiday: "ছুটি" };
+  const by = {}; events.filter((r) => r.status !== "cancelled").forEach((r) => (by[r.event_date] = by[r.event_date] || []).push(r)); const t = today();
   let cells = "".padStart(first, "x").split("").map(() => "<span></span>").join("");
-  for (let d = 1; d <= n; d++) { const ds = `${y}-${pad(m + 1)}-${pad(d)}`; cells += `<button type="button" class="d ${has.has(ds) ? "has" : ""} ${ds === t ? "td" : ""} ${ds === calSel ? "sel" : ""}" data-d="${ds}">${bn(d)}</button>`; }
+  for (let d = 1; d <= n; d++) {
+    const ds = `${y}-${pad(m + 1)}-${pad(d)}`, ev = by[ds] || [], kinds = [...new Set(ev.map((r) => r.kind))];
+    const dots = ev.length ? `<u>${kinds.slice(0, 4).map((x) => `<b style="background:${KC[x] || "#2563eb"}"></b>`).join("")}</u>${ev.length > 1 ? `<em>${bn(ev.length)}</em>` : ""}` : "";
+    cells += `<button type="button" class="d ${ev.length ? "has" : ""} ${ds === t ? "td" : ""} ${ds === calSel ? "sel" : ""}" data-d="${ds}">${bn(d)}${dots}</button>`;
+  }
   const sel = calSel ? events.filter((r) => r.event_date === calSel) : [];
-  return `<div class="mcal"><div class="mc-h"><button type="button" data-m="-1" aria-label="আগের মাস">‹</button><b>${calM.toLocaleDateString("bn-BD", { month: "long", year: "numeric" })}</b><button type="button" data-m="1" aria-label="পরের মাস">›</button></div><div class="mc-w">${["র", "সো", "ম", "বু", "বৃ", "শু", "শ"].map((x) => `<i>${x}</i>`).join("")}</div><div class="mc-g">${cells}</div></div>${calSel ? `<h3 class="sh">${new Date(calSel + "T00:00:00").toLocaleDateString("bn-BD", { day: "numeric", month: "long" })}-এর ক্লাস</h3>${sel.length ? sel.map(evCard).join("") : empty("এই দিনে কিছু নেই।")}` : ""}`;
+  return `<div class="mcal"><div class="mc-h"><button type="button" data-m="-1" aria-label="আগের মাস">‹</button><b>${calM.toLocaleDateString("bn-BD", { month: "long", year: "numeric" })}</b><button type="button" data-m="1" aria-label="পরের মাস">›</button></div><div class="mc-w">${["র", "সো", "ম", "বু", "বৃ", "শু", "শ"].map((x) => `<i>${x}</i>`).join("")}</div><div class="mc-g">${cells}</div><div class="mc-leg">${Object.keys(KC).map((x) => `<span><b style="background:${KC[x]}"></b>${KL[x]}</span>`).join("")}</div></div>${calSel ? `<h3 class="sh">${new Date(calSel + "T00:00:00").toLocaleDateString("bn-BD", { day: "numeric", month: "long" })}-এর ক্লাস</h3>${sel.length ? sel.map(evCard).join("") : empty("এই দিনে কিছু নেই।")}` : ""}`;
 };
 
 const today = () => new Date().toLocaleDateString("en-CA");
@@ -69,9 +74,9 @@ const PANES = {
     const n = attempts.length, acc = n ? Math.round(attempts.reduce((a, r) => a + (r.total ? r.correct / r.total : 0), 0) / n * 100) : 0, best = attempts.reduce((m, r) => Math.max(m, r.total ? Math.round(r.correct / r.total * 100) : 0), 0);
     const row = (r) => {
       const p = r.qb_papers || {}, pct = r.total ? Math.round(r.correct / r.total * 100) : 0, col = pct >= 70 ? "#16a34a" : pct >= 40 ? "#f59e0b" : "#dc2626";
-      return `<div class="qa-row"><span class="qa-t"><b>${esc(p.title || "প্রশ্নপত্র")}</b><small>${esc(p.qb_units?.qb_universities?.name || "")}${p.qb_units?.name ? " · " + esc(p.qb_units.name) : ""}${p.year ? " · " + bn(p.year).replace(/,/g, "") : ""} · ${day(r.created_at)}</small><span class="qa-bar"><i style="width:${pct}%;background:${col}"></i></span></span><span class="qa-s"><b style="color:${col}">${bn(pct)}%</b><small>✔ ${bn(r.correct)} · ✘ ${bn(r.wrong)} · ⏭ ${bn(r.skipped)}</small></span>${p.id ? `<span class="qa-a"><a class="btn o sm" href="qpaper.html?id=${r.paper_id}&mode=practice">আবার অনুশীলন</a><a class="btn g sm" href="qpaper.html?id=${r.paper_id}&mode=read">উত্তর দেখুন</a></span>` : ""}</div>`;
+      return `<div class="qa-row"><span class="qa-t"><b>${esc(p.title || "প্রশ্নপত্র")}</b><small>${esc(p.qb_folders?.name || "")}${p.year ? " · " + bn(p.year).replace(/,/g, "") : ""} · ${day(r.created_at)}</small><span class="qa-bar"><i style="width:${pct}%;background:${col}"></i></span></span><span class="qa-s"><b style="color:${col}">${bn(pct)}%</b><small>✔ ${bn(r.correct)} · ✘ ${bn(r.wrong)} · ⏭ ${bn(r.skipped)}</small></span>${p.id ? `<span class="qa-a"><a class="btn o sm" href="qpaper.html?id=${r.paper_id}&mode=practice">আবার অনুশীলন</a><a class="btn g sm" href="qpaper.html?id=${r.paper_id}&mode=read">উত্তর দেখুন</a></span>` : ""}</div>`;
     };
-    return `<div class="qb-hero"><span class="qb-i">🏛️</span><div><h3>বিশ্ববিদ্যালয় প্রশ্নব্যাংক</h3><p>বিশ্ববিদ্যালয় → ইউনিট → বিগত বছরের পুরো প্রশ্নপত্র। উত্তরসহ পড়ুন, তারপর নিজে অনুশীলন করুন।</p></div><a class="btn" href="qbank.html">প্রশ্নব্যাংক খুলুন →</a></div>
+    return `<div class="qb-hero"><span class="qb-i">🏛️</span><div><h3>প্রশ্নব্যাংক</h3><p>উইং → ফোল্ডার → বিগত বছরের পুরো প্রশ্নপত্র। উত্তরসহ পড়ুন, তারপর নিজে অনুশীলন করুন।</p></div><a class="btn" href="qbank.html">প্রশ্নব্যাংক খুলুন →</a></div>
 <div class="stats"><div class="stat">মোট অনুশীলন<b>${bn(n)}</b></div><div class="stat">গড় সঠিক<b>${bn(acc)}%</b></div><div class="stat">সেরা ফল<b>${bn(best)}%</b></div></div>
 <h3 class="sh">সাম্প্রতিক অনুশীলন</h3>${n ? attempts.map(row).join("") : empty("এখনো কোনো প্রশ্নপত্র অনুশীলন করেননি।", '<a class="btn" href="qbank.html">অনুশীলন শুরু করুন</a>')}`;
   },
@@ -145,7 +150,8 @@ function draw() {
     rpdfs = Object.fromEntries((rp.data || []).filter((z) => z.routine_pdf_url).map((z) => [z.id, z.routine_pdf_url]));
   } catch (e) { rpdfs = {}; }
   try {
-    const at = await sb.from("qb_attempts").select("*,qb_papers(id,title,year,qb_units(name,qb_universities(name)))").eq("user_id", M.user.id).order("created_at", { ascending: false }).limit(30);
+    let at = await sb.from("qb_attempts").select("*,qb_papers(id,title,year,qb_folders(name,wing))").eq("user_id", M.user.id).order("created_at", { ascending: false }).limit(30);
+    if (at.error) at = await sb.from("qb_attempts").select("*,qb_papers(id,title,year)").eq("user_id", M.user.id).order("created_at", { ascending: false }).limit(30);
     attempts = at.error ? [] : at.data || [];
   } catch (e) { attempts = []; }
   links = Object.fromEntries(((await sb.from("event_links").select("*").in("event_id", events.map((z) => z.id))).data || []).map((l) => [l.event_id, l]));

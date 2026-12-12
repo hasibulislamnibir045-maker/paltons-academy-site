@@ -44,15 +44,21 @@ V.coursecontent = async () => {
 <form class="card" id="lf"></form>
 <h3 class="sech">🎬 লেসন ও PDF (${bn(lessons.length)})</h3><div id="ll">${lessons.length ? lessons.map((l, i) => { const e = evBy[l.id]; return `<div class="item les"><span><b>${bn(i + 1)}. ${esc(l.title)}</b>
 <small>${l.video_url ? "🎬 ভিডিও আছে" : "⚠ ভিডিও নেই"} · ${l.notes_url ? `📄 <a target="_blank" rel="noopener" href="${esc(l.notes_url)}">PDF/নোট</a>` : "📄 PDF নেই"}${l.is_preview ? " · 🆓 ফ্রি প্রিভিউ" : ""}${e ? ` · 📅 ${esc(e.event_date)} ${esc(e.event_time || "")}` : ""}</small>${l.description ? `<small class="ld">${esc(l.description).slice(0, 140)}</small>` : ""}</span>
-<div class="acts"><label class="btn g sm upl">📎 PDF যোগ করুন<input type="file" hidden accept="application/pdf,image/*" data-pdf="${l.id}"></label><button class="btn g sm" data-a="edit" data-id="${l.id}">এডিট</button><button class="btn d sm" data-a="del" data-id="${l.id}">মুছুন</button></div></div>`; }).join("") : empty("এই কোর্সে এখনো কোনো লেসন নেই। উপরের ফর্ম থেকে যোগ করুন।")}</div>
+<div class="acts"><label class="btn g sm upl">📎 PDF যোগ করুন<input type="file" hidden accept="application/pdf,image/*" data-pdf="${l.id}"></label><button class="btn g sm" data-a="multi" data-id="${l.id}">🗂 একাধিক কোর্সে</button><button class="btn g sm" data-a="edit" data-id="${l.id}">এডিট</button><button class="btn d sm" data-a="del" data-id="${l.id}">মুছুন</button></div><div class="mpdf" id="mp_${l.id}" hidden></div></div>`; }).join("") : empty("এই কোর্সে এখনো কোনো লেসন নেই। উপরের ফর্ম থেকে যোগ করুন।")}</div>
 <h3 class="sech">📅 কোর্সের রুটিন (${bn(events.length)}) <a class="btn g sm" href="#events" data-ec="${ccCourse}">রুটিন পেজে যান</a></h3>${events.length ? events.map((e) => `<div class="item"><span>${KIND[e.kind] || "📌"} ${esc(e.title)}<small>${esc(e.event_date)} ${esc(e.event_time || "")}${e.status === "changed" ? " · পরিবর্তিত" : e.status === "cancelled" ? " · বাতিল" : ""}${e.lesson_id ? " · লেসনের সাথে যুক্ত" : ""}</small></span></div>`).join("") : empty("রুটিন নেই।")}
 <h3 class="sech">📝 এই কোর্সের পরীক্ষা (${bn(exams.length)}) <a class="btn g sm" href="#exams">পরীক্ষা পেজে যান</a></h3>${exams.length ? exams.map((x) => `<div class="item"><span>${x.kind === "written" ? "✍️" : "📝"} ${esc(x.title)}<small>${x.kind === "written" ? "লিখিত" : "MCQ"}${x.starts_at ? " · " + day(x.starts_at) : ""}</small></span><span class="chip ${x.is_published ? "ok" : "wait"}">${x.is_published ? "প্রকাশিত" : "খসড়া"}</span></div>`).join("") : empty("এই কোর্সের কোনো পরীক্ষা নেই।")}`;
 
   $("#cc").onchange = (e) => { if (e.target.value) { ccCourse = e.target.value; V.coursecontent(); } };
+  const others = courses.filter((c) => c.id !== ccCourse);
   const form = (row) => {
     const ev = row && evBy[row.id], v = row ? { ...row, class_date: ev?.event_date || "", class_time: ev?.event_time || "" } : { sort_order: (lessons.at(-1)?.sort_order || 0) + 1 };
-    $("#lf").innerHTML = `<h3>${row ? "লেসন এডিট" : "নতুন লেসন যোগ করুন"}</h3><div class="fields">${F.map((f) => field(f, v[f[0]])).join("")}</div><div class="row-btns" style="margin-top:14px"><button class="btn">${row ? "আপডেট করুন" : "যোগ করুন"}</button>${row ? '<button type="button" class="btn g" id="lcancel">বাতিল</button>' : ""}</div>`;
+    $("#lf").innerHTML = `<h3>${row ? "লেসন এডিট" : "নতুন লেসন যোগ করুন"}</h3><div class="fields">${F.map((f) => field(f, v[f[0]])).join("")}</div>${row ? `<details class="cpk-d"><summary>📋 এই লেসন অন্য কোর্সেও কপি করুন</summary>${coursePicker("lf_copy", others)}<button type="button" class="btn o sm" id="lcopy" style="margin-top:8px">বাছা কোর্সে কপি করুন</button></details>` : `<details class="cpk-d"><summary>➕ এই লেসনটি আরও যেসব কোর্সে যোগ হবে</summary>${coursePicker("lf_more", others)}</details>`}<div class="row-btns" style="margin-top:14px"><button class="btn">${row ? "আপডেট করুন" : "যোগ করুন"}</button>${row ? '<button type="button" class="btn g" id="lcancel">বাতিল</button>' : ""}</div>`;
     if (row) $("#lcancel").onclick = () => form();
+    if (row) $("#lcopy").onclick = async () => {
+      const to = pickedCourses("lf_copy"); if (!to.length) return toast("কোন কোর্সে কপি হবে তা বাছুন", true);
+      const { id, created_at, course_id, ...base } = row, ev = evBy[row.id];
+      await lessonToCourses(base, to, ev ? { date: ev.event_date, time: ev.event_time } : null); toast(bn(to.length) + "টি কোর্সে কপি হয়েছে"); V.coursecontent();
+    };
     $("#lf").onsubmit = async (e) => {
       e.preventDefault();
       const { class_date, class_time, ...o } = readFields(F);
@@ -64,16 +70,33 @@ V.coursecontent = async () => {
       const old = events.find((x) => x.lesson_id === id);
       if (class_date) await q(old ? sb.from("events").update({ title: o.title, event_date: class_date, event_time: class_time }).eq("id", old.id) : sb.from("events").insert({ ...evRow, status: "scheduled", is_published: true }));
       else if (old) await q(sb.from("events").delete().eq("id", old.id));
-      toast(class_date ? "সেভ হয়েছে, রুটিনেও যুক্ত হয়েছে" : "সেভ হয়েছে"); V.coursecontent();
+      const more = row ? [] : pickedCourses("lf_more");
+      if (more.length) await lessonToCourses(o, more, class_date ? { date: class_date, time: class_time } : null);
+      toast(more.length ? bn(more.length + 1) + "টি কোর্সে যোগ হয়েছে" : class_date ? "সেভ হয়েছে, রুটিনেও যুক্ত হয়েছে" : "সেভ হয়েছে"); V.coursecontent();
     };
   };
   form();
   $("#ll").onclick = async (e) => {
     const b = e.target.closest("[data-a]"); if (!b) return;
     const l = lessons.find((x) => x.id === b.dataset.id);
+    if (b.dataset.a === "multi") {
+      const box = $("#mp_" + l.id); box.hidden = !box.hidden; if (box.hidden || box.innerHTML) return;
+      box.innerHTML = `<p class="sub">${l.notes_url ? "এই লেসনের PDF/নোট" : "⚠ আগে এই লেসনে PDF যোগ করুন (বা আপলোড করুন) — নইলে শুধু লেসন কপি হবে"} যে কোর্সগুলোতে একই নামের লেসন আছে সেখানে বসবে, না থাকলে লেসনটি কপি হবে।</p>${coursePicker("mpc_" + l.id, others)}<button type="button" class="btn o sm" data-a="mpush" data-id="${l.id}" style="margin-top:8px">বাছা কোর্সে দিন</button>`; return;
+    }
+    if (b.dataset.a === "mpush") { const n = await pushLesson(l, pickedCourses("mpc_" + l.id)); if (n) { toast(bn(n) + "টি কোর্সে দেওয়া হয়েছে"); V.coursecontent(); } return; }
     if (b.dataset.a === "edit") { form(l); $("#lf").scrollIntoView({ behavior: "smooth" }); return; }
     if (!confirm(`"${l.title}" মুছে ফেলবেন? এর রুটিনও মুছে যাবে।`)) return;
     await q(sb.from("events").delete().eq("lesson_id", l.id)); await q(sb.from("lessons").delete().eq("id", l.id)); toast("মুছে গেছে"); V.coursecontent();
+  };
+  // একই নামের লেসনে PDF বসানো, না থাকলে লেসন কপি
+  const pushLesson = async (l, ids) => {
+    if (!ids.length) { toast("কোন কোর্সে দেবেন তা বাছুন", true); return 0; }
+    for (const cid of ids) {
+      const ex = await q(sb.from("lessons").select("id").eq("course_id", cid).eq("title", l.title).limit(1));
+      if (ex[0]) { if (l.notes_url) await q(sb.from("lessons").update({ notes_url: l.notes_url }).eq("id", ex[0].id)); }
+      else { const { id, created_at, course_id, ...base } = l; await lessonToCourses(base, [cid]); }
+    }
+    return ids.length;
   };
   $("#ll").onchange = async (e) => {
     const inp = e.target.closest("[data-pdf]"), file = inp?.files[0]; if (!file) return;
@@ -83,7 +106,9 @@ V.coursecontent = async () => {
     const up = await sb.storage.from("files").upload(name, file);
     if (up.error) return toast("আপলোড হয়নি: " + up.error.message, true);
     await q(sb.from("lessons").update({ notes_url: sb.storage.from("files").getPublicUrl(name).data.publicUrl }).eq("id", inp.dataset.pdf));
-    toast("PDF যুক্ত হয়েছে"); V.coursecontent();
+    const url0 = sb.storage.from("files").getPublicUrl(name).data.publicUrl, l0 = lessons.find((x) => x.id === inp.dataset.pdf), more = document.getElementById("mpc_" + inp.dataset.pdf) ? pickedCourses("mpc_" + inp.dataset.pdf) : [];
+    if (l0 && more.length) await pushLesson({ ...l0, notes_url: url0 }, more);
+    toast(more.length ? "PDF " + bn(more.length + 1) + "টি কোর্সে যুক্ত হয়েছে" : "PDF যুক্ত হয়েছে"); V.coursecontent();
   };
   document.querySelector("[data-ec]")?.addEventListener("click", () => { eventCourse = ccCourse; });
 };

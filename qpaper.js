@@ -11,17 +11,22 @@
   ]);
   const P = pr.data, Q = (qr.data || []).slice().sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
   if (!P) { root.innerHTML = empty("প্রশ্নপত্র পাওয়া যায়নি বা এখনো প্রকাশিত হয়নি।", back); return; }
-  const un = (await sb.from("qb_units").select("*").eq("id", P.unit_id).maybeSingle()).data;
-  const uni = un ? (await sb.from("qb_universities").select("*").eq("id", un.university_id).maybeSingle()).data : null;
+  // ফোল্ডারের শৃঙ্খল (উইং → ... → এই প্রশ্নপত্রের ফোল্ডার)
+  const chain = []; { let fid = P.folder_id, guard = 0; while (fid && guard++ < 12) { const f = (await sb.from("qb_folders").select("*").eq("id", fid).maybeSingle()).data; if (!f) break; chain.unshift(f); fid = f.parent_id; } }
+  const wing = chain[0]?.wing, folder = chain[chain.length - 1], pathText = [WINGS[wing]?.bn, ...chain.map((f) => f.name)].filter(Boolean).join(" › ");
   const M = await me().catch(() => null);
   const neg = Number(P.negative_mark) || 0;
 
-  const crumbs = `<p class="qcr"><a href="qbank.html">প্রশ্নব্যাংক</a>${uni ? ` › <a href="qbank.html?u=${uni.id}">${esc(uni.name)}</a>` : ""}${un ? ` › <a href="qbank.html?n=${un.id}">${esc(un.name)}</a>` : ""} › <b>${esc(P.title)}</b></p>`;
-  const hero = (sub) => `<div class="qhero qh2"><span class="ql">${P.year ? bnum(P.year) : "📝"}</span><div><h3>${esc(P.title)}</h3><p>${uni ? esc(uni.name) + " · " : ""}${un ? esc(un.name) + " · " : ""}${bn(Q.length)}টি প্রশ্ন · ${bn(P.duration_min || 0)} মিনিট${neg ? " · নেগেটিভ " + bn(neg) : ""}</p>${sub || ""}</div></div>`;
-  const files = `${url(P.pdf_url) ? `<a class="btn g sm" target="_blank" rel="noopener" href="${esc(P.pdf_url)}">📄 প্রশ্নের PDF</a>` : ""}${url(P.solution_url) ? `<a class="btn g sm" target="_blank" rel="noopener" href="${esc(P.solution_url)}">✅ সমাধান PDF</a>` : ""}`;
+  const crumbs = `<p class="qcr"><a href="qbank.html">প্রশ্নব্যাংক</a>${wing ? ` › <a href="qbank.html?w=${wing}">${esc(WINGS[wing]?.bn || wing)}</a>` : ""}${chain.map((f) => ` › <a href="qbank.html?f=${f.id}">${esc(f.name)}</a>`).join("")} › <b>${esc(P.title)}</b></p>`;
+  const hero = (sub) => `<div class="qhero qh2"><span class="ql">${P.year ? bnum(P.year) : "📝"}</span><div><h3>${esc(P.title)}</h3><p>${chain.length ? esc(chain.map((f) => f.name).join(" › ")) + " · " : ""}${bn(Q.length)}টি প্রশ্ন · ${bn(P.duration_min || 0)} মিনিট${neg ? " · নেগেটিভ " + bn(neg) : ""}</p>${sub || ""}</div></div>`;
+  const pdfBtns = `<button type="button" class="btn g sm" data-pdf="0">📄 প্রশ্নপত্র PDF</button><button type="button" class="btn g sm" data-pdf="1">📄 উত্তরসহ PDF</button>`;
+  const doPdf = (ans) => { if (!Q.length) return toast("প্রশ্ন নেই", true); paperPdf(P, Q, { answers: !!ans, path: pathText }); };
+  const files = `${pdfBtns}${url(P.pdf_url) ? `<a class="btn g sm" target="_blank" rel="noopener" href="${esc(P.pdf_url)}">📄 প্রশ্নের PDF</a>` : ""}${url(P.solution_url) ? `<a class="btn g sm" target="_blank" rel="noopener" href="${esc(P.solution_url)}">✅ সমাধান PDF</a>` : ""}`;
   const switcher = (m) => `<div class="qtabs sm"><a class="${m === "read" ? "on" : ""}" href="qpaper.html?id=${id}&mode=read">📖 পড়ুন (উত্তরসহ)</a><a class="${m === "practice" ? "on" : ""}" href="qpaper.html?id=${id}&mode=practice">✍️ অনুশীলন</a></div>`;
   if (!Q.length) { root.innerHTML = crumbs + hero() + empty("এই প্রশ্নপত্রে এখনো প্রশ্ন যোগ হয়নি।", back); return; }
   const opts = (q) => (Array.isArray(q.options) ? q.options : []);
+  root.addEventListener("click", (e) => { const b = e.target.closest("[data-pdf]"); if (b) doPdf(b.dataset.pdf === "1"); });
+  if (param("pdf")) setTimeout(() => { if (document.body.contains(root)) doPdf(param("ans") === "1"); }, 700);
 
   // ================= পড়ুন মোড =================
   if (mode0 === "read") {
@@ -96,7 +101,7 @@ ${shown ? `<div class="qfb ${a === q.answer ? "ok" : "bad"}">${a === q.answer ? 
     const rev = ([q, i]) => `<article class="qq"><div class="qqh"><span class="qno">${bn(i + 1)}</span>${q.subject ? `<span class="chip">${esc(q.subject)}</span>` : ""}</div><h4>${esc(q.question)}</h4><ul class="qo">${opts(q).map((o, k) => `<li class="${k === q.answer ? "ok" : k === st.ans[i] ? "bad" : ""}"><b>${LETTER[k] || k + 1}</b><span>${esc(o)}</span>${k === q.answer ? "<i>✔ সঠিক</i>" : k === st.ans[i] ? "<i>✘ আপনার উত্তর</i>" : ""}</li>`).join("")}</ul>${q.explanation ? `<div class="qe"><b>💡 ব্যাখ্যা</b><p>${esc(q.explanation)}</p></div>` : ""}</article>`;
     root.innerHTML = crumbs + `<div class="qres"><div class="qring" style="--p:${pct}"><b>${bn(pct)}%</b><small>সঠিক</small></div><div><h3>${pct >= 70 ? "চমৎকার! 🎉" : pct >= 40 ? "ভালো চেষ্টা 👍" : "আরেকটু অনুশীলন দরকার 💪"}</h3><p>স্কোর: <b>${fmt(t.score)}</b> / ${bn(Q.length)}${neg ? ` (ভুলে ${bn(neg)} করে কাটা)` : ""}</p>
 <div class="qchips"><span class="chip ok">✔ সঠিক ${bn(t.c)}</span><span class="chip bad">✘ ভুল ${bn(t.w)}</span><span class="chip wait">⏭ বাদ ${bn(t.s)}</span></div>
-<div class="row-btns" style="margin-top:12px"><button class="btn" id="qre">🔁 আবার অনুশীলন</button><a class="btn o" href="qpaper.html?id=${id}&mode=read">📖 সব উত্তর দেখুন</a>${un ? `<a class="btn g" href="qbank.html?n=${un.id}">অন্য প্রশ্নপত্র</a>` : ""}</div><p class="mute" id="qsv" style="margin-top:8px">${M ? "ফল সেভ হচ্ছে..." : "লগইন করলে ফল প্রোফাইলে জমা থাকত।"}</p></div></div>
+<div class="row-btns" style="margin-top:12px"><button class="btn" id="qre">🔁 আবার অনুশীলন</button><a class="btn o" href="qpaper.html?id=${id}&mode=read">📖 সব উত্তর দেখুন</a>${folder ? `<a class="btn g" href="qbank.html?f=${folder.id}">অন্য প্রশ্নপত্র</a>` : ""}</div><p class="mute" id="qsv" style="margin-top:8px">${M ? "ফল সেভ হচ্ছে..." : "লগইন করলে ফল প্রোফাইলে জমা থাকত।"}</p></div></div>
 ${wrongs.length ? `<h3 class="qsec">❌ ভুল উত্তরগুলো (${bn(wrongs.length)})</h3><div class="qlist">${wrongs.map(rev).join("")}</div>` : ""}${skipped.length ? `<h3 class="qsec">⏭ উত্তর দেননি (${bn(skipped.length)})</h3><div class="qlist">${skipped.map(rev).join("")}</div>` : ""}`;
     $("#qre").onclick = () => { startView(); scrollTo({ top: 0, behavior: "smooth" }); };
     scrollTo({ top: 0, behavior: "smooth" });

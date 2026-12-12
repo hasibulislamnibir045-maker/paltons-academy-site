@@ -56,13 +56,14 @@ V.events = async () => {
     ["kind", "ধরন", "select", Object.entries(KIND)], ["class_type", "ক্লাসের ধরন", "select", [["live", "Live Class"], ["recorded", "Recorded"]]], ["status", "অবস্থা", "select", [["scheduled", "ঠিক আছে"], ["changed", "পরিবর্তিত"], ["cancelled", "বাতিল"]]],
     ["pdf_url", "📄 এই ক্লাসের PDF (ঐচ্ছিক — আপলোড বা লিংক)", "file"], ["class_link", "ক্লাস লিংক (শুধু ভর্তি শিক্ষার্থী দেখবে)", "url"], ["group_link", "গ্রুপ লিংক (শুধু ভর্তি শিক্ষার্থী দেখবে)", "url"], ["description", "বিবরণ", "area"], ["is_published", "ওয়েবসাইট ও স্টুডেন্ট ড্যাশবোর্ডে দেখান", "check"]];
   pane().innerHTML = `<h1>রুটিন ও ক্যালেন্ডার</h1><label for="ec">কোন কোর্সের রুটিন</label>${picker("ec", courses, eventCourse, "সব কোর্স")}
-${eventCourse ? `<div class="card" id="rpdf"><h3>📄 কোর্সের রুটিন PDF</h3><p class="mute">পুরো কোর্সের রুটিন PDF দিলে ভর্তি শিক্ষার্থীরা ড্যাশবোর্ড ও কোর্স পেজে দেখতে ও ডাউনলোড করতে পারবে।</p><div class="row-btns"><input id="rpdfu" type="url" placeholder="PDF লিংক (গুগল ড্রাইভ বা আপলোড)" value="${esc(cm[eventCourse]?.routine_pdf_url || "")}" style="flex:1;min-width:220px"><input type="file" data-up="rpdfu" accept="application/pdf,image/*"><button class="btn o" id="rpdfs">সেভ</button></div></div>` : ""}
+<div class="card" id="rpdf"><h3>📄 রুটিন PDF — প্রতিটি কোর্সের নিজস্ব রুটিন PDF</h3><p class="mute">প্রতিটি কোর্সের জন্য আলাদা রুটিন PDF দেওয়া যায়; ভর্তি শিক্ষার্থীরা ড্যাশবোর্ড ও কোর্স পেজে দেখতে ও ডাউনলোড করতে পারবে। একই PDF একাধিক কোর্সে দিতে নিচে কোর্স বাছুন।</p><div class="row-btns"><input id="rpdfu" type="url" placeholder="PDF লিংক (গুগল ড্রাইভ বা আপলোড)" value="${esc(eventCourse ? cm[eventCourse]?.routine_pdf_url || "" : "")}" style="flex:1;min-width:220px"><input type="file" data-up="rpdfu" accept="application/pdf,image/*"></div><details class="cpk-d" ${eventCourse ? "" : "open"}><summary>🗂 ${eventCourse ? "আরও কোর্সেও একই PDF দিন" : "যে কোর্সগুলোতে PDF দেবেন তা বাছুন"}</summary>${coursePicker("rpdf_more", courses.filter((c) => c.id !== eventCourse))}</details><div class="row-btns" style="margin-top:10px"><button class="btn o" id="rpdfs">PDF সেভ করুন</button></div></div>
 <div class="pills" style="margin:14px 0"><button class="pill on" data-m="one">একটি একটি করে যোগ</button><button class="pill" data-m="bulk">একসাথে অনেক (পেস্ট)</button></div>
 <form class="card" id="form"></form><div id="bulk" hidden></div><input id="find" placeholder="খুঁজুন..." style="margin-top:14px"><div id="list"></div>`;
   const links = (r) => (Array.isArray(r.event_links) ? r.event_links[0] : r.event_links) || {};
   function form(row) {
     const v = row ? { ...row, ...links(row) } : { kind: "class", class_type: "live", status: "scheduled", is_published: true };
     $("#form").innerHTML = `<h3>${row ? "সম্পাদনা" : "নতুন ক্লাস/ইভেন্ট"}</h3><div class="fields"><div><label for="f_course_id">কোর্স *</label>${picker("f_course_id", courses, row ? row.course_id : eventCourse, "সবার জন্য (সব কোর্স)")}</div>${fields.map((f) => field(f, v[f[0]])).join("")}</div>
+${row ? "" : `<details class="cpk-d"><summary>➕ আরও কোর্সে একই ক্লাস যোগ করুন</summary>${coursePicker("ev_more", courses.filter((c) => c.id !== (eventCourse || "")))}</details>`}
 <div class="row-btns" style="margin-top:14px"><button class="btn">${row ? "আপডেট করুন" : "যোগ করুন"}</button>${row ? '<button type="button" class="btn g" id="cancel">বাতিল</button>' : ""}</div>`;
     if (row) $("#cancel").onclick = () => form();
     $("#form").onsubmit = async (e) => {
@@ -73,7 +74,9 @@ ${eventCourse ? `<div class="card" id="rpdf"><h3>📄 কোর্সের র�
       ev.course_id = course_id; ev.wing_id = courses.find((c) => c.id === course_id)?.wing_id || null;
       const saved = row ? (await q(sb.from("events").update(ev).eq("id", row.id).select("id")))[0] : (await q(sb.from("events").insert(ev).select("id")))[0];
       await saveLinks(saved.id, class_link, group_link);
-      toast("সেভ হয়েছে"); V.events();
+      const more = row ? [] : pickedCourses("ev_more").filter((c) => c !== course_id);
+      for (const cid of more) { const n = (await q(sb.from("events").insert({ ...ev, course_id: cid, wing_id: courses.find((c) => c.id === cid)?.wing_id || null }).select("id")))[0]; await saveLinks(n.id, class_link, group_link); }
+      toast(more.length ? bn(more.length + 1) + "টি কোর্সে যোগ হয়েছে" : "সেভ হয়েছে"); V.events();
     };
   }
   const saveLinks = async (id, c, g) => {
@@ -101,7 +104,11 @@ ${eventCourse ? `<div class="card" id="rpdf"><h3>📄 কোর্সের র�
     }
     toast("সেভ হয়েছে"); V.events();
   };
-  if ($("#rpdfs")) $("#rpdfs").onclick = async () => { const { error } = await sb.from("courses").update({ routine_pdf_url: $("#rpdfu").value.trim() || null }).eq("id", eventCourse); error ? toast(error.message + " (update-11.sql চালানো আছে?)", true) : toast("রুটিন PDF সেভ হয়েছে"); };
+  $("#rpdfs").onclick = async () => {
+    const ids = [...new Set([eventCourse, ...pickedCourses("rpdf_more")].filter(Boolean))]; if (!ids.length) return toast("কোর্স বাছুন", true);
+    const { error } = await sb.from("courses").update({ routine_pdf_url: $("#rpdfu").value.trim() || null }).in("id", ids);
+    error ? toast(error.message + " (update-11.sql চালানো আছে?)", true) : toast(bn(ids.length) + "টি কোর্সে রুটিন PDF সেভ হয়েছে");
+  };
   $("#ec").onchange = (e) => { eventCourse = e.target.value; V.events(); };
   // বাল্ক পেস্ট
   const bulk = $("#bulk"); let pre = [];
@@ -110,20 +117,25 @@ ${eventCourse ? `<div class="card" id="rpdf"><h3>📄 কোর্সের র�
 <td><select data-i="${i}" data-k="kind">${Object.entries(KIND).map(([k, l]) => `<option value="${k}" ${k === r.kind ? "selected" : ""}>${l}</option>`).join("")}</select></td><td><input data-i="${i}" data-k="class_link" value="${esc(r.class_link)}"></td><td><input data-i="${i}" data-k="group_link" value="${esc(r.group_link)}"></td><td><button type="button" class="btn g sm" data-x="${i}">✕</button></td></tr>`).join("")}</table></div>
 <p class="note">${pre.some((r) => !r.date) ? "⚠ লাল ঘরে তারিখ বোঝা যায়নি, ঠিক করে দিন। " : ""}${bn(pre.length)}টি ক্লাস পাওয়া গেছে। প্রয়োজনে ঘরে ঠিক করে নিন।</p><div class="row-btns"><label class="ck"><input type="checkbox" id="bpub" checked> সাথে সাথে প্রকাশ করুন</label><button class="btn" id="bsave">সব সেভ করুন</button></div>` : "";
   };
-  bulk.innerHTML = `<div class="card"><h3>একসাথে রুটিন পেস্ট করুন</h3><p class="mute">কোর্স বেছে নিয়ে (উপরে) নিচের মতো করে লিখুন। প্রতিটি ক্লাস ফাঁকা লাইন দিয়ে আলাদা করুন।</p><textarea id="btext" rows="12" placeholder="${esc(SAMPLE)}"></textarea><div class="row-btns" style="margin-top:10px"><button class="btn o" id="bparse">প্রিভিউ দেখুন</button><button class="btn g" id="bsample">নমুনা বসান</button></div><div id="bprev"></div></div>`;
+  bulk.innerHTML = `<div class="card"><h3>একসাথে রুটিন পেস্ট করুন</h3><details class="cpk-d"><summary>🗂 আরও কোর্সেও একই রুটিন প্রয়োগ করুন</summary>${coursePicker("bulk_more", courses.filter((c) => c.id !== (eventCourse || "")))}</details><p class="mute">কোর্স বেছে নিয়ে (উপরে) নিচের মতো করে লিখুন। প্রতিটি ক্লাস ফাঁকা লাইন দিয়ে আলাদা করুন।</p><textarea id="btext" rows="12" placeholder="${esc(SAMPLE)}"></textarea><div class="row-btns" style="margin-top:10px"><button class="btn o" id="bparse">প্রিভিউ দেখুন</button><button class="btn g" id="bsample">নমুনা বসান</button></div><div id="bprev"></div></div>`;
   $("#bsample").onclick = () => { $("#btext").value = SAMPLE; };
   $("#bparse").onclick = () => { pre = parseRoutine($("#btext").value); if (!pre.length) return toast("কিছু বোঝা যায়নি। নমুনার মতো লিখুন", true); prev(); };
   $("#bprev").onchange = (e) => { const i = e.target.dataset.i; if (i !== undefined) pre[i][e.target.dataset.k] = e.target.value; };
   $("#bprev").onclick = async (e) => {
     if (e.target.dataset.x !== undefined) { pre.splice(+e.target.dataset.x, 1); return prev(); }
     if (e.target.id !== "bsave") return;
-    if (!eventCourse) return toast("উপরে কোন কোর্সের রুটিন তা বেছে নিন", true);
+    const targets = [...new Set([eventCourse, ...pickedCourses("bulk_more")].filter(Boolean))];
+    if (!targets.length) return toast("উপরে কোন কোর্সের রুটিন তা বেছে নিন", true);
     if (pre.some((r) => !r.date || !r.subject)) return toast("প্রতিটি সারিতে তারিখ ও বিষয় দিন", true);
-    const wing_id = cm[eventCourse]?.wing_id || null, pub = $("#bpub").checked;
-    const saved = await q(sb.from("events").insert(pre.map((r) => ({ title: r.subject, subject: r.subject, teacher: r.teacher || null, event_date: r.date, event_time: r.time || null, end_time: r.end_time || null, kind: r.kind, class_type: r.class_type, description: r.description || null, course_id: eventCourse, wing_id, status: "scheduled", is_published: pub }))).select("id"));
-    const ls = saved.map((s, i) => ({ event_id: s.id, class_link: pre[i].class_link || null, group_link: pre[i].group_link || null })).filter((l) => l.class_link || l.group_link);
-    if (ls.length) await q(sb.from("event_links").insert(ls));
-    toast(`${bn(saved.length)}টি রুটিন সেভ হয়েছে`); V.events();
+    const pub = $("#bpub").checked; let total = 0;
+    for (const cid of targets) {
+      const wing_id = cm[cid]?.wing_id || courses.find((c) => c.id === cid)?.wing_id || null;
+      const saved = await q(sb.from("events").insert(pre.map((r) => ({ title: r.subject, subject: r.subject, teacher: r.teacher || null, event_date: r.date, event_time: r.time || null, end_time: r.end_time || null, kind: r.kind, class_type: r.class_type, description: r.description || null, course_id: cid, wing_id, status: "scheduled", is_published: pub }))).select("id"));
+      const ls = saved.map((s, i) => ({ event_id: s.id, class_link: pre[i].class_link || null, group_link: pre[i].group_link || null })).filter((l) => l.class_link || l.group_link);
+      if (ls.length) await q(sb.from("event_links").insert(ls));
+      total += saved.length;
+    }
+    toast(targets.length > 1 ? `${bn(targets.length)}টি কোর্সে ${bn(pre.length)}টি করে রুটিন সেভ হয়েছে` : `${bn(total)}টি রুটিন সেভ হয়েছে`); V.events();
   };
   $(".pills").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; $$(".pills .pill").forEach((x) => x.classList.toggle("on", x === b)); $("#form").hidden = b.dataset.m === "bulk"; bulk.hidden = b.dataset.m !== "bulk"; };
 };

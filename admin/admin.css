@@ -111,3 +111,13 @@ body{background:#f3f5fb}
   .alertbar{flex-wrap:wrap;font-size:14.5px}
 }
 .adm .crumbs{margin:-6px 0 14px;color:#64748b;font-size:14px}.adm .crumbs a{color:#4338ca;font-weight:600}.adm .crumbs b{color:#0f172a}
+
+/* একাধিক কোর্স বাছাই */
+.adm .cpk-d{margin:12px 0;border:1px dashed #c7d2fe;border-radius:12px;padding:8px 12px;background:#f8f9ff}.adm .cpk-d summary{cursor:pointer;font-weight:700;color:#3730a3}
+.adm .cpk{margin-top:8px}.adm .cpk-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.adm .cpk-s{flex:1;min-width:150px;max-width:280px;padding:7px 12px!important}.adm .cpk-n{margin-left:auto;font-size:13px;color:#4338ca;font-weight:700}
+.adm .cpk-g{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:210px;overflow:auto}.adm .cpk-i{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #e0e7ff;background:#fff;border-radius:99px;padding:5px 12px;font-size:14px;cursor:pointer;margin:0}.adm .cpk-i[hidden]{display:none}.adm .cpk-i input{width:auto;margin:0;accent-color:#4338ca}.adm .cpk-i:has(input:checked){background:#eef2ff;border-color:#4338ca;font-weight:700}
+.adm .mpdf{flex-basis:100%;margin-top:8px;padding:10px 12px;background:#f8f9ff;border-radius:12px;border:1px dashed #c7d2fe}.adm .mpdf[hidden]{display:none}.adm .item.les{flex-wrap:wrap}
+.adm .qbw{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:14px}
+.adm .qbwc{position:relative;overflow:hidden;border-radius:20px;padding:22px;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));display:flex;flex-direction:column;gap:6px;min-height:180px;box-shadow:0 14px 30px -20px #000;transition:.2s}
+.adm .qbwc:hover{transform:translateY(-4px)}.adm .qbwc::after{content:"";position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;background:#ffffff22}
+.adm .qbwc span{font-size:46px}.adm .qbwc b{font:800 22px 'Anek Bangla',sans-serif}.adm .qbwc small{opacity:.92}.adm .qbwc i{font-style:normal;margin-top:auto;align-self:flex-start;background:#fff;color:#111;font-weight:700;font-size:13px;padding:4px 14px;border-radius:99px}

@@ -1,7 +1,7 @@
 const GROUPS = [
   ["", [["home", "📊", "ড্যাশবোর্ড"]]],
   ["একাডেমি", [["courses", "📚", "কোর্স"], ["coursecontent", "🗃️", "কোর্স কনটেন্ট"], ["lessons", "🎬", "ক্লাস / লেসন"], ["events", "📅", "রুটিন ও ক্যালেন্ডার"], ["mcqexams", "✅", "MCQ পরীক্ষা"], ["modeltests", "🧪", "মডেল টেস্ট"], ["writtenexams", "✍️", "লিখিত পরীক্ষা"], ["exams", "📝", "সব পরীক্ষা"]]],
-  ["প্রশ্নব্যাংক", [["qbuni", "🏛️", "বিশ্ববিদ্যালয় প্রশ্নব্যাংক"], ["qbank", "📂", "PDF নোট ও আর্কাইভ"]]],
+  ["প্রশ্নব্যাংক", [["qbuni", "🏛️", "প্রশ্নব্যাংক ফোল্ডার"], ["qbank", "📂", "PDF নোট ও আর্কাইভ"]]],
   ["শিক্ষার্থী", [["students", "🎓", "শিক্ষার্থী"], ["payments", "💳", "ভর্তি ও পেমেন্ট"], ["admissions", "📥", "আবেদন"], ["teachers", "👨‍🏫", "শিক্ষক"]]],
   ["কনটেন্ট ও প্রচার", [["banners", "🪧", "বিজ্ঞাপন ব্যানার"], ["testimonials", "💬", "রিভিউ"], ["success", "🏆", "শিক্ষার্থী সাফল্য"], ["notices", "📢", "নোটিশ"]]],
   ["বইঘর", [["books", "📖", "বই"], ["bookcats", "🗂", "বইয়ের ক্যাটাগরি"], ["orders", "🛒", "বইয়ের অর্ডার"]]],
@@ -63,9 +63,9 @@ async function crud({ table, title, fields, name, sub, flag, order = "created_at
       e.preventDefault();
       let o = readFields(fields);
       if (!o[name]) return toast("প্রথম প্রয়োজনীয় ঘরটি পূরণ করুন", true);
-      if (prepare) o = prepare(o, row);
+      if (prepare) o = await prepare(o, row);
       await q(row ? sb.from(table).update(o).eq("id", row.id) : sb.from(table).insert(o));
-      toast("সেভ হয়েছে"); V[location.hash.slice(1)]();
+      toast(saveMsg || "সেভ হয়েছে"); saveMsg = ""; V[location.hash.slice(1)]();
     };
   }
   const draw = () => {
@@ -86,6 +86,33 @@ async function crud({ table, title, fields, name, sub, flag, order = "created_at
 
 const courseList = () => q(sb.from("courses").select("id,title,wing_id").order("title"));
 const picker = (id, list, val, first) => `<select id="${id}"><option value="">${first}</option>${list.map((c) => `<option value="${c.id}" ${c.id === val ? "selected" : ""}>${esc(c.title)}</option>`).join("")}</select>`;
+
+// ---- একাধিক কোর্স বাছাই: একটি আপলোড → অনেক কোর্স ----
+let saveMsg = "";
+const coursePicker = (id, list, selected = []) => `<div class="cpk" id="${id}"><div class="cpk-h"><input class="cpk-s" type="search" placeholder="কোর্স খুঁজুন..."><button type="button" class="btn g sm" data-cpk="all">সব বাছুন</button><button type="button" class="btn g sm" data-cpk="none">মুছুন</button><span class="cpk-n">০টি বাছা</span></div><div class="cpk-g">${list.length ? list.map((c) => `<label class="cpk-i"><input type="checkbox" value="${c.id}" ${selected.includes(c.id) ? "checked" : ""}><span>${esc(c.title)}</span></label>`).join("") : '<small class="mute">অন্য কোনো কোর্স নেই।</small>'}</div></div>`;
+const pickedCourses = (id) => [...document.querySelectorAll(`#${id} .cpk-g input:checked`)].map((x) => x.value);
+const cpkCount = (box) => { const n = box.querySelectorAll(".cpk-g input:checked").length; box.querySelector(".cpk-n").textContent = bn(n) + "টি বাছা"; };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-cpk]"); if (!b) return;
+  const box = b.closest(".cpk");
+  box.querySelectorAll(".cpk-i").forEach((l) => { if (!l.hidden) l.querySelector("input").checked = b.dataset.cpk === "all"; }); cpkCount(box);
+});
+document.addEventListener("change", (e) => { const box = e.target.closest?.(".cpk"); if (box && e.target.type === "checkbox") cpkCount(box); });
+document.addEventListener("input", (e) => {
+  if (!e.target.classList?.contains("cpk-s")) return;
+  const v = e.target.value.trim().toLowerCase(); e.target.closest(".cpk").querySelectorAll(".cpk-i").forEach((l) => { l.hidden = !!v && !l.textContent.toLowerCase().includes(v); });
+});
+// একটি লেসন (ও ঐচ্ছিক ক্লাসের তারিখ) অনেক কোর্সে যোগ; ক্রম প্রতিটি কোর্সের শেষে
+async function lessonToCourses(o, ids, ev) {
+  const all = await courseList();
+  for (const cid of ids) {
+    const last = await q(sb.from("lessons").select("sort_order").eq("course_id", cid).order("sort_order", { ascending: false }).limit(1));
+    const { id, created_at, ...base } = o;
+    const n = await q(sb.from("lessons").insert({ ...base, course_id: cid, sort_order: (last[0]?.sort_order || 0) + 1 }).select("id").single());
+    if (ev?.date) await q(sb.from("events").insert({ title: o.title, course_id: cid, wing_id: all.find((c) => c.id === cid)?.wing_id || null, event_date: ev.date, event_time: ev.time || null, kind: "class", lesson_id: n.id, status: "scheduled", is_published: true }));
+  }
+  return ids.length;
+}
 
 V.home = async () => {
   const t = turn, count = (tb, f) => { let x = sb.from(tb).select("*", { count: "exact", head: true }); if (f) x = x.eq(...f); return x.then((r) => r.count ?? 0); };
@@ -133,13 +160,21 @@ V.lessons = async () => {
   const courses = await courseList();
   if (!courses.length) { pane().innerHTML = "<h1>ক্লাস / লেসন</h1>" + empty("আগে একটি কোর্স যোগ করুন।", '<a class="btn" href="#courses">কোর্স যোগ করুন</a>'); return; }
   if (!courses.some((c) => c.id === lessonCourse)) lessonCourse = courses[0].id;
+  const myLessons = await q(sb.from("lessons").select("*").eq("course_id", lessonCourse).order("sort_order")), others = courses.filter((c) => c.id !== lessonCourse);
   await crud({ table: "lessons", title: "ক্লাস / লেসন", name: "title", flag: "is_active", order: "sort_order", asc: true, filter: ["course_id", lessonCourse],
     sub: (r) => `ক্রম ${r.sort_order}${r.is_preview ? " · ফ্রি প্রিভিউ" : ""}${r.video_url ? "" : " · ভিডিও নেই"}`,
     fields: [["title", "লেসনের নাম *"], ["video_url", "ভিডিও লিংক (YouTube Unlisted / Drive)", "url"], ["notes_url", "নোট / PDF লিংক", "file"], ["sort_order", "ক্রম", "number"], ["is_preview", "ফ্রি প্রিভিউ (ভর্তি ছাড়াই দেখা যাবে)", "check"]],
-    defaults: {}, prepare: (o) => ({ ...o, course_id: lessonCourse, sort_order: o.sort_order ?? 0 }),
+    defaults: {}, prepare: async (o, row) => { const more = row ? [] : pickedCourses("lm_more"); if (more.length) { await lessonToCourses(o, more); saveMsg = bn(more.length + 1) + "টি কোর্সে যোগ হয়েছে"; } return { ...o, course_id: lessonCourse, sort_order: o.sort_order ?? 0 }; },
     extra: `<label for="lc">কোর্স</label>${picker("lc", courses, lessonCourse, "কোর্স বাছুন")}
+<details class="card cpk-d"><summary><b>➕ নতুন লেসন আরও যেসব কোর্সে একসাথে যোগ হবে</b></summary><p class="sub">নিচের ফর্মে নতুন লেসন সেভ করলে এই কোর্সের সাথে এখানে বাছা কোর্সগুলোতেও একই লেসন (ভিডিও, PDF, বিবরণ) যোগ হবে।</p>${coursePicker("lm_more", others)}</details>
+<details class="card cpk-d"><summary><b>📋 এই কোর্সের লেসন অন্য কোর্সে কপি করুন</b></summary><div class="row-btns" style="margin:8px 0"><select id="lcp_l">${myLessons.map((l) => `<option value="${l.id}">${esc(l.title)}</option>`).join("") || '<option value="">লেসন নেই</option>'}</select></div>${coursePicker("lcp_to", others)}<div class="row-btns" style="margin-top:10px"><button type="button" class="btn o" id="lcp_go">কপি করুন</button></div></details>
 <details class="card" style="margin:12px 0"><summary><b>একসাথে অনেক ক্লাস পেস্ট করুন</b></summary><p class="sub">প্রতি লাইনে একটি: নাম | ভিডিও লিংক | নোট লিংক</p><textarea id="bulk" rows="6"></textarea><button class="btn" id="bulkGo" style="margin-top:8px">সব যোগ করুন</button></details>` });
   if (!$("#lc")) return;
+  $("#lcp_go").onclick = async () => {
+    const l = myLessons.find((x) => x.id === $("#lcp_l").value), to = pickedCourses("lcp_to");
+    if (!l) return toast("কপি করার লেসন নেই", true); if (!to.length) return toast("কোন কোর্সে কপি হবে তা বাছুন", true);
+    const { id, created_at, course_id, ...base } = l; await lessonToCourses(base, to); toast(bn(to.length) + "টি কোর্সে কপি হয়েছে"); V.lessons();
+  };
   $("#lc").onchange = (e) => { if (e.target.value) { lessonCourse = e.target.value; V.lessons(); } };
   $("#bulkGo").onclick = async () => {
     const lines = $("#bulk").value.split("\n").map((l) => l.split("|").map((s) => s.trim())).filter((l) => l[0]);

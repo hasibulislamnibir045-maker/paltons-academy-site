@@ -59,3 +59,11 @@
 .rpdf .rp-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.rpdf .rp-h>i{font-style:normal;font-size:30px}
 .rpdf .rp-h>span:nth-child(2){flex:1;min-width:160px;display:flex;flex-direction:column}.rpdf small{color:#64748b}
 .rpdf .rp-v{margin-top:12px}.rpdf iframe{width:100%;height:min(75vh,640px);border:0;border-radius:12px;background:#fff}
+
+/* ক্যালেন্ডার: একদিনে একাধিক জিনিস হলে প্রতিটির আলাদা রঙের ডট ও সংখ্যা */
+.cx-g button{position:relative}.cx-g button.has{background:#f1f5f9;color:#0f172a;font-weight:700}
+.cx-g button u,.mc-g button u{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:2px;text-decoration:none}
+.cx-g button u b,.mc-g button u b{width:6px;height:6px;border-radius:50%;display:block}
+.cx-g button em,.mc-g button em{position:absolute;top:1px;right:3px;font:700 9.5px/1 'Hind Siliguri';font-style:normal;background:#111827;color:#fff;border-radius:99px;padding:2px 4px}
+.cx-g button.pick{background:#4f46e5;color:#fff}.cx-g button.pick u b{box-shadow:0 0 0 1.5px #fff}
+.mc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12.5px;color:#475569}.mc-leg span{display:inline-flex;align-items:center;gap:5px}.mc-leg b{width:9px;height:9px;border-radius:50%;display:inline-block}

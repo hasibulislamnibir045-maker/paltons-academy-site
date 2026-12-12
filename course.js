@@ -57,8 +57,9 @@ function calHtml() {
   const key = (n) => `${y}-${String(m + 1).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
   let cells = "<span></span>".repeat(lead);
   for (let n = 1; n <= days; n++) {
-    const k = key(n), has = R.filter((r) => r.date === k), top = has.find((r) => r.kind === "exam") || has[0];
-    cells += `<button data-d="${k}" class="${k === t ? "today " : ""}${k === picked ? "pick " : ""}${top ? "has" : ""}" ${top ? `style="--dc:${KCOL[top.kind] || "#2563eb"}"` : ""} aria-label="${k}">${bn(n)}</button>`;
+    const k = key(n), has = R.filter((r) => r.date === k), kinds = [...new Set(has.map((r) => r.kind))];
+    const dots = has.length ? `<u>${kinds.slice(0, 4).map((x) => `<b style="background:${KCOL[x] || "#2563eb"}"></b>`).join("")}</u>${has.length > 1 ? `<em>${bn(has.length)}</em>` : ""}` : "";
+    cells += `<button data-d="${k}" class="${k === t ? "today " : ""}${k === picked ? "pick " : ""}${has.length ? "has" : ""}" aria-label="${k}">${bn(n)}${dots}</button>`;
   }
   const upcoming = R.filter((r) => r.date >= t).sort((a, b) => a.date.localeCompare(b.date) || String(a.time).localeCompare(String(b.time)));
   const list = picked ? R.filter((r) => r.date === picked) : upcoming.slice(0, 8);

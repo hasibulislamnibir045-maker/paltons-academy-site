@@ -136,3 +136,52 @@ async function renderBanners(placement, el) {
     if (list.length > 1) { const t = setInterval(() => { if (!document.body.contains(el)) return clearInterval(t); go(i + 1); }, 5000); }
   } catch { el.hidden = true; }
 }
+
+/* ===== PDF (প্রিন্ট → "PDF হিসেবে সেভ"): পল্টন'স একাডেমির হেডার, লোগো, ওয়াটারমার্ক ===== */
+function paPrint(html) {
+  const f = document.createElement("iframe");
+  f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0";
+  document.body.appendChild(f);
+  const d = f.contentWindow.document; d.open(); d.write(html); d.close();
+  const go = async () => {
+    try { await f.contentWindow.document.fonts.ready; } catch { /* ignore */ }
+    setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 300);
+  };
+  if (d.readyState === "complete") go(); else f.onload = go;
+}
+const PA_CSS = `@page{size:A4;margin:12mm 11mm 14mm}*{box-sizing:border-box}html,body{margin:0}body{font-family:'Hind Siliguri','Noto Sans Bengali',sans-serif;color:#111827;font-size:12.5px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid #4338ca;padding-bottom:9px;margin-bottom:10px}.lg{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#4338ca,#7c3aed);color:#fff;display:grid;place-items:center;font:800 26px 'Anek Bangla',sans-serif}
+.hd .nm{font:800 22px 'Anek Bangla',sans-serif;color:#1e1b4b;line-height:1.1}.hd .nm span{color:#ea580c}.hd small{display:block;color:#6b7280;font-size:11px}.hd .rt{margin-left:auto;text-align:right;font-size:11.5px;color:#374151}
+.tt{text-align:center;margin:6px 0 10px}.tt h1{font:800 19px 'Anek Bangla',sans-serif;margin:0;color:#1e1b4b}.tt p{margin:2px 0 0;color:#4b5563;font-size:12px}
+.meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}.meta span{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:99px;padding:1px 11px;font-size:11.5px;font-weight:600}
+.wm{position:fixed;left:0;right:0;top:42%;text-align:center;font:800 64px 'Anek Bangla',sans-serif;color:#4338ca;opacity:.055;transform:rotate(-24deg);z-index:0;pointer-events:none;white-space:nowrap}
+.ft{position:fixed;left:0;right:0;bottom:-9mm;text-align:center;font-size:10.5px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:3px}
+.cols{column-count:2;column-gap:9mm;column-rule:1px solid #d1d5db;position:relative;z-index:1}
+.q{break-inside:avoid;margin:0 0 9px}.q b.n{color:#4338ca}.q .t{font-weight:600}.q ol{list-style:none;margin:3px 0 0;padding:0 0 0 14px}.q ol li{margin:1px 0}.q ol li.ok{font-weight:700;color:#047857}.q ol li.ok::after{content:" ✓"}
+.q .ex{margin:3px 0 0 14px;font-size:11px;color:#4b5563;background:#f9fafb;border-left:3px solid #a5b4fc;padding:2px 7px}
+.key{break-before:page;position:relative;z-index:1}.key h2{font:800 16px 'Anek Bangla',sans-serif;color:#1e1b4b;margin:0 0 8px;border-bottom:2px solid #4338ca;padding-bottom:4px}
+.kg{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.kg span{border:1px solid #d1d5db;border-radius:6px;padding:3px 0;text-align:center;font-size:12px}.kg b{color:#4338ca}
+table.rt{width:100%;border-collapse:collapse;position:relative;z-index:1}.rt th{background:#4338ca;color:#fff;font-weight:600;text-align:left;padding:6px 8px;font-size:12px}.rt td{border-bottom:1px solid #e5e7eb;padding:5px 8px;vertical-align:top}.rt tr:nth-child(even) td{background:#f9fafb}.rt tr{break-inside:avoid}.rt .m td{background:#eef2ff;color:#3730a3;font-weight:800}`;
+const paHead = (right) => `<div class="hd"><div class="lg">প</div><div><div class="nm">পল্টন’স <span>একাডেমি</span></div><small>জব প্রস্তুতি · বিশ্ববিদ্যালয় ভর্তি · নার্সিং</small></div><div class="rt">${right || ""}</div></div>`;
+const paDoc = (title, body) => `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${PA_CSS}</style></head><body><div class="wm">পল্টন’স একাডেমি</div><div class="ft">পল্টন’স একাডেমি · ${esc(location.host)} · ${new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" })}</div>${body}</body></html>`;
+const BN_LET = ["ক", "খ", "গ", "ঘ", "ঙ", "চ"];
+
+// প্রশ্নপত্র PDF: paper = {title, year, session, duration_min, full_marks, negative_mark}, qs = [{question, options, answer, explanation}]
+function paperPdf(paper, qs, opt = {}) {
+  const withAns = !!opt.answers, fm = paper.full_marks || qs.length;
+  const items = qs.map((x, i) => `<div class="q"><span class="t"><b class="n">${bn(i + 1)}.</b> ${esc(x.question)}</span><ol>${(x.options || []).map((o, k) => `<li class="${withAns && k === x.answer ? "ok" : ""}">${BN_LET[k] || k + 1}) ${esc(o)}</li>`).join("")}</ol>${withAns && x.explanation ? `<div class="ex">ব্যাখ্যা: ${esc(x.explanation)}</div>` : ""}</div>`).join("");
+  const key = withAns ? `<div class="key"><h2>উত্তরমালা</h2><div class="kg">${qs.map((x, i) => `<span>${bn(i + 1)}. <b>${BN_LET[x.answer] || x.answer + 1}</b></span>`).join("")}</div></div>` : "";
+  paPrint(paDoc(paper.title + (withAns ? " — উত্তরসহ" : ""), `${paHead(`${esc(opt.path || "")}${withAns ? "<br><b>উত্তরপত্রসহ</b>" : ""}`)}<div class="tt"><h1>${esc(paper.title)}</h1><p>${esc([paper.session, paper.year && bn(paper.year).replace(/,/g, "")].filter(Boolean).join(" · "))}</p><div class="meta"><span>মোট প্রশ্ন: ${bn(qs.length)}</span><span>পূর্ণমান: ${bn(fm)}</span><span>সময়: ${bn(paper.duration_min || 60)} মিনিট</span>${paper.negative_mark ? `<span>ভুল উত্তরে −${bn(paper.negative_mark)}</span>` : ""}</div></div><div class="cols">${items}</div>${key}`));
+}
+
+// রুটিন PDF: events = events টেবিলের সারি
+function routinePdf(courseTitle, events) {
+  const rows = [...events].filter((r) => r.status !== "cancelled").sort((a, b) => String(a.event_date + (a.event_time || "")).localeCompare(b.event_date + (b.event_time || "")));
+  let last = "", html = "";
+  rows.forEach((r) => {
+    const d = new Date(r.event_date + "T00:00:00"), m = d.toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
+    if (m !== last) { last = m; html += `<tr class="m"><td colspan="5">${m}</td></tr>`; }
+    html += `<tr><td>${d.toLocaleDateString("bn-BD", { day: "numeric", month: "short" })}<br><small>${d.toLocaleDateString("bn-BD", { weekday: "long" })}</small></td><td>${esc(r.event_time || "")}${r.end_time ? " – " + esc(r.end_time) : ""}</td><td><b>${esc(r.title)}</b>${r.subject && r.subject !== r.title ? `<br><small>${esc(r.subject)}</small>` : ""}</td><td>${esc(r.teacher || "")}</td><td>${r.kind === "exam" ? "পরীক্ষা" : r.kind === "holiday" ? "ছুটি" : r.kind === "notice" ? "নোটিশ" : r.class_type === "recorded" ? "রেকর্ডেড" : "লাইভ"}</td></tr>`;
+  });
+  paPrint(paDoc("রুটিন — " + courseTitle, `${paHead("ক্লাস রুটিন")}<div class="tt"><h1>${esc(courseTitle)}</h1><p>ক্লাস ও পরীক্ষার রুটিন</p></div><table class="rt"><tr><th>তারিখ</th><th>সময়</th><th>বিষয়</th><th>শিক্ষক</th><th>ধরন</th></tr>${html || '<tr><td colspan="5">এখনো কোনো রুটিন নেই</td></tr>'}</table>`));
+}
