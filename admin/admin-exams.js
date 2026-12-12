@@ -1,12 +1,19 @@
 // পরীক্ষা: তৈরি, প্রশ্ন পেস্ট, প্রকাশ, ফলাফল
+let exMode = "all";
+const EXM = { all: ["পরীক্ষা", () => true], mcq: ["MCQ পরীক্ষা", (x) => x.kind !== "written" && x.category !== "model"], model: ["মডেল টেস্ট", (x) => x.kind !== "written" && x.category === "model"], written: ["লিখিত পরীক্ষা", (x) => x.kind === "written"] };
+V.mcqexams = () => { exMode = "mcq"; return V.exams(); };
+V.modeltests = () => { exMode = "model"; return V.exams(); };
+V.writtenexams = () => { exMode = "written"; return V.exams(); };
 V.exams = async () => {
+  if (location.hash === "#exams") exMode = "all";
   const t = turn;
-  const [exams, courses, qs] = await Promise.all([q(sb.from("exams").select("*").order("created_at", { ascending: false })), courseList(), q(sb.from("questions").select("exam_id").limit(20000))]);
+  const [exams0, courses, qs] = await Promise.all([q(sb.from("exams").select("*").order("created_at", { ascending: false })), courseList(), q(sb.from("questions").select("exam_id").limit(20000))]);
   if (t !== turn) return;
-  const cm = Object.fromEntries(courses.map((c) => [c.id, c.title]));
-  pane().innerHTML = `<div class="head"><h1>পরীক্ষা</h1><div class="row-btns"><button class="btn o" id="new">+ MCQ পরীক্ষা</button><button class="btn" id="neww">+ লিখিত পরীক্ষা</button></div></div><div id="list">${exams.length ? exams.map((x) => `<div class="item"><span><b>${esc(x.title)}</b><small>${esc(x.course_id ? cm[x.course_id] || "" : "সবার জন্য ফ্রি")} · ${x.kind === "written" ? "লিখিত" : bn(qs.filter((r) => r.exam_id === x.id).length) + "টি প্রশ্ন · " + bn(x.duration_min) + " মিনিট"}</small></span><div class="acts"><button class="btn g sm" data-a="pub" data-id="${x.id}">${x.is_published ? "✓ প্রকাশিত" : "খসড়া"}</button><button class="btn g sm" data-a="edit" data-id="${x.id}">এডিট</button><button class="btn g sm" data-a="res" data-id="${x.id}">ফলাফল</button><button class="btn d sm" data-a="del" data-id="${x.id}">মুছুন</button></div></div>`).join("") : empty("এখনো কোনো পরীক্ষা নেই।")}</div>`;
-  $("#new").onclick = () => examForm(null, courses);
-  $("#neww").onclick = () => writtenForm(null, courses);
+  const cm = Object.fromEntries(courses.map((c) => [c.id, c.title])), exams = exams0.filter(EXM[exMode][1]);
+  const mcqBtn = exMode === "model" ? "+ নতুন মডেল টেস্ট" : "+ MCQ পরীক্ষা";
+  pane().innerHTML = `<div class="head"><h1>${EXM[exMode][0]}</h1><div class="row-btns">${exMode !== "written" ? `<button class="btn o" id="new">${mcqBtn}</button>` : ""}${exMode === "all" || exMode === "written" ? '<button class="btn" id="neww">+ লিখিত পরীক্ষা</button>' : ""}</div></div><div id="list">${exams.length ? exams.map((x) => `<div class="item"><span><b>${esc(x.title)}</b><small>${esc(x.course_id ? cm[x.course_id] || "" : "সবার জন্য ফ্রি")} · ${x.kind === "written" ? "লিখিত" : bn(qs.filter((r) => r.exam_id === x.id).length) + "টি প্রশ্ন · " + bn(x.duration_min) + " মিনিট"}</small></span><div class="acts"><button class="btn g sm" data-a="pub" data-id="${x.id}">${x.is_published ? "✓ প্রকাশিত" : "খসড়া"}</button><button class="btn g sm" data-a="edit" data-id="${x.id}">এডিট</button><button class="btn g sm" data-a="res" data-id="${x.id}">ফলাফল</button><button class="btn d sm" data-a="del" data-id="${x.id}">মুছুন</button></div></div>`).join("") : empty("এখনো কোনো পরীক্ষা নেই।")}</div>`;
+  if ($("#new")) $("#new").onclick = () => examForm(null, courses);
+  if ($("#neww")) $("#neww").onclick = () => writtenForm(null, courses);
   $("#list").onclick = async (e) => {
     const b = e.target.closest("[data-a]"); if (!b) return;
     const x = exams.find((r) => r.id === b.dataset.id), a = b.dataset.a;
@@ -56,7 +63,8 @@ async function examForm(x, courses) {
     if (o.starts_at && o.ends_at && o.ends_at <= o.starts_at) return toast("শেষ সময় শুরুর পরে হতে হবে", true);
     Object.assign(o, { duration_min: Math.round(o.duration_min || 20), negative_mark: o.negative_mark || 0, pass_percent: Math.round(o.pass_percent ?? 40), max_attempts: Math.round(o.max_attempts || 0) });
     $("#save").disabled = true;
-    const { error } = await sb.rpc("save_exam", { p_id: x?.id || null, p_exam: o, p_questions: list.map(({ q: text, o: opts, a, e }) => ({ q: text, o: opts, a, e: e || null })) });
+    const { data: newId, error } = await sb.rpc("save_exam", { p_id: x?.id || null, p_exam: o, p_questions: list.map(({ q: text, o: opts, a, e }) => ({ q: text, o: opts, a, e: e || null })) });
+    if (!error) { const cat = exMode === "model" ? "model" : exMode === "mcq" ? "mcq" : x?.category || "mcq"; try { await sb.from("exams").update({ category: cat }).eq("id", x?.id || newId); } catch (e) { /* update-11.sql চালানো না থাকলে বাদ */ } }
     if (error) { $("#save").disabled = false; return toast(error.message, true); }
     toast("পরীক্ষা সেভ হয়েছে"); V.exams();
   };

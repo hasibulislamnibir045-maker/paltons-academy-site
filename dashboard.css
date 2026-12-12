@@ -30,3 +30,19 @@
 .mc-g button.td{outline:2px solid #6366f1}.mc-g button.sel{background:#4f46e5;color:#fff}
 .dsh .item{border-radius:14px}
 @media(max-width:560px){.dsh .who{padding:16px}.dsh .who .acts{width:100%}.dsh .who h2{font-size:20px}}
+
+/* রুটিন PDF */
+.rpdf{background:linear-gradient(120deg,#eef2ff,#faf5ff);border:1px solid #c7d2fe;border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.rpdf .rp-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.rpdf .rp-h>i{font-style:normal;font-size:30px}
+.rpdf .rp-h>span:nth-child(2){flex:1;min-width:160px;display:flex;flex-direction:column}.rpdf small{color:#64748b}
+.rpdf .rp-v{margin-top:12px}.rpdf iframe{width:100%;height:min(75vh,640px);border:0;border-radius:12px;background:#fff}
+
+/* প্রশ্নব্যাংক ট্যাব */
+.qb-hero{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#ede9fe,#e0e7ff);border:1px solid #c7d2fe;border-radius:20px;padding:18px 20px;margin-bottom:14px}
+.qb-hero .qb-i{font-size:42px}.qb-hero>div{flex:1;min-width:200px}.qb-hero h3{margin:0 0 4px}.qb-hero p{margin:0;color:#475569}
+.qa-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.qa-t{flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px}.qa-t small,.qa-s small{color:#64748b}
+.qa-bar{height:8px;border-radius:9px;background:#e5e7eb;overflow:hidden}.qa-bar i{display:block;height:100%;border-radius:9px}
+.qa-s{display:flex;flex-direction:column;align-items:flex-end;min-width:96px}.qa-s b{font-size:22px}
+.qa-a{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:560px){.qa-s{align-items:flex-start}}

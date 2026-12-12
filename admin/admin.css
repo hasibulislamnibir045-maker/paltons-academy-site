@@ -110,3 +110,4 @@ body{background:#f3f5fb}
   .adm .item{flex-wrap:wrap}.adm .item .acts{justify-content:flex-start}
   .alertbar{flex-wrap:wrap;font-size:14.5px}
 }
+.adm .crumbs{margin:-6px 0 14px;color:#64748b;font-size:14px}.adm .crumbs a{color:#4338ca;font-weight:600}.adm .crumbs b{color:#0f172a}

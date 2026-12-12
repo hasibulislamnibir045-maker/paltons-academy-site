@@ -6,6 +6,7 @@ const driveId = (u) => (/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:expor
 const isPdf = (u) => /\.pdf(?:[?#]|$)/i.test(u || "");
 const pdfSrc = (u) => driveId(u) ? `https://drive.google.com/file/d/${driveId(u)}/preview` : isPdf(u) ? `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(u)}` : "";
 const pdfDown = (u) => driveId(u) ? `https://drive.google.com/uc?export=download&id=${driveId(u)}` : u;
+const rpdf = (u) => url(u) ? `<div class="rpdf"><div class="rp-h"><i>📄</i><span><b>রুটিন PDF</b><small>পুরো কোর্সের ক্লাস রুটিন দেখুন বা ডাউনলোড করুন</small></span><span class="row-btns">${pdfSrc(u) ? '<button type="button" class="btn sm" id="rpT">👁 দেখুন</button>' : ""}<a class="btn o sm" target="_blank" rel="noopener" href="${esc(pdfDown(u))}">⬇ ডাউনলোড</a></span></div><div class="rp-v" id="rpV" hidden></div></div>` : "";
 const todayKey = () => new Date().toLocaleDateString("en-CA");
 const KIND = { class: "🎬", exam: "📝", notice: "📢", holiday: "🌴" };
 const KCOL = { class: "#16a34a", exam: "#dc2626", notice: "#7c3aed", holiday: "#64748b" };
@@ -112,11 +113,12 @@ function draw() {
 ${L ? `<div class="cx-cur"><b>${esc(L.title)}</b>${M && G.access ? `<button class="btn sm" id="done">${done.has(cur) ? "✓ সম্পন্ন" : "সম্পন্ন চিহ্নিত করুন"}</button>` : ""}</div>` : ""}
 <section class="cx-sec"><h2>লেসন (${bn(ls.length)})</h2><div class="cx-ls">${ls.length ? ls.map(lessonRow).join("") : empty("লেসন শীঘ্রই যোগ হবে।")}</div></section>
 <section class="cx-sec"><h2>কোর্স এক নজরে</h2>${inside(ls)}</section>
-<section class="cx-sec"><h2>ক্লাস রুটিন ও ক্যালেন্ডার</h2><div id="cxCal" class="cx-calw"></div></section>
+<section class="cx-sec"><h2>ক্লাস রুটিন ও ক্যালেন্ডার</h2>${rpdf(C.routine_pdf_url)}<div id="cxCal" class="cx-calw"></div></section>
 ${examsHtml()}
 ${C.description ? `<section class="cx-sec"><h2>কোর্স সম্পর্কে</h2><p style="white-space:pre-wrap">${esc(C.description)}</p></section>` : ""}</div>
 <aside class="card side cx-side"><div class="price">${priceHtml(C)}</div><p class="sub">${esc(C.duration || "")}</p>${sideBox()}<ul class="cx-inc"><li>🎬 ভিডিও ক্লাস</li><li>📄 PDF নোট</li><li>📝 পরীক্ষা ও ফলাফল</li><li>🗓️ ক্লাস রুটিন</li></ul></aside></div>`;
   drawCal();
+  if ($("#rpT")) $("#rpT").onclick = () => { const v = $("#rpV"); v.hidden = !v.hidden; if (!v.hidden && !v.firstChild) v.innerHTML = `<iframe src="${esc(pdfSrc(C.routine_pdf_url))}" title="রুটিন PDF" loading="lazy"></iframe>`; $("#rpT").textContent = v.hidden ? "👁 দেখুন" : "✕ বন্ধ করুন"; };
   $$(".cx-b[data-l]").forEach((b) => b.onclick = () => { cur = b.dataset.l; mode = b.dataset.m; draw(); if (innerWidth < 900) $("#cxView").scrollIntoView({ behavior: "smooth", block: "start" }); });
   $$(".cx-l.lk").forEach((r) => r.onclick = () => toast("এই লেসন দেখতে কোর্সে ভর্তি হতে হবে", true));
   if ($("#done")) $("#done").onclick = async () => {

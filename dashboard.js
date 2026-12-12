@@ -1,5 +1,9 @@
-const TABS = [["home", "ওভারভিউ"], ["courses", "আমার কোর্স"], ["routine", "ক্লাস ও রুটিন"], ["exams", "পরীক্ষা"], ["results", "ফলাফল"], ["profile", "প্রোফাইল"]];
-let M, enrolls = [], exams = [], results = [], events = [], links = {}, ov = {};
+const TABS = [["home", "ওভারভিউ"], ["courses", "আমার কোর্স"], ["routine", "ক্লাস ও রুটিন"], ["qbank", "প্রশ্নব্যাংক"], ["exams", "পরীক্ষা"], ["results", "ফলাফল"], ["profile", "প্রোফাইল"]];
+let M, enrolls = [], exams = [], results = [], events = [], links = {}, ov = {}, attempts = [], rpdfs = {};
+const driveId = (u) => (/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/.exec(u || "") || [])[1];
+const pdfSrc = (u) => driveId(u) ? `https://drive.google.com/file/d/${driveId(u)}/preview` : /\.pdf(?:[?#]|$)/i.test(u || "") ? `https://docs.google.com/gview?embedded=1&url=${encodeURIComponent(u)}` : "";
+const pdfDown = (u) => driveId(u) ? `https://drive.google.com/uc?export=download&id=${driveId(u)}` : u;
+const routinePdfs = () => enrolls.filter((e) => e.status === "active" && url(rpdfs[e.course_id])).map((e) => { const u = rpdfs[e.course_id]; return `<div class="rpdf"><div class="rp-h"><i>📄</i><span><b>রুটিন PDF</b><small>${esc(e.courses?.title || "")}</small></span><span class="row-btns">${pdfSrc(u) ? `<button type="button" class="btn sm" data-rp="${esc(e.course_id)}">👁 দেখুন</button>` : ""}<a class="btn o sm" target="_blank" rel="noopener" href="${esc(pdfDown(u))}">⬇ ডাউনলোড</a></span></div><div class="rp-v" id="rp_${esc(e.course_id)}" hidden></div></div>`; }).join("");
 
 const examRow = (x) => {
   const soon = x.starts_at && new Date(x.starts_at) > new Date(), over = x.ends_at && new Date(x.ends_at) < new Date();
@@ -33,7 +37,7 @@ const evCard = (r) => {
   const l = links[r.id] || {}, past = r.event_date < today(), cancelled = r.status === "cancelled", cname = enrolls.find((e) => e.course_id === r.course_id)?.courses?.title;
   return `<div class="ev ${r.kind}"><i>${r.kind === "exam" ? "📝" : "🎬"}</i><span><b>${esc(r.title)}</b><small>${new Date(r.event_date + "T00:00:00").toLocaleDateString("bn-BD", { weekday: "short", day: "numeric", month: "short" })} ${esc(r.event_time || "")}${r.end_time ? " - " + esc(r.end_time) : ""}${r.subject ? " · " + esc(r.subject) : ""}${r.teacher ? " · " + esc(r.teacher) : ""}${cname ? " · " + esc(cname) : ""}</small>
 ${cancelled ? '<span class="chip bad">বাতিল</span>' : r.status === "changed" ? '<span class="chip wait">সময় পরিবর্তিত</span>' : ""}
-${!cancelled && !past ? `<span class="row-btns">${l.class_link ? `<a class="btn o sm" target="_blank" rel="noopener" href="${esc(l.class_link)}">${r.kind === "exam" ? "পরীক্ষায় অংশ নিন" : "ক্লাসে যোগ দিন"}</a>` : ""}${l.group_link ? `<a class="btn g sm" target="_blank" rel="noopener" href="${esc(l.group_link)}">গ্রুপে যোগ দিন</a>` : ""}</span>` : ""}</span></div>`;
+${!cancelled && !past ? `<span class="row-btns">${l.class_link ? `<a class="btn o sm" target="_blank" rel="noopener" href="${esc(l.class_link)}">${r.kind === "exam" ? "পরীক্ষায় অংশ নিন" : "ক্লাসে যোগ দিন"}</a>` : ""}${l.group_link ? `<a class="btn g sm" target="_blank" rel="noopener" href="${esc(l.group_link)}">গ্রুপে যোগ দিন</a>` : ""}</span>` : ""}${url(r.pdf_url) ? `<a class="btn g sm" target="_blank" rel="noopener" href="${esc(r.pdf_url)}">📄 PDF</a>` : ""}</span></div>`;
 };
 const evGroup = (t, l) => l.length ? `<h3 style="margin:18px 0 8px">${t}</h3>${l.map(evCard).join("")}` : "";
 
@@ -57,10 +61,20 @@ const PANES = {
   routine() {
     const t = today(), live = events.filter((r) => r.status !== "cancelled" || r.event_date >= t);
     const up = live.filter((r) => r.event_date > t), td = events.filter((r) => r.event_date === t), pastL = events.filter((r) => r.event_date < t).reverse().slice(0, 15);
-    if (!events.length) return empty(enrolls.some((e) => e.status === "active") ? "আপনার কোর্সের রুটিন এখনো দেওয়া হয়নি।" : "রুটিন দেখতে কোনো কোর্সে ভর্তি হোন।", '<a class="btn" href="index.html#courses">কোর্স দেখুন</a>');
-    return `<div id="mycal">${miniCal()}</div>${evGroup("আজকের ক্লাস", td)}${evGroup("আসন্ন ক্লাস ও পরীক্ষা", up.filter((r) => r.kind !== "exam"))}${evGroup("আসন্ন পরীক্ষা", up.filter((r) => r.kind === "exam"))}${evGroup("আগের ক্লাস", pastL)}`;
+    if (!events.length) return routinePdfs() + empty(enrolls.some((e) => e.status === "active") ? "আপনার কোর্সের রুটিন এখনো দেওয়া হয়নি।" : "রুটিন দেখতে কোনো কোর্সে ভর্তি হোন।", '<a class="btn" href="index.html#courses">কোর্স দেখুন</a>');
+    return `${routinePdfs()}<div id="mycal">${miniCal()}</div>${evGroup("আজকের ক্লাস", td)}${evGroup("আসন্ন ক্লাস ও পরীক্ষা", up.filter((r) => r.kind !== "exam"))}${evGroup("আসন্ন পরীক্ষা", up.filter((r) => r.kind === "exam"))}${evGroup("আগের ক্লাস", pastL)}`;
   },
   courses: () => mine(enrolls.filter((e) => e.status === "active")) + pendingBox() + (enrolls.some((e) => !["active", "pending"].includes(e.status)) ? `<h3 class="sh">অন্যান্য</h3>${mine(enrolls.filter((e) => !["active", "pending"].includes(e.status)))}` : ""),
+  qbank() {
+    const n = attempts.length, acc = n ? Math.round(attempts.reduce((a, r) => a + (r.total ? r.correct / r.total : 0), 0) / n * 100) : 0, best = attempts.reduce((m, r) => Math.max(m, r.total ? Math.round(r.correct / r.total * 100) : 0), 0);
+    const row = (r) => {
+      const p = r.qb_papers || {}, pct = r.total ? Math.round(r.correct / r.total * 100) : 0, col = pct >= 70 ? "#16a34a" : pct >= 40 ? "#f59e0b" : "#dc2626";
+      return `<div class="qa-row"><span class="qa-t"><b>${esc(p.title || "প্রশ্নপত্র")}</b><small>${esc(p.qb_units?.qb_universities?.name || "")}${p.qb_units?.name ? " · " + esc(p.qb_units.name) : ""}${p.year ? " · " + bn(p.year).replace(/,/g, "") : ""} · ${day(r.created_at)}</small><span class="qa-bar"><i style="width:${pct}%;background:${col}"></i></span></span><span class="qa-s"><b style="color:${col}">${bn(pct)}%</b><small>✔ ${bn(r.correct)} · ✘ ${bn(r.wrong)} · ⏭ ${bn(r.skipped)}</small></span>${p.id ? `<span class="qa-a"><a class="btn o sm" href="qpaper.html?id=${r.paper_id}&mode=practice">আবার অনুশীলন</a><a class="btn g sm" href="qpaper.html?id=${r.paper_id}&mode=read">উত্তর দেখুন</a></span>` : ""}</div>`;
+    };
+    return `<div class="qb-hero"><span class="qb-i">🏛️</span><div><h3>বিশ্ববিদ্যালয় প্রশ্নব্যাংক</h3><p>বিশ্ববিদ্যালয় → ইউনিট → বিগত বছরের পুরো প্রশ্নপত্র। উত্তরসহ পড়ুন, তারপর নিজে অনুশীলন করুন।</p></div><a class="btn" href="qbank.html">প্রশ্নব্যাংক খুলুন →</a></div>
+<div class="stats"><div class="stat">মোট অনুশীলন<b>${bn(n)}</b></div><div class="stat">গড় সঠিক<b>${bn(acc)}%</b></div><div class="stat">সেরা ফল<b>${bn(best)}%</b></div></div>
+<h3 class="sh">সাম্প্রতিক অনুশীলন</h3>${n ? attempts.map(row).join("") : empty("এখনো কোনো প্রশ্নপত্র অনুশীলন করেননি।", '<a class="btn" href="qbank.html">অনুশীলন শুরু করুন</a>')}`;
+  },
   exams: () => exams.length ? exams.map(examRow).join("") : empty("আপনার জন্য এখন কোনো পরীক্ষা নেই।"),
   results: () => results.length ? results.map(resultRow).join("") : empty("এখনো কোনো পরীক্ষা দেননি।", '<a class="btn" href="#exams">পরীক্ষা দেখুন</a>'),
   profile() {
@@ -70,6 +84,12 @@ const PANES = {
   },
 };
 
+function rpClick(e) {
+  const b = e.target.closest("[data-rp]"); if (!b) return;
+  const v = $("#rp_" + b.dataset.rp); if (!v) return;
+  v.hidden = !v.hidden; b.textContent = v.hidden ? "👁 দেখুন" : "✕ বন্ধ করুন";
+  if (!v.hidden && !v.firstChild) v.innerHTML = `<iframe src="${esc(pdfSrc(rpdfs[b.dataset.rp]))}" title="রুটিন PDF" loading="lazy"></iframe>`;
+}
 function calClick(e) {
   const b = e.target.closest("[data-m],[data-d]"); if (!b || !$("#mycal")) return;
   if (b.dataset.m) calM.setMonth(calM.getMonth() + +b.dataset.m); else calSel = calSel === b.dataset.d ? "" : b.dataset.d;
@@ -120,8 +140,16 @@ function draw() {
   const ids = enrolls.filter((z) => z.status === "active").map((z) => z.course_id);
   const evs = await sb.from("events").select("*").eq("is_published", true).order("event_date");
   events = (evs.data || []).filter((z) => ids.includes(z.course_id));
+  try {
+    const rp = await sb.from("courses").select("id,routine_pdf_url").in("id", ids);
+    rpdfs = Object.fromEntries((rp.data || []).filter((z) => z.routine_pdf_url).map((z) => [z.id, z.routine_pdf_url]));
+  } catch (e) { rpdfs = {}; }
+  try {
+    const at = await sb.from("qb_attempts").select("*,qb_papers(id,title,year,qb_units(name,qb_universities(name)))").eq("user_id", M.user.id).order("created_at", { ascending: false }).limit(30);
+    attempts = at.error ? [] : at.data || [];
+  } catch (e) { attempts = []; }
   links = Object.fromEntries(((await sb.from("event_links").select("*").in("event_id", events.map((z) => z.id))).data || []).map((l) => [l.event_id, l]));
   if (e.error || x.error || r.error) toast("কিছু তথ্য লোড হয়নি: " + (e.error || x.error || r.error).message, true);
   header();
-  draw(); addEventListener("hashchange", draw); addEventListener("click", calClick);
+  draw(); addEventListener("hashchange", draw); addEventListener("click", calClick); addEventListener("click", rpClick);
 })();

@@ -53,3 +53,9 @@
 .cx-ev>span:nth-child(2){flex:1;min-width:0}.cx-ev small{display:block;color:var(--mute)}
 @media(max-width:900px){.cx{grid-template-columns:minmax(0,1fr)}.cx-side{position:static;order:-1}.cx-calw{grid-template-columns:minmax(0,1fr)}.cx-hero{padding:18px}.cx-ic{width:54px;height:54px;font-size:30px}}
 @media(max-width:520px){.cx-l{flex-wrap:wrap}.cx-lb{width:100%;justify-content:flex-start}}
+
+/* রুটিন PDF */
+.rpdf{background:linear-gradient(120deg,#eef2ff,#faf5ff);border:1px solid #c7d2fe;border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.rpdf .rp-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.rpdf .rp-h>i{font-style:normal;font-size:30px}
+.rpdf .rp-h>span:nth-child(2){flex:1;min-width:160px;display:flex;flex-direction:column}.rpdf small{color:#64748b}
+.rpdf .rp-v{margin-top:12px}.rpdf iframe{width:100%;height:min(75vh,640px);border:0;border-radius:12px;background:#fff}

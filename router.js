@@ -2,7 +2,7 @@
 // exam.html ও অ্যাডমিন প্যানেল আগের মতোই আলাদা করে লোড হয় (টাইমার ও আলাদা লেআউটের জন্য)।
 (function router() {
   const PAGES = {
-    "index.html": ["site.js", "home.js"], "wing.html": ["site.js", "wing.js"], "courses.html": ["site.js", "courses.js"], "written.html": ["site.js", "written.js"], "modeltest.html": ["site.js", "modeltest.js"], "qbank.html": ["site.js", "qbank.js"],
+    "index.html": ["site.js", "home.js"], "wing.html": ["site.js", "wing.js"], "courses.html": ["site.js", "courses.js"], "written.html": ["site.js", "written.js"], "modeltest.html": ["site.js", "modeltest.js"], "qbank.html": ["site.js", "qbank.js"], "qpaper.html": ["site.js", "qpaper.js"],
     "course.html": ["course.js"], "dashboard.html": ["dashboard.js"], "apply.html": ["apply.js"], "login.html": ["login.js"], "exambatch.html": ["site.js", "exambatch.js"],
   };
   const LIVE = ["index.html", "wing.html", "courses.html", "course.html", "dashboard.html", "exambatch.html"]; // ট্যাবে ফিরলে নিজে আপডেট হয়
@@ -146,5 +146,23 @@
   });
 
   const watch = (page) => { if (LIVE.includes(page)) live(["courses", "events", "event_links", "exams", "enrollments", "lessons"], () => refresh().catch((e) => console.error(e))); };
-  run(pageOf(new URL(location.href)) || "index.html", view, turn).then(() => watch(pageOf(new URL(location.href)) || "index.html")).catch((e) => { console.error(e); toast("পাতা পুরো লোড হয়নি, আবার চেষ্টা করুন", true); });
+  // প্রথম খোলা: ব্রাউজারের জমানো পুরোনো HTML না দেখিয়ে আগে সবচেয়ে নতুন HTML বসানো, তারপর তথ্য আসার পর পাতা দেখানো
+  const first = pageOf(new URL(location.href)) || "index.html";
+  const unveil = () => { clearTimeout(window.__bootT); document.documentElement.classList.remove("boot"); };
+  (async () => {
+    const mine = turn;
+    try {
+      if (PAGES[first]) {
+        const doc = new DOMParser().parseFromString(await text(first), "text/html");
+        await style(doc);
+        if (mine === turn) { const fresh = build(doc); view.replaceWith(fresh); view = fresh; document.title = doc.title; footer.hidden = !doc.querySelector("footer#contact"); markMenu(); if (location.hash) jump(new URL(location.href), 0); }
+      }
+    } catch (e) { console.error(e); }
+    let last = Date.now(); const mo = new MutationObserver(() => { last = Date.now(); }); mo.observe(view, { childList: true, subtree: true });
+    try { await run(first, view, mine); watch(first); }
+    catch (e) { console.error(e); toast("পাতা পুরো লোড হয়নি, আবার চেষ্টা করুন", true); }
+    const start = Date.now();
+    while (Date.now() - last < 350 && Date.now() - start < 2500) await new Promise((r) => setTimeout(r, 100));
+    mo.disconnect(); unveil();
+  })();
 })();

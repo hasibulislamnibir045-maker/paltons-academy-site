@@ -50,11 +50,13 @@ V.events = async () => {
   const t = turn, courses = await courseList();
   const rows = await q(sb.from("events").select("*,event_links(class_link,group_link)").order("event_date", { ascending: false }));
   if (t !== turn) return;
-  const cm = Object.fromEntries(courses.map((c) => [c.id, c])), list = rows.filter((r) => !eventCourse || r.course_id === eventCourse);
+  const cm = Object.fromEntries(courses.map((c) => [c.id, c])); try { if (eventCourse) { const { data: rp } = await sb.from("courses").select("routine_pdf_url").eq("id", eventCourse).maybeSingle(); if (rp) cm[eventCourse] = { ...cm[eventCourse], ...rp }; } } catch (e) { /* কলাম নেই */ }
+  const list = rows.filter((r) => !eventCourse || r.course_id === eventCourse);
   const fields = [["title", "ক্লাস/পরীক্ষার নাম *"], ["subject", "বিষয়"], ["teacher", "শিক্ষক"], ["event_date", "তারিখ *", "date"], ["event_time", "শুরুর সময় (যেমন সকাল ১০টা)"], ["end_time", "শেষের সময়"],
     ["kind", "ধরন", "select", Object.entries(KIND)], ["class_type", "ক্লাসের ধরন", "select", [["live", "Live Class"], ["recorded", "Recorded"]]], ["status", "অবস্থা", "select", [["scheduled", "ঠিক আছে"], ["changed", "পরিবর্তিত"], ["cancelled", "বাতিল"]]],
-    ["class_link", "ক্লাস লিংক (শুধু ভর্তি শিক্ষার্থী দেখবে)", "url"], ["group_link", "গ্রুপ লিংক (শুধু ভর্তি শিক্ষার্থী দেখবে)", "url"], ["description", "বিবরণ", "area"], ["is_published", "ওয়েবসাইট ও স্টুডেন্ট ড্যাশবোর্ডে দেখান", "check"]];
+    ["pdf_url", "📄 এই ক্লাসের PDF (ঐচ্ছিক — আপলোড বা লিংক)", "file"], ["class_link", "ক্লাস লিংক (শুধু ভর্তি শিক্ষার্থী দেখবে)", "url"], ["group_link", "গ্রুপ লিংক (শুধু ভর্তি শিক্ষার্থী দেখবে)", "url"], ["description", "বিবরণ", "area"], ["is_published", "ওয়েবসাইট ও স্টুডেন্ট ড্যাশবোর্ডে দেখান", "check"]];
   pane().innerHTML = `<h1>রুটিন ও ক্যালেন্ডার</h1><label for="ec">কোন কোর্সের রুটিন</label>${picker("ec", courses, eventCourse, "সব কোর্স")}
+${eventCourse ? `<div class="card" id="rpdf"><h3>📄 কোর্সের রুটিন PDF</h3><p class="mute">পুরো কোর্সের রুটিন PDF দিলে ভর্তি শিক্ষার্থীরা ড্যাশবোর্ড ও কোর্স পেজে দেখতে ও ডাউনলোড করতে পারবে।</p><div class="row-btns"><input id="rpdfu" type="url" placeholder="PDF লিংক (গুগল ড্রাইভ বা আপলোড)" value="${esc(cm[eventCourse]?.routine_pdf_url || "")}" style="flex:1;min-width:220px"><input type="file" data-up="rpdfu" accept="application/pdf,image/*"><button class="btn o" id="rpdfs">সেভ</button></div></div>` : ""}
 <div class="pills" style="margin:14px 0"><button class="pill on" data-m="one">একটি একটি করে যোগ</button><button class="pill" data-m="bulk">একসাথে অনেক (পেস্ট)</button></div>
 <form class="card" id="form"></form><div id="bulk" hidden></div><input id="find" placeholder="খুঁজুন..." style="margin-top:14px"><div id="list"></div>`;
   const links = (r) => (Array.isArray(r.event_links) ? r.event_links[0] : r.event_links) || {};
@@ -99,6 +101,7 @@ V.events = async () => {
     }
     toast("সেভ হয়েছে"); V.events();
   };
+  if ($("#rpdfs")) $("#rpdfs").onclick = async () => { const { error } = await sb.from("courses").update({ routine_pdf_url: $("#rpdfu").value.trim() || null }).eq("id", eventCourse); error ? toast(error.message + " (update-11.sql চালানো আছে?)", true) : toast("রুটিন PDF সেভ হয়েছে"); };
   $("#ec").onchange = (e) => { eventCourse = e.target.value; V.events(); };
   // বাল্ক পেস্ট
   const bulk = $("#bulk"); let pre = [];
