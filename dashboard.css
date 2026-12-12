@@ -49,5 +49,5 @@
 .mc-g button{position:relative}.mc-g button.sel{background:#4f46e5;color:#fff}
 .mc-g button u{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:2px;text-decoration:none}
 .mc-g button u b{width:6px;height:6px;border-radius:50%;display:block}.mc-g button.sel u b{box-shadow:0 0 0 1.5px #fff}
-.mc-g button em{position:absolute;top:1px;right:3px;font:700 9.5px/1 'Hind Siliguri';font-style:normal;background:#111827;color:#fff;border-radius:99px;padding:2px 4px}
+.mc-g button em{position:absolute;top:1px;right:3px;font:700 9.5px/1 'SolaimanLipi';font-style:normal;background:#111827;color:#fff;border-radius:99px;padding:2px 4px}
 .mc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12.5px;color:#475569}.mc-leg span{display:inline-flex;align-items:center;gap:5px}.mc-leg b{width:9px;height:9px;border-radius:50%;display:inline-block}

@@ -16,12 +16,12 @@ body{background:#f7faff;overflow-x:hidden}
 .b1{width:240px;height:240px;background:#fb923c;left:-80px;bottom:-60px}.b2{width:200px;height:200px;background:#60a5fa;right:8%;top:-60px;animation-delay:-4s}
 .portrait{position:relative;width:min(340px,78vw);aspect-ratio:1;margin:0 auto 20px;animation:up .9s .15s both}
 .ring{position:absolute;inset:-12px;border-radius:50%;border:2px dashed #2563eb66;animation:spin 30s linear infinite}
-.photo{position:absolute;inset:6px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#2563eb,#312e81);border:7px solid #fff;box-shadow:0 26px 50px #1e3a8a40;display:grid;place-items:center;color:#fff;font:800 110px 'Anek Bangla',sans-serif}
+.photo{position:absolute;inset:6px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#2563eb,#312e81);border:7px solid #fff;box-shadow:0 26px 50px #1e3a8a40;display:grid;place-items:center;color:#fff;font:800 110px 'SolaimanLipi',sans-serif}
 .photo img{width:100%;height:100%;object-fit:cover}
 .float{position:absolute;background:#fff;border-radius:14px;padding:6px 13px;font-weight:700;font-size:14px;box-shadow:0 12px 26px #1e3a8a2b;animation:float 5s ease-in-out infinite;white-space:nowrap;z-index:2}
 .f1{top:6%;left:-6%}.f2{top:30%;right:-8%;animation-delay:-1.6s}.f3{bottom:20%;left:-8%;animation-delay:-3.2s}
 .nameplate{position:absolute;left:50%;bottom:-20px;transform:translateX(-50%);background:linear-gradient(90deg,#ea580c,#f97316);color:#fff;border-radius:16px;padding:6px 24px;text-align:center;white-space:nowrap;box-shadow:0 12px 24px #ea580c55;z-index:3}
-.nameplate b{display:block;font:800 20px 'Anek Bangla',sans-serif}.nameplate small{display:block;font-size:13px}
+.nameplate b{display:block;font:800 20px 'SolaimanLipi',sans-serif}.nameplate small{display:block;font-size:13px}
 /* রঙিন টাইল */
 .tiles{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:-62px;z-index:5}
 .tiles a{background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 55%,#0b1340));border-radius:20px;padding:14px 8px 8px;text-align:center;box-shadow:0 14px 28px #1e3a8a2e;transition:transform .25s;animation:up .6s var(--d) backwards}
@@ -53,7 +53,7 @@ body{background:#f7faff;overflow-x:hidden}
 #teacherTrack{display:flex;gap:16px;width:max-content;margin:0 auto}#teacherTrack .dup{display:flex;gap:16px}
 #teacherTrack.loop{animation:slide 35s linear infinite;margin:0}.marquee:has(.loop){overflow:hidden}.marquee:hover .loop{animation-play-state:paused}
 .teacher{width:180px;flex:none;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:center;padding-bottom:10px}
-.teacher img,.teacher>div{width:100%;height:200px;object-fit:cover;display:grid;place-items:center;background:linear-gradient(160deg,#2563eb,#1e3a8a);color:#fff;font:800 64px 'Anek Bangla',sans-serif}
+.teacher img,.teacher>div{width:100%;height:200px;object-fit:cover;display:grid;place-items:center;background:linear-gradient(160deg,#2563eb,#1e3a8a);color:#fff;font:800 64px 'SolaimanLipi',sans-serif}
 .teacher b{display:block;margin-top:8px}.teacher small{display:block;color:var(--mute);padding:0 8px}
 .why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.why div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
 .why i{font-style:normal;font-size:30px}.why b,.why small{display:block}.why small{color:var(--mute);font-size:14.5px}
@@ -110,7 +110,7 @@ body{background:#f7faff;overflow-x:hidden}
 .mini{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .mc{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 6px 14px #1e3a8a10;transition:transform .2s}
 .mc:hover{transform:translateY(-3px)}
-.mt{flex:none;width:58px;height:58px;border-radius:12px;background:linear-gradient(135deg,var(--pri2),#6366f1);color:#fff;font:800 24px 'Anek Bangla',sans-serif;display:grid;place-items:center;overflow:hidden;position:relative}
+.mt{flex:none;width:58px;height:58px;border-radius:12px;background:linear-gradient(135deg,var(--pri2),#6366f1);color:#fff;font:800 24px 'SolaimanLipi',sans-serif;display:grid;place-items:center;overflow:hidden;position:relative}
 .mt.nu{background:linear-gradient(135deg,#065f46,#10b981)}.mt.un{background:linear-gradient(135deg,#4c1d95,#7c3aed)}.mt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .mb{min-width:0;display:flex;flex-direction:column;gap:1px}.mb b{font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mb small{font-size:12px;color:var(--mute)}.mb em{font-style:normal;font-weight:700;color:#ea580c;font-size:14px}.mb s{color:var(--mute);font-weight:400;font-size:12px}
 /* ক্যালেন্ডার: ক্লাস সবুজ, পরীক্ষা লাল, পুরো ঘর রঙিন */
@@ -321,7 +321,7 @@ html{scroll-padding-top:80px}
 .sx-badge{position:absolute;top:12px;right:12px;background:linear-gradient(135deg,#fde047,#f59e0b);color:#422006;font-style:normal;font-size:12.5px;font-weight:800;padding:4px 12px;border-radius:99px;box-shadow:0 4px 12px #0006}
 .sx-play{position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:50%;background:#ffffffee;color:#dc2626;display:grid;place-items:center;animation:pulse 2.2s infinite}.sx-play svg{margin-left:3px}
 .sx-info{position:absolute;left:0;right:0;bottom:0;padding:16px;display:flex;flex-direction:column;gap:3px}
-.sx-info b{font-size:19px;font-family:'Anek Bangla',inherit}.sx-info strong{font-size:14.5px;color:#fde68a;font-weight:600}.sx-info small{opacity:.9;font-size:13px}
+.sx-info b{font-size:19px;font-family:'SolaimanLipi',inherit}.sx-info strong{font-size:14.5px;color:#fde68a;font-weight:600}.sx-info small{opacity:.9;font-size:13px}
 .sx-info p{font-size:13px;line-height:1.55;opacity:0;max-height:0;overflow:hidden;transition:all .4s;font-style:italic}
 .sx-c:hover .sx-info p,.sx-c:first-child .sx-info p{opacity:.92;max-height:80px;margin-top:6px}
 .sx-c:first-child .sx-info b{font-size:26px}.sx-c:first-child .sx-info strong{font-size:17px}.sx-c:first-child .sx-info{padding:22px}
@@ -332,3 +332,18 @@ html{scroll-padding-top:80px}
 }
 
 .adband:not([hidden])+.tiles{margin-top:22px}
+
+/* ক্যালেন্ডার: একদিনে একাধিক ধরন থাকলে ঘর ভাগ হয়ে প্রতিটির নিজের রঙ দেখায় */
+.calg button{position:relative}
+.calg button.multi{border:3px solid var(--ring)!important;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ring)!important}
+.calg button u{position:absolute;top:-5px;right:-4px;min-width:17px;height:17px;border-radius:99px;background:#111827;color:#fff;font:700 10px/17px 'SolaimanLipi';text-align:center;text-decoration:none;text-shadow:none;box-shadow:0 0 0 2px #fff}
+/* হিরো শিরোনাম: দুই রঙ ও অ্যানিমেশন */
+#heroTitle{overflow:visible}
+#heroTitle .h1a,#heroTitle .h1b{display:block}
+#heroTitle .h1a .w,#heroTitle .h1b .w{background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:hwup .7s cubic-bezier(.2,.8,.2,1) forwards,hshine 5s ease-in-out infinite alternate;animation-delay:calc(var(--i)*.09s + .15s),0s}
+#heroTitle .h1a .w{background-image:linear-gradient(90deg,#ea580c,#f59e0b,#ef4444,#ea580c)}
+#heroTitle .h1b .w{background-image:linear-gradient(90deg,#1e3a8a,#4338ca,#7c3aed,#2563eb)}
+#heroTitle .w{display:inline-block;opacity:0;transform:translateY(22px) scale(.96);animation:hwup .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.09s + .15s)}
+@keyframes hwup{to{opacity:1;transform:none}}
+@keyframes hshine{from{background-position:0 50%}to{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){#heroTitle .w{animation:none!important;opacity:1;transform:none}}

@@ -7,7 +7,12 @@ sb.from("notices").select("title").eq("is_published", true).order("created_at", 
 });
 
 settings().then((s) => {
-  if (s.hero_title) $("#heroTitle").textContent = s.hero_title;
+  { // দুই অংশে ভেঙে দুই রঙ ও শব্দ ধরে অ্যানিমেশন
+    const t = String(s.hero_title || $("#heroTitle").textContent).trim(), m = t.match(/^(.+?[,،।—:])\s*(.+)$/), ws = t.split(/\s+/), half = Math.ceil(ws.length / 2);
+    const [a, b] = m ? [m[1], m[2]] : [ws.slice(0, half).join(" "), ws.slice(half).join(" ")];
+    let n = 0; const wr = (x) => x.split(/\s+/).filter(Boolean).map((w) => `<span class="w" style="--i:${n++}">${esc(w)}</span>`).join(" ");
+    $("#heroTitle").innerHTML = `<span class="h1a">${wr(a)}</span>${b ? `<span class="h1b">${wr(b)}</span>` : ""}`;
+  }
   if (s.hero_sub) $("#heroSub").textContent = s.hero_sub;
   const name = s.sir_name || "পল্টন স্যার";
   $("#sirName").textContent = name; $("#sirTitle").textContent = s.sir_title || "পরিচালক, পল্টন’স একাডেমি";

@@ -43,7 +43,9 @@ async function calendar(el, wingId) {
     for (let n = 1; n <= days; n++) {
       const k = key(new Date(y, m, n)), has = items.filter((i) => i.d === k);
       const top = has.find((i) => i.kind === "exam") || has.find((i) => i.kind === "class") || has[0];
-      cells += `<button class="${k === today ? "today " : ""}${k === picked ? "pick " : ""}${top ? "has " + top.kind : ""}" data-d="${k}" aria-label="${k}${has.length ? ", " + has.length + " টি আয়োজন" : ""}">${bn(n)}</button>`;
+      const KC = { class: "#16a34a", exam: "#dc2626", notice: "#7c3aed", holiday: "#6b7280" }, ks = [...new Set(has.map((i) => i.kind))].filter((x) => x !== (top && top.kind));
+      const ring = ks.length ? `--ring:${KC[ks[0]] || "#2563eb"}` : ""; // মূল রঙ = পরীক্ষা/ক্লাস, দ্বিতীয় ধরনের রঙ = মোটা বর্ডার
+      cells += `<button class="${k === today ? "today " : ""}${k === picked ? "pick " : ""}${top ? "has " + top.kind : ""}${ring ? " multi" : ""}" ${ring ? `style="${ring}"` : ""} data-d="${k}" aria-label="${k}${has.length ? ", " + has.length + " টি আয়োজন" : ""}">${bn(n)}${has.length > 1 ? `<u>${bn(has.length)}</u>` : ""}</button>`;
     }
     const list = picked ? items.filter((i) => i.d === picked) : items.filter((i) => i.d >= today).slice(0, 5);
     el.innerHTML = `<div class="calbox"><div class="calf">${[["", "সব"], ["class", "ক্লাস"], ["exam", "পরীক্ষা"], ["notice", "নোটিশ"]].map(([v, l]) => `<button class="pill ${v === kind ? "on" : ""}" data-k="${v}">${l}</button>`).join("")}</div><div class="calh"><button data-m="-1" aria-label="আগের মাস">‹</button><b>${month.toLocaleDateString("bn-BD", { month: "long", year: "numeric" })}</b><button data-m="1" aria-label="পরের মাস">›</button></div>

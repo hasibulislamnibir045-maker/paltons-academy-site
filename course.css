@@ -26,12 +26,12 @@
 .cx-n{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);font-weight:700;display:grid;place-items:center;flex-shrink:0}
 .cx-lt{flex:1;min-width:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cx-lt b{font-weight:600}
 .cx-lb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.cx-b{font:600 13px 'Hind Siliguri',sans-serif;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer;white-space:nowrap}
+.cx-b{font:600 13px 'SolaimanLipi',sans-serif;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:#fff;color:inherit;cursor:pointer;white-space:nowrap}
 .cx-b.on{background:var(--c);border-color:var(--c);color:#fff}
 .cx-b.off{opacity:.5;cursor:default;background:#f8fafc}
 .cx-sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
 .cx-st{background:color-mix(in srgb,var(--c) 8%,#fff);border-radius:14px;padding:12px;text-align:center;display:grid;gap:2px}
-.cx-st i{font-style:normal;font-size:22px}.cx-st b{font:800 22px 'Anek Bangla',sans-serif;color:var(--c)}.cx-st span{font-size:13px;color:var(--mute)}
+.cx-st i{font-style:normal;font-size:22px}.cx-st b{font:800 22px 'SolaimanLipi',sans-serif;color:var(--c)}.cx-st span{font-size:13px;color:var(--mute)}
 .cx-in{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}.cx-in h3{margin:0 0 8px;font-size:17px}
 .cx-in ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.cx-in li{display:flex;gap:10px;align-items:flex-start}
 .cx-in li>i{font-style:normal;width:36px;height:36px;border-radius:10px;background:color-mix(in srgb,var(--c) 12%,#fff);display:grid;place-items:center;flex-shrink:0}
@@ -64,6 +64,6 @@
 .cx-g button{position:relative}.cx-g button.has{background:#f1f5f9;color:#0f172a;font-weight:700}
 .cx-g button u,.mc-g button u{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:2px;text-decoration:none}
 .cx-g button u b,.mc-g button u b{width:6px;height:6px;border-radius:50%;display:block}
-.cx-g button em,.mc-g button em{position:absolute;top:1px;right:3px;font:700 9.5px/1 'Hind Siliguri';font-style:normal;background:#111827;color:#fff;border-radius:99px;padding:2px 4px}
+.cx-g button em,.mc-g button em{position:absolute;top:1px;right:3px;font:700 9.5px/1 'SolaimanLipi';font-style:normal;background:#111827;color:#fff;border-radius:99px;padding:2px 4px}
 .cx-g button.pick{background:#4f46e5;color:#fff}.cx-g button.pick u b{box-shadow:0 0 0 1.5px #fff}
 .mc-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12.5px;color:#475569}.mc-leg span{display:inline-flex;align-items:center;gap:5px}.mc-leg b{width:9px;height:9px;border-radius:50%;display:inline-block}

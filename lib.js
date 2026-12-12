@@ -99,7 +99,8 @@ const toLogin = () => location.replace("login.html?next=" + encodeURIComponent(l
 <div><h4>কোর্সসমূহ</h4><a href="wing.html?w=job">জব প্রস্তুতি</a><a href="wing.html?w=university">বিশ্ববিদ্যালয়</a><a href="wing.html?w=nursing">নার্সিং</a><a href="exambatch.html">এক্সাম ব্যাচ</a><a href="modeltest.html">মডেল টেস্ট</a><a href="written.html">লিখিত ব্যাচ</a><a href="courses.html">সব কোর্স</a></div>
 <div><h4>সহায়তা</h4><a href="login.html">লগইন</a><a href="dashboard.html">আমার প্রোফাইল</a></div>
 <div><h4>যোগাযোগ</h4>${[s.phone && "📞 " + esc(s.phone), s.contact_email && "✉️ " + esc(s.contact_email), s.address && "📍 " + esc(s.address)].filter(Boolean).map((x) => `<p>${x}</p>`).join("") || "<p>শীঘ্রই যোগ হবে</p>"}</div></div>`
-      + (wa ? `<a class="fab" href="https://wa.me/${wa.startsWith("88") ? wa : "88" + wa}" target="_blank" rel="noopener" aria-label="WhatsApp">চ্যাট</a>` : "");
+      + `<div class="devby"><div class="wrap"><span>© ${new Date().getFullYear()} ${esc(s.academy_name || "পল্টন’স একাডেমি")}। সর্বস্বত্ব সংরক্ষিত।</span>${devCredit()}</div></div>`
+      + (wa ? `<a class="fab" href="https://wa.me/${wa.startsWith("88") ? wa : "88" + wa}" target="_blank" rel="noopener" aria-label="WhatsApp-এ চ্যাট করুন"><i class="wa-ring"></i><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16.04 3C8.84 3 3 8.8 3 15.95c0 2.55.74 4.93 2.02 6.94L3 29l6.27-1.97a13 13 0 0 0 6.77 1.9C23.2 28.93 29 23.12 29 15.95 29 8.8 23.2 3 16.04 3Zm0 23.7c-2.06 0-3.98-.6-5.6-1.63l-.4-.24-3.72 1.17 1.2-3.6-.26-.42a10.6 10.6 0 0 1-1.63-5.67c0-5.88 4.82-10.66 10.75-10.66s10.76 4.78 10.76 10.66-4.83 10.39-10.7 10.39Zm5.9-7.8c-.32-.16-1.9-.93-2.2-1.04-.3-.1-.5-.16-.72.16-.22.32-.84 1.04-1.03 1.25-.19.22-.38.24-.7.08-.32-.16-1.36-.5-2.58-1.6-.95-.84-1.6-1.9-1.78-2.22-.19-.32-.02-.5.14-.66.15-.14.32-.38.48-.57.16-.19.22-.32.32-.54.11-.22.06-.4-.02-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55h-.62c-.22 0-.56.08-.86.4-.3.32-1.13 1.1-1.13 2.68s1.16 3.1 1.32 3.32c.16.22 2.28 3.46 5.5 4.85.77.33 1.37.53 1.84.68.77.24 1.47.2 2.03.12.62-.1 1.9-.77 2.17-1.52.27-.75.27-1.4.19-1.52-.08-.13-.3-.21-.62-.37Z"/></svg><b class="wa-tip">চ্যাট করুন</b></a>` : "");
   });
 })();
 
@@ -149,21 +150,21 @@ function paPrint(html) {
   };
   if (d.readyState === "complete") go(); else f.onload = go;
 }
-const PA_CSS = `@page{size:A4;margin:12mm 11mm 14mm}*{box-sizing:border-box}html,body{margin:0}body{font-family:'Hind Siliguri','Noto Sans Bengali',sans-serif;color:#111827;font-size:12.5px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid #4338ca;padding-bottom:9px;margin-bottom:10px}.lg{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#4338ca,#7c3aed);color:#fff;display:grid;place-items:center;font:800 26px 'Anek Bangla',sans-serif}
-.hd .nm{font:800 22px 'Anek Bangla',sans-serif;color:#1e1b4b;line-height:1.1}.hd .nm span{color:#ea580c}.hd small{display:block;color:#6b7280;font-size:11px}.hd .rt{margin-left:auto;text-align:right;font-size:11.5px;color:#374151}
-.tt{text-align:center;margin:6px 0 10px}.tt h1{font:800 19px 'Anek Bangla',sans-serif;margin:0;color:#1e1b4b}.tt p{margin:2px 0 0;color:#4b5563;font-size:12px}
+const PA_CSS = `@page{size:A4;margin:12mm 11mm 14mm}*{box-sizing:border-box}html,body{margin:0}body{font-family:'SolaimanLipi','SolaimanLipi',sans-serif;color:#111827;font-size:12.5px;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid #4338ca;padding-bottom:9px;margin-bottom:10px}.lg{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#4338ca,#7c3aed);color:#fff;display:grid;place-items:center;font:800 26px 'SolaimanLipi',sans-serif}
+.hd .nm{font:800 22px 'SolaimanLipi',sans-serif;color:#1e1b4b;line-height:1.1}.hd .nm span{color:#ea580c}.hd small{display:block;color:#6b7280;font-size:11px}.hd .rt{margin-left:auto;text-align:right;font-size:11.5px;color:#374151}
+.tt{text-align:center;margin:6px 0 10px}.tt h1{font:800 19px 'SolaimanLipi',sans-serif;margin:0;color:#1e1b4b}.tt p{margin:2px 0 0;color:#4b5563;font-size:12px}
 .meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}.meta span{border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:99px;padding:1px 11px;font-size:11.5px;font-weight:600}
-.wm{position:fixed;left:0;right:0;top:42%;text-align:center;font:800 64px 'Anek Bangla',sans-serif;color:#4338ca;opacity:.055;transform:rotate(-24deg);z-index:0;pointer-events:none;white-space:nowrap}
+.wm{position:fixed;left:0;right:0;top:42%;text-align:center;font:800 64px 'SolaimanLipi',sans-serif;color:#4338ca;opacity:.055;transform:rotate(-24deg);z-index:0;pointer-events:none;white-space:nowrap}
 .ft{position:fixed;left:0;right:0;bottom:-9mm;text-align:center;font-size:10.5px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:3px}
 .cols{column-count:2;column-gap:9mm;column-rule:1px solid #d1d5db;position:relative;z-index:1}
 .q{break-inside:avoid;margin:0 0 9px}.q b.n{color:#4338ca}.q .t{font-weight:600}.q ol{list-style:none;margin:3px 0 0;padding:0 0 0 14px}.q ol li{margin:1px 0}.q ol li.ok{font-weight:700;color:#047857}.q ol li.ok::after{content:" ✓"}
 .q .ex{margin:3px 0 0 14px;font-size:11px;color:#4b5563;background:#f9fafb;border-left:3px solid #a5b4fc;padding:2px 7px}
-.key{break-before:page;position:relative;z-index:1}.key h2{font:800 16px 'Anek Bangla',sans-serif;color:#1e1b4b;margin:0 0 8px;border-bottom:2px solid #4338ca;padding-bottom:4px}
+.key{break-before:page;position:relative;z-index:1}.key h2{font:800 16px 'SolaimanLipi',sans-serif;color:#1e1b4b;margin:0 0 8px;border-bottom:2px solid #4338ca;padding-bottom:4px}
 .kg{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.kg span{border:1px solid #d1d5db;border-radius:6px;padding:3px 0;text-align:center;font-size:12px}.kg b{color:#4338ca}
 table.rt{width:100%;border-collapse:collapse;position:relative;z-index:1}.rt th{background:#4338ca;color:#fff;font-weight:600;text-align:left;padding:6px 8px;font-size:12px}.rt td{border-bottom:1px solid #e5e7eb;padding:5px 8px;vertical-align:top}.rt tr:nth-child(even) td{background:#f9fafb}.rt tr{break-inside:avoid}.rt .m td{background:#eef2ff;color:#3730a3;font-weight:800}`;
 const paHead = (right) => `<div class="hd"><div class="lg">প</div><div><div class="nm">পল্টন’স <span>একাডেমি</span></div><small>জব প্রস্তুতি · বিশ্ববিদ্যালয় ভর্তি · নার্সিং</small></div><div class="rt">${right || ""}</div></div>`;
-const paDoc = (title, body) => `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${PA_CSS}</style></head><body><div class="wm">পল্টন’স একাডেমি</div><div class="ft">পল্টন’স একাডেমি · ${esc(location.host)} · ${new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" })}</div>${body}</body></html>`;
+const paDoc = (title, body) => `<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="stylesheet" href="${new URL("fonts.css", document.baseURI).href}"><style>${PA_CSS}</style></head><body><div class="wm">পল্টন’স একাডেমি</div><div class="ft">পল্টন’স একাডেমি · ${esc(location.host)} · ${new Date().toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" })}</div>${body}</body></html>`;
 const BN_LET = ["ক", "খ", "গ", "ঘ", "ঙ", "চ"];
 
 // প্রশ্নপত্র PDF: paper = {title, year, session, duration_min, full_marks, negative_mark}, qs = [{question, options, answer, explanation}]
@@ -184,4 +185,14 @@ function routinePdf(courseTitle, events) {
     html += `<tr><td>${d.toLocaleDateString("bn-BD", { day: "numeric", month: "short" })}<br><small>${d.toLocaleDateString("bn-BD", { weekday: "long" })}</small></td><td>${esc(r.event_time || "")}${r.end_time ? " – " + esc(r.end_time) : ""}</td><td><b>${esc(r.title)}</b>${r.subject && r.subject !== r.title ? `<br><small>${esc(r.subject)}</small>` : ""}</td><td>${esc(r.teacher || "")}</td><td>${r.kind === "exam" ? "পরীক্ষা" : r.kind === "holiday" ? "ছুটি" : r.kind === "notice" ? "নোটিশ" : r.class_type === "recorded" ? "রেকর্ডেড" : "লাইভ"}</td></tr>`;
   });
   paPrint(paDoc("রুটিন — " + courseTitle, `${paHead("ক্লাস রুটিন")}<div class="tt"><h1>${esc(courseTitle)}</h1><p>ক্লাস ও পরীক্ষার রুটিন</p></div><table class="rt"><tr><th>তারিখ</th><th>সময়</th><th>বিষয়</th><th>শিক্ষক</th><th>ধরন</th></tr>${html || '<tr><td colspan="5">এখনো কোনো রুটিন নেই</td></tr>'}</table>`));
+}
+
+
+// ফুটারের "Developed by" অংশ (নাম/লিংক config.js-এর DEV থেকে আসে)
+function devCredit() {
+  const d = typeof DEV !== "undefined" ? DEV : { name: "VERB", url: "" };
+  const svg = `<svg class="vsvg" style="display:none" viewBox="0 0 40 40" width="28" height="28" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0b0f1a"/><path d="M9 11l11 19L31 11" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 30l8-14" stroke="#f97316" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+  const mark = `<img class="vlogo" src="${esc(d.logo || "verb.png")}" alt="VERB" width="28" height="28" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">${svg}`;
+  const inner = `${mark}<span><small>Developed by</small><b>${esc(d.name)}</b></span>`;
+  return d.url ? `<a class="dev" href="${esc(d.url)}" target="_blank" rel="noopener">${inner}</a>` : `<span class="dev">${inner}</span>`;
 }
