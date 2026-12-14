@@ -37,6 +37,16 @@
   }
   const folders = fr.data || [], papers = (pr.data || []).filter((x) => x.folder_id), cnt = {};
   (qs.data || []).forEach((r) => { cnt[r.paper_id] = (cnt[r.paper_id] || 0) + 1; });
+  // পেইড/ফ্রি: প্রশ্নপত্র বা তার কোনো ফোল্ডার "পেইড + কোর্সযুক্ত" হলে লক
+  const M = await me().catch(() => null), byId = Object.fromEntries(folders.map((f) => [f.id, f])), has = {}, best = {};
+  const gate = (x) => { for (let n = x, g = 0; n && g < 15; n = byId[n.parent_id || n.folder_id], g++) if (n.is_free === false && n.course_id) return n; return null; };
+  const needCourses = [...new Set([...papers, ...folders].map((x) => gate(x)?.course_id).filter(Boolean))];
+  if (M) {
+    await Promise.all(needCourses.map(async (c) => { has[c] = !!(await sb.rpc("has_access", { p_course: c })).data; }));
+    try { (await sb.from("qb_attempts").select("paper_id,score,total").eq("user_id", M.user.id)).data?.forEach((a) => { const pc = a.total ? a.score / a.total : 0; if (!(a.paper_id in best) || pc > best[a.paper_id]) best[a.paper_id] = pc; }); } catch (e) { /* ignore */ }
+  }
+  const lockOf = (x) => { const g = gate(x); return g && !has[g.course_id] ? g.course_id : null; };
+  const badge = (x) => { const g = gate(x); return g ? (has[g.course_id] ? '<span class="qbd ok">🔓 আনলকড</span>' : '<span class="qbd pd">🔒 পেইড</span>') : '<span class="qbd fr">🔓 ফ্রি</span>'; };
   const WC = { job: ["#1e40af,#2563eb,#60a5fa", "#2563eb"], university: ["#5b21b6,#7c3aed,#c084fc", "#7c3aed"], nursing: ["#065f46,#059669,#34d399", "#059669"] };
   const wg = (k) => `linear-gradient(135deg,${(WC[k] || WC.university)[0]})`;
   const kids = (id, w) => folders.filter((x) => (id ? x.parent_id === id : !x.parent_id && x.wing === w));
@@ -46,12 +56,12 @@
   const crumbs = (...a) => `<p class="qcr">${a.map(([l, h]) => (h ? `<a href="${h}">${esc(l)}</a>` : `<b>${esc(l)}</b>`)).join(" › ")}</p>`;
 
   const paperCard = (x) => {
-    const c = cnt[x.id] || 0;
+    const c = x.q_count ?? cnt[x.id] ?? 0, lk = lockOf(x), bs = best[x.id];
     return `<div class="qpc"><div class="qy"><b>${x.year ? bn(x.year).replace(/,/g, "") : "—"}</b><small>${esc(x.session || "সাল")}</small></div>
-<div class="qpb"><b>${esc(x.title)}</b><span class="qm"><i>❓ ${bn(c)}টি প্রশ্ন</i><i>⏱ ${bn(x.duration_min || 0)} মিনিট</i>${x.full_marks ? `<i>🎯 ${bn(x.full_marks)} নম্বর</i>` : ""}${Number(x.negative_mark) ? `<i>➖ ${bn(x.negative_mark)} নেগেটিভ</i>` : ""}</span></div>
-<div class="qpa">${c ? `<a class="btn o sm" href="qpaper.html?id=${x.id}&mode=read">📖 পড়ুন (উত্তরসহ)</a><a class="btn sm" href="qpaper.html?id=${x.id}&mode=practice">✍️ অনুশীলন</a><a class="btn g sm" href="qpaper.html?id=${x.id}&mode=read&pdf=1">📄 PDF</a><a class="btn g sm" href="qpaper.html?id=${x.id}&mode=read&pdf=1&ans=1">📄 উত্তরসহ PDF</a>` : '<span class="chip wait">শীঘ্রই আসছে</span>'}${url(x.pdf_url) ? `<a class="btn g sm" target="_blank" rel="noopener" href="${esc(x.pdf_url)}">📎 ফাইল</a>` : ""}</div></div>`;
+<div class="qpb"><b>${esc(x.title)} ${badge(x)}</b><span class="qm"><i>❓ ${bn(c)}টি প্রশ্ন</i><i>⏱ ${bn(x.duration_min || 0)} মিনিট</i>${x.full_marks ? `<i>🎯 ${bn(x.full_marks)} নম্বর</i>` : ""}${bs !== undefined ? `<i class="qbest">🏆 সেরা ${bn(Math.round(bs * 100))}%</i>` : ""}${Number(x.negative_mark) ? `<i>➖ ${bn(x.negative_mark)} নেগেটিভ</i>` : ""}</span></div>
+<div class="qpa">${lk ? `<a class="btn o sm" href="qpaper.html?id=${x.id}&mode=read">👁 প্রিভিউ</a><a class="btn sm" href="course.html?id=${lk}">🔒 কোর্সে ভর্তি হয়ে আনলক করুন</a>` : c ? `<a class="btn o sm" href="qpaper.html?id=${x.id}&mode=read">📖 পড়ুন (উত্তরসহ)</a><a class="btn sm" href="qpaper.html?id=${x.id}&mode=practice">✍️ অনুশীলন</a><a class="btn g sm" href="qpaper.html?id=${x.id}&mode=read&pdf=1">📄 PDF</a><a class="btn g sm" href="qpaper.html?id=${x.id}&mode=read&pdf=1&ans=1">📄 উত্তরসহ PDF</a>` : '<span class="chip wait">শীঘ্রই আসছে</span>'}${url(x.pdf_url) ? `<a class="btn g sm" target="_blank" rel="noopener" href="${esc(x.pdf_url)}">📎 ফাইল</a>` : ""}</div></div>`;
   };
-  const folderCard = (x) => { const d = deep(x.id), n = papersIn(x.id).length + d.p; return `<a class="quni" href="qbank.html?f=${x.id}" style="--g:${wg(x.wing)}"><span class="ql">${esc(x.icon || "📁")}</span><b>${esc(x.name)}</b><small>${d.f || papersIn(x.id).length ? `${d.f ? bn(d.f) + "টি ফোল্ডার · " : ""}${bn(n)}টি প্রশ্নপত্র` : "শীঘ্রই আসছে"}</small><i>খুলুন →</i></a>`; };
+  const folderCard = (x) => { const d = deep(x.id), n = papersIn(x.id).length + d.p; return `<a class="quni" href="qbank.html?f=${x.id}" style="--g:${wg(x.wing)}"><span class="ql">${esc(x.icon || "📁")}</span><b>${esc(x.name)}</b>${badge(x)}<small>${d.f || papersIn(x.id).length ? `${d.f ? bn(d.f) + "টি ফোল্ডার · " : ""}${bn(n)}টি প্রশ্নপত্র` : "শীঘ্রই আসছে"}</small><i>খুলুন →</i></a>`; };
   const hero = (w, icon, t, sub) => `<div class="qhero" style="background:${wg(w)}"><span class="ql">${icon}</span><div><h3>${esc(t)}</h3><p>${sub}</p></div></div>`;
   const grid = (list) => (list.length ? `<div class="qug">${list.map(folderCard).join("")}</div>` : "");
 

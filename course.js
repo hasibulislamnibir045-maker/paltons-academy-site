@@ -1,5 +1,5 @@
 const id = param("id");
-let O, C, G, S, M, done = new Set(), exams = [], cur = null, mode = "video", cal = null, picked = null, sig = "";
+let O, C, G, S, M, QB = { f: [], p: [] }, CAT = {}, done = new Set(), exams = [], cur = null, mode = "video", cal = null, picked = null, sig = "";
 const WK = { job: ["Job", "💼", "জব প্রস্তুতি"], university: ["Univ", "🎓", "বিশ্ববিদ্যালয়"], nursing: ["Nurs", "🩺", "নার্সিং"] };
 const wingKey = (c) => Object.keys(WK).find((k) => String(c.wings?.name || "").startsWith(WK[k][0])) || "";
 const driveId = (u) => (/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/.exec(u || "") || [])[1];
@@ -22,7 +22,11 @@ async function load(quiet) {
     done = new Set((p.data || []).map((r) => r.lesson_id));
     exams = (x.data || []).filter((e) => e.course_id === id);
   }
-  const now = JSON.stringify([C, G, O, [...done], exams.map((e) => e.id)]);
+  try {
+    const [ce, qf, qp] = await Promise.all([sb.from("exams").select("id,category").eq("course_id", id), sb.from("qb_folders").select("id,name,icon,wing,is_free,course_id").eq("course_id", id).eq("is_published", true), sb.from("qb_papers").select("id,title,year,duration_min,is_free,course_id,q_count,folder_id").eq("course_id", id).eq("is_published", true)]);
+    CAT = Object.fromEntries((ce.data || []).map((x) => [x.id, x.category])); QB = { f: qf.data || [], p: qp.data || [] };
+  } catch (e) { /* update-14 চালানো হয়নি */ }
+  const now = JSON.stringify([C, G, O, QB, CAT, [...done], exams.map((e) => e.id)]);
   if (quiet && now === sig) return;
   sig = now; draw();
 }
@@ -42,7 +46,7 @@ function sideBox() {
 function inside(ls) {
   const notes = O ? O.notes : ls.filter((l) => l.notes_url).length;
   const box = (ic, v, l) => `<div class="cx-st"><i>${ic}</i><b>${v}</b><span>${l}</span></div>`;
-  return `<div class="cx-sts">${box("🎬", bn(O ? O.done : ls.length), "ক্লাস হয়েছে")}${O?.total ? box("⏳", bn(Math.max(0, O.total - (O.done || 0))), "বাকি আছে") : ""}${box("📄", bn(notes), "PDF / নোট")}${box("📝", bn(O ? O.exams.length : 0), "পরীক্ষা")}${box("👥", bn(O ? O.students : 0), "শিক্ষার্থী")}</div>
+  return `<div class="cx-sts">${box("🎬", bn(O ? O.done : ls.length), "ক্লাস হয়েছে")}${O?.total ? box("⏳", bn(Math.max(0, O.total - (O.done || 0))), "বাকি আছে") : ""}${box("📄", bn(notes), "PDF / নোট")}${box("📝", bn((O ? O.exams.length : 0) + QB.p.length), "পরীক্ষা ও প্রশ্ন")}${box("👥", bn(O ? O.students : 0), "শিক্ষার্থী")}</div>
 <div class="cx-in"><h3>এই কোর্সে যা যা আছে</h3><ul>
 <li><i>🎬</i><span><b>ভিডিও ক্লাস</b><small>${bn(ls.length)}টি লেসন · প্রতিটিতে ভিডিও ও নোট</small></span></li>
 <li><i>📄</i><span><b>PDF নোট</b><small>লেসন ধরে ধরে PDF — এখানেই পড়া যায়, ডাউনলোডও করা যায়</small></span></li>
@@ -81,9 +85,15 @@ function drawCal() {
 }
 
 function examsHtml() {
-  if (!O?.exams?.length) return "";
-  const open = new Set(exams.map((x) => x.id));
-  return `<section class="cx-sec"><h2>পরীক্ষাসমূহ</h2>${O.exams.map((x) => { const t = `<span>${open.has(x.id) ? "📝" : "🔒"} <b>${esc(x.title)}</b><small>${x.kind === "written" ? "লিখিত" : "MCQ"}${x.starts_at ? " · " + day(x.starts_at) : ""}</small></span>`; return open.has(x.id) ? `<a class="item" href="exam.html?id=${x.id}">${t}<span class="btn sm">পরীক্ষা দিন</span></a>` : `<div class="item">${t}<span class="chip">শুধু ব্যাচের শিক্ষার্থী</span></div>`; }).join("")}</section>`;
+  const open = new Set(exams.map((x) => x.id)), all = O?.exams || [], member = !!G.access;
+  const cat = (x) => x.category || CAT[x.id] || (exams.find((e) => e.id === x.id) || {}).category;
+  const grp = (x) => (x.kind === "written" ? "written" : cat(x) === "model" ? "model" : "mcq");
+  const G3 = [["mcq", "📝", "এক্সাম ব্যাচ", "#2563eb"], ["written", "✍️", "লিখিত ব্যাচ", "#db2777"], ["model", "🧪", "মডেল টেস্ট", "#ea580c"]];
+  const card = (x, ic, c) => { const ok = open.has(x.id), meta = `${x.kind === "written" ? "লিখিত" : "MCQ"}${x.starts_at ? " · " + day(x.starts_at) : ""}`; return ok ? `<a class="cx-xc" style="--c:${c}" href="exam.html?id=${x.id}"><i>${ic}</i><span><b>${esc(x.title)}</b><small>${meta}</small></span><em class="btn sm">পরীক্ষা দিন</em></a>` : `<div class="cx-xc lk" style="--c:${c}"><i>${ic}</i><span><b>${esc(x.title)}</b><small>${meta}</small></span><em class="chip">🔒 ${member ? "শীঘ্রই খুলবে" : "ভর্তি হয়ে আনলক করুন"}</em></div>`; };
+  const ex = G3.map(([k, ic, nm, c]) => { const rows = all.filter((x) => grp(x) === k); return rows.length ? `<h3 class="cx-gh" style="--c:${c}">${ic} ${nm} <small>${bn(rows.length)}টি</small></h3><div class="cx-xg">${rows.map((x) => card(x, ic, c)).join("")}</div>` : ""; }).join("");
+  const qbHtml = QB.f.length || QB.p.length ? `<h3 class="cx-gh" style="--c:#7c3aed">🗂 প্রশ্নব্যাংক <small>${bn(QB.f.length + QB.p.length)}টি</small></h3><div class="cx-xg">${QB.f.map((f) => `<a class="cx-xc" style="--c:#7c3aed" href="qbank.html?w=${esc(f.wing)}&f=${f.id}"><i>${esc(f.icon || "📁")}</i><span><b>${esc(f.name)}</b><small>ফোল্ডার · ${f.is_free === false && !member ? "🔒 পেইড" : "🔓 খোলা"}</small></span><em class="btn sm">খুলুন</em></a>`).join("")}${QB.p.map((p) => { const lk = p.is_free === false && !member; return `<div class="cx-xc ${lk ? "lk" : ""}" style="--c:#7c3aed"><i>📝</i><span><b>${esc(p.title)}</b><small>${p.year ? bn(p.year).replace(/,/g, "") + " · " : ""}${bn(p.q_count || 0)}টি প্রশ্ন${lk ? " · 🔒 পেইড" : ""}</small></span>${lk ? '<em class="chip">ভর্তি হয়ে আনলক করুন</em>' : `<span class="cx-xb"><a class="btn sm" href="qpaper.html?id=${p.id}&mode=read">পড়ুন</a><a class="btn o sm" href="qpaper.html?id=${p.id}&mode=practice">অনুশীলন</a></span>`}</div>`; }).join("")}</div>` : "";
+  if (!ex && !qbHtml) return "";
+  return `<section class="cx-sec"><h2>পরীক্ষা ও প্রশ্নব্যাংক</h2>${ex}${qbHtml}</section>`;
 }
 
 function viewer(L) {

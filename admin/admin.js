@@ -4,7 +4,7 @@ const GROUPS = [
   ["প্রশ্নব্যাংক", [["qbuni", "🏛️", "প্রশ্নব্যাংক ফোল্ডার"], ["qbank", "📂", "PDF নোট ও আর্কাইভ"]]],
   ["শিক্ষার্থী", [["students", "🎓", "শিক্ষার্থী"], ["payments", "💳", "ভর্তি ও পেমেন্ট"], ["admissions", "📥", "আবেদন"], ["teachers", "👨‍🏫", "শিক্ষক"]]],
   ["কনটেন্ট ও প্রচার", [["banners", "🪧", "বিজ্ঞাপন ব্যানার"], ["testimonials", "💬", "রিভিউ"], ["success", "🏆", "শিক্ষার্থী সাফল্য"], ["notices", "📢", "নোটিশ"]]],
-  ["বইঘর", [["books", "📖", "বই"], ["bookcats", "🗂", "বইয়ের ক্যাটাগরি"], ["orders", "🛒", "বইয়ের অর্ডার"]]],
+  ["বইঘর", [["books", "📖", "বই"], ["bookcats", "🗂", "বইয়ের ক্যাটাগরি"], ["orders", "🛒", "বইয়ের অর্ডার"], ["bookcoupons", "🎟", "কুপন"], ["bookreviews", "⭐", "রিভিউ ও নোটিফাই"], ["booksettings", "🚚", "ডেলিভারি ও পেমেন্ট"]]],
   ["সেটিংস", [["settings", "⚙️", "সেটিংস"]]],
 ];
 const MENU = GROUPS.flatMap(([, l]) => l.map(([k, ic, t]) => [k, ic + " " + t]));
@@ -201,7 +201,7 @@ V.testimonials = () => crud({ table: "testimonials", title: "রিভিউ", n
 V.success = () => crud({ table: "student_success", title: "শিক্ষার্থী সাফল্য", name: "title", flag: "is_published",
   sub: (r) => [r.name, r.course_title].filter(Boolean).join(" · "),
   defaults: { wing: "" },
-  fields: [["title", "শিরোনাম * (যেমন: এমবিবিএস ভর্তি হয়েছে)"], ["name", "শিক্ষার্থীর নাম"], ["course_title", "কোর্সের নাম"], ["wing", "উইং", "select", [["", "সব উইং"], ["university", "বিশ্ববিদ্যালয়"], ["job", "জব প্রস্তুতি"], ["nursing", "নার্সিং"]]], ["description", "বিবরণ", "area"], ["badge", "ব্যাজ (যেমন: মেধাক্রম ১২, GPA 5.00)"], ["photo_url", "ছবি", "file"], ["video_url", "ভিডিও লিংক (YouTube/Drive)", "url"]] });
+  fields: [["title", "শিরোনাম * (যেমন: এমবিবিএস ভর্তি হয়েছে)"], ["name", "শিক্ষার্থীর নাম"], ["course_title", "কোর্সের নাম"], ["wing", "উইং", "select", [["", "সব উইং"], ["university", "বিশ্ববিদ্যালয়"], ["job", "জব প্রস্তুতি"], ["nursing", "নার্সিং"]]], ["description", "বিবরণ", "area"], ["badge", "ব্যাজ (যেমন: মেধাক্রম ১২, GPA 5.00)"], ["photo_url", "শিক্ষার্থীর ছবি (কার্ডে বড় করে দেখাবে)", "file"], ["result_photo_url", "ফলাফল/সনদের ছবি (ঐচ্ছিক — update-16.sql লাগবে)", "file"], ["video_url", "ভিডিও লিংক (YouTube/Drive)", "url"]] });
 V.notices = () => crud({ table: "notices", title: "নোটিশ", name: "title", flag: "is_published", sub: (r) => day(r.created_at), fields: [["title", "শিরোনাম *"], ["body", "বিস্তারিত", "area"]] });
 
 let eventCourse = "";

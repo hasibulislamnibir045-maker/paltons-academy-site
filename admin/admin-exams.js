@@ -1,5 +1,7 @@
 // পরীক্ষা: তৈরি, প্রশ্ন পেস্ট, প্রকাশ, ফলাফল
 let exMode = "all";
+let examPre = null; // কোর্স কনটেন্ট পেজ থেকে "+ যোগ" চাপলে কোর্স আগে থেকে বসানো ফর্ম খোলে
+const openNewExam = (type, course_id) => { examPre = { type, course_id }; const h = type === "written" ? "writtenexams" : type === "model" ? "modeltests" : "mcqexams"; if (location.hash === "#" + h) V[h](); else location.hash = h; };
 const EXM = { all: ["পরীক্ষা", () => true], mcq: ["MCQ পরীক্ষা", (x) => x.kind !== "written" && x.category !== "model"], model: ["মডেল টেস্ট", (x) => x.kind !== "written" && x.category === "model"], written: ["লিখিত পরীক্ষা", (x) => x.kind === "written"] };
 V.mcqexams = () => { exMode = "mcq"; return V.exams(); };
 V.modeltests = () => { exMode = "model"; return V.exams(); };
@@ -9,6 +11,7 @@ V.exams = async () => {
   const t = turn;
   const [exams0, courses, qs] = await Promise.all([q(sb.from("exams").select("*").order("created_at", { ascending: false })), courseList(), q(sb.from("questions").select("exam_id").limit(20000))]);
   if (t !== turn) return;
+  if (examPre) { const p = examPre; examPre = null; return p.type === "written" ? writtenForm(null, courses, { course_id: p.course_id }) : examForm(null, courses, { course_id: p.course_id }); }
   const cm = Object.fromEntries(courses.map((c) => [c.id, c.title])), exams = exams0.filter(EXM[exMode][1]);
   const mcqBtn = exMode === "model" ? "+ নতুন মডেল টেস্ট" : "+ MCQ পরীক্ষা";
   pane().innerHTML = `<div class="head"><h1>${EXM[exMode][0]}</h1><div class="row-btns">${exMode !== "written" ? `<button class="btn o" id="new">${mcqBtn}</button>` : ""}${exMode === "all" || exMode === "written" ? '<button class="btn" id="neww">+ লিখিত পরীক্ষা</button>' : ""}</div></div><div id="list">${exams.length ? exams.map((x) => `<div class="item"><span><b>${esc(x.title)}</b><small>${esc(x.course_id ? cm[x.course_id] || "" : "সবার জন্য ফ্রি")} · ${x.kind === "written" ? "লিখিত" : bn(qs.filter((r) => r.exam_id === x.id).length) + "টি প্রশ্ন · " + bn(x.duration_min) + " মিনিট"}</small></span><div class="acts"><button class="btn g sm" data-a="pub" data-id="${x.id}">${x.is_published ? "✓ প্রকাশিত" : "খসড়া"}</button><button class="btn g sm" data-a="edit" data-id="${x.id}">এডিট</button><button class="btn g sm" data-a="res" data-id="${x.id}">ফলাফল</button><button class="btn d sm" data-a="del" data-id="${x.id}">মুছুন</button></div></div>`).join("") : empty("এখনো কোনো পরীক্ষা নেই।")}</div>`;
@@ -30,11 +33,11 @@ V.exams = async () => {
 
 const local = (d) => d ? new Date(new Date(d) - new Date(d).getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : "";
 
-async function examForm(x, courses) {
+async function examForm(x, courses, pre) {
   const t = ++turn;
   const old = x ? await q(sb.from("questions").select("*").eq("exam_id", x.id).order("sort_order")) : [];
   if (t !== turn) return;
-  const v = x || { duration_min: 20, negative_mark: 0.25, pass_percent: 40, max_attempts: 0, is_published: true };
+  const v = x || { duration_min: 20, negative_mark: 0.25, pass_percent: 40, max_attempts: 0, is_published: true, ...pre };
   const F = [["title", "পরীক্ষার নাম *"], ["course_id", "কোন কোর্সের জন্য", "select", [["", "সবার জন্য ফ্রি (লগইন লাগবে)"], ...courses.map((c) => [c.id, c.title])]], ["duration_min", "সময় (মিনিট)", "number"], ["negative_mark", "ভুল উত্তরে কাটা (০ থেকে ১)", "number"], ["pass_percent", "পাস নম্বর (%)", "number"], ["max_attempts", "কতবার দিতে পারবে (০ = যতবার ইচ্ছা)", "number"], ["starts_at", "শুরুর সময় (ঐচ্ছিক)", "datetime-local"], ["ends_at", "শেষ সময় (ঐচ্ছিক)", "datetime-local"], ["is_published", "প্রকাশ করুন", "check"]];
   const vals = { ...v, starts_at: local(v.starts_at), ends_at: local(v.ends_at) };
   const text = MCQ.serialize(old.map((o) => ({ q: o.question, o: o.options, a: o.answer, e: o.explanation })));
@@ -85,10 +88,10 @@ ${rows.length ? `<div class="card tw"><table><tr><th>#</th><th>নাম</th><th
   };
 }
 
-function writtenForm(x, courses) {
+function writtenForm(x, courses, pre) {
   ++turn;
   const F = [["title", "পরীক্ষার নাম *"], ["course_id", "কোন কোর্সের জন্য", "select", [["", "সবার জন্য ফ্রি (লগইন লাগবে)"], ...courses.map((c) => [c.id, c.title])]], ["full_marks", "পূর্ণমান", "number"], ["starts_at", "শুরুর সময় (ঐচ্ছিক)", "datetime-local"], ["ends_at", "জমার শেষ সময় (ঐচ্ছিক)", "datetime-local"], ["paper_url", "প্রশ্নপত্রের PDF / ছবি", "file"], ["paper_text", "প্রশ্ন লিখে দিন", "area"], ["is_published", "প্রকাশ করুন", "check"]];
-  const v = x ? { ...x, starts_at: local(x.starts_at), ends_at: local(x.ends_at) } : { is_published: true };
+  const v = x ? { ...x, starts_at: local(x.starts_at), ends_at: local(x.ends_at) } : { is_published: true, ...pre };
   pane().innerHTML = `<div class="head"><h1>${x ? "লিখিত পরীক্ষা এডিট" : "নতুন লিখিত পরীক্ষা"}</h1><button class="btn g" id="back">← তালিকা</button></div><form class="card" id="wform"><div class="fields">${F.map((f) => field(f, v[f[0]])).join("")}</div><button class="btn o" style="margin-top:14px">সেভ করুন</button></form>`;
   $("#back").onclick = () => V.exams();
   $("#wform").onsubmit = async (e) => {

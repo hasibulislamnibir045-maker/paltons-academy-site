@@ -25,6 +25,32 @@ V.banners = async () => {
 
 // ---------- কোর্স কনটেন্ট ----------
 let ccCourse = "";
+// ---------- কোর্সের এক্সাম ব্যাচ / লিখিত ব্যাচ / মডেল টেস্ট / প্রশ্নব্যাংক ----------
+const ccExams = async (cid) => {
+  let r = await sb.from("exams").select("id,title,kind,category,is_published,starts_at").eq("course_id", cid);
+  if (r.error) r = await sb.from("exams").select("id,title,kind,is_published,starts_at").eq("course_id", cid);
+  return r.data || [];
+};
+const ccQb = async (cid) => {
+  const out = { linked: { f: [], p: [] }, free: { f: [], p: [] }, ok: true };
+  const fs = await sb.from("qb_folders").select("id,name,icon,wing,is_free,course_id,parent_id").order("name"), ps = await sb.from("qb_papers").select("id,title,year,is_free,course_id,folder_id").order("title");
+  if (fs.error || ps.error) { out.ok = false; return out; }
+  (fs.data || []).forEach((x) => (x.course_id === cid ? out.linked.f : out.free.f).push(x));
+  (ps.data || []).forEach((x) => (x.course_id === cid ? out.linked.p : out.free.p).push(x));
+  return out;
+};
+const CC_G = [["mcq", "📝", "এক্সাম ব্যাচ (MCQ)", "mcq"], ["written", "✍️", "লিখিত ব্যাচ", "written"], ["model", "🧪", "মডেল টেস্ট", "model"]];
+const ccExamHtml = (exams, qb) => {
+  const grp = (x) => (x.kind === "written" ? "written" : x.category === "model" ? "model" : "mcq");
+  const sec = CC_G.map(([k, ic, name, type]) => { const rows = exams.filter((x) => grp(x) === k); return `<div class="ccg"><h4>${ic} ${name} (${bn(rows.length)}) <button class="btn sm" data-new="${type}">+ যোগ</button></h4>${rows.length ? rows.map((x) => `<div class="item"><span>${ic} ${esc(x.title)}<small>${x.starts_at ? day(x.starts_at) : "সময় ঠিক হয়নি"}</small></span><span class="chip ${x.is_published ? "ok" : "wait"}">${x.is_published ? "প্রকাশিত" : "খসড়া"}</span></div>`).join("") : '<p class="mute" style="margin:4px 0 10px">এখনো নেই।</p>'}</div>`; }).join("");
+  const fn = (x) => `${esc((x.icon || "📁") + " " + x.name)}`;
+  const link = (t2, x, label) => `<div class="item"><span>${label}<small>${x.is_free === false ? "🔒 পেইড (শুধু এই কোর্সের শিক্ষার্থী)" : "🔓 ফ্রি, তবে কোর্স পেজেও দেখাবে"}</small></span><div class="acts"><button class="btn g sm" data-pay="${t2}:${x.id}:${x.is_free === false ? 1 : 0}">${x.is_free === false ? "ফ্রি করুন" : "পেইড করুন"}</button><button class="btn d sm" data-det="${t2}:${x.id}">বিচ্ছিন্ন</button></div></div>`;
+  const opts = (t2, arr, lab) => arr.map((x) => `<option value="${x.id}">${lab(x)}</option>`).join("");
+  const qbHtml = !qb.ok ? '<p class="note">প্রশ্নব্যাংক যুক্ত করতে Supabase-এ <b>update-14.sql</b> চালান।</p>' : `${qb.linked.f.map((x) => link("f", x, "📁 " + fn(x))).join("")}${qb.linked.p.map((x) => link("p", x, "📝 " + esc(x.title))).join("")}${qb.linked.f.length + qb.linked.p.length ? "" : '<p class="mute" style="margin:4px 0 10px">এখনো কোনো প্রশ্নব্যাংক যুক্ত নেই।</p>'}
+<div class="row-btns" style="margin-top:8px"><select id="qbpick" style="flex:1;min-width:200px"><option value="">— প্রশ্নব্যাংক ফোল্ডার/প্রশ্নপত্র বাছুন —</option><optgroup label="ফোল্ডার">${opts("f", qb.free.f, (x) => "f:" + fn(x))}</optgroup><optgroup label="প্রশ্নপত্র">${opts("p", qb.free.p, (x) => "p:" + esc(x.title) + (x.year ? " (" + x.year + ")" : ""))}</optgroup></select><label class="ck"><input type="checkbox" id="qbpaid" checked> 🔒 পেইড (শুধু ভর্তি শিক্ষার্থী)</label><button class="btn o sm" id="qbattach">যুক্ত করুন</button></div>`;
+  return `<h3 class="sech">📚 এই কোর্সের এক্সাম ব্যাচ, লিখিত ব্যাচ, মডেল টেস্ট ও প্রশ্নব্যাংক <a class="btn g sm" href="#exams">সব পরীক্ষা</a></h3><p class="mute">এখানে যোগ করলেই কোর্স পেজে সব এক জায়গায় দেখাবে।</p>${sec}<div class="ccg"><h4>🗂 প্রশ্নব্যাংক (${bn(qb.linked.f.length + qb.linked.p.length)}) <a class="btn g sm" href="#qbuni">ফোল্ডার ম্যানেজার</a></h4>${qbHtml}</div>`;
+};
+
 V.coursecontent = async () => {
   const t = turn, courses = await courseList();
   if (!courses.length) { pane().innerHTML = "<h1>কোর্স কনটেন্ট</h1>" + empty("আগে একটি কোর্স যোগ করুন।", '<a class="btn" href="#courses">কোর্স যোগ করুন</a>'); return; }
@@ -32,8 +58,9 @@ V.coursecontent = async () => {
   const course = courses.find((c) => c.id === ccCourse);
   const [lessons, events, exams, en] = await Promise.all([
     q(sb.from("lessons").select("*").eq("course_id", ccCourse).order("sort_order")), q(sb.from("events").select("*").eq("course_id", ccCourse).order("event_date")),
-    q(sb.from("exams").select("id,title,kind,is_published,starts_at").eq("course_id", ccCourse)), q(sb.from("enrollments").select("id,status").eq("course_id", ccCourse))]);
+    ccExams(ccCourse), q(sb.from("enrollments").select("id,status").eq("course_id", ccCourse))]);
   if (t !== turn) return;
+  const qb = await ccQb(ccCourse); if (t !== turn) return;
   const evBy = Object.fromEntries(events.filter((e) => e.lesson_id).map((e) => [e.lesson_id, e]));
   const F = [["title", "লেসনের নাম *"], ["video_url", "ভিডিও লিংক (YouTube Unlisted / Drive)", "url"], ["notes_url", "নোট / PDF (লিংক দিন বা আপলোড করুন)", "file"], ["sort_order", "ক্রম", "number"], ["class_date", "ক্লাসের তারিখ (দিলে রুটিনে নিজে যুক্ত হবে)", "date"], ["class_time", "সময় (যেমন সন্ধ্যা ৭টা)"], ["description", "লেসনে কী কী আছে (বিবরণ)", "area"], ["is_preview", "ফ্রি প্রিভিউ (ভর্তি ছাড়াই দেখা যাবে)", "check"]];
   const stat = (l, v, c) => `<div class="stat k${c}">${l}<b>${bn(v)}</b></div>`;
@@ -46,8 +73,20 @@ V.coursecontent = async () => {
 <small>${l.video_url ? "🎬 ভিডিও আছে" : "⚠ ভিডিও নেই"} · ${l.notes_url ? `📄 <a target="_blank" rel="noopener" href="${esc(l.notes_url)}">PDF/নোট</a>` : "📄 PDF নেই"}${l.is_preview ? " · 🆓 ফ্রি প্রিভিউ" : ""}${e ? ` · 📅 ${esc(e.event_date)} ${esc(e.event_time || "")}` : ""}</small>${l.description ? `<small class="ld">${esc(l.description).slice(0, 140)}</small>` : ""}</span>
 <div class="acts"><label class="btn g sm upl">📎 PDF যোগ করুন<input type="file" hidden accept="application/pdf,image/*" data-pdf="${l.id}"></label><button class="btn g sm" data-a="multi" data-id="${l.id}">🗂 একাধিক কোর্সে</button><button class="btn g sm" data-a="edit" data-id="${l.id}">এডিট</button><button class="btn d sm" data-a="del" data-id="${l.id}">মুছুন</button></div><div class="mpdf" id="mp_${l.id}" hidden></div></div>`; }).join("") : empty("এই কোর্সে এখনো কোনো লেসন নেই। উপরের ফর্ম থেকে যোগ করুন।")}</div>
 <h3 class="sech">📅 কোর্সের রুটিন (${bn(events.length)}) <a class="btn g sm" href="#events" data-ec="${ccCourse}">রুটিন পেজে যান</a></h3>${events.length ? events.map((e) => `<div class="item"><span>${KIND[e.kind] || "📌"} ${esc(e.title)}<small>${esc(e.event_date)} ${esc(e.event_time || "")}${e.status === "changed" ? " · পরিবর্তিত" : e.status === "cancelled" ? " · বাতিল" : ""}${e.lesson_id ? " · লেসনের সাথে যুক্ত" : ""}</small></span></div>`).join("") : empty("রুটিন নেই।")}
-<h3 class="sech">📝 এই কোর্সের পরীক্ষা (${bn(exams.length)}) <a class="btn g sm" href="#exams">পরীক্ষা পেজে যান</a></h3>${exams.length ? exams.map((x) => `<div class="item"><span>${x.kind === "written" ? "✍️" : "📝"} ${esc(x.title)}<small>${x.kind === "written" ? "লিখিত" : "MCQ"}${x.starts_at ? " · " + day(x.starts_at) : ""}</small></span><span class="chip ${x.is_published ? "ok" : "wait"}">${x.is_published ? "প্রকাশিত" : "খসড়া"}</span></div>`).join("") : empty("এই কোর্সের কোনো পরীক্ষা নেই।")}`;
+<div id="ccx">${ccExamHtml(exams, qb)}</div>`;
 
+  $("#ccx").onclick = async (e) => {
+    const n = e.target.closest("[data-new]"), pay = e.target.closest("[data-pay]"), det = e.target.closest("[data-det]");
+    if (n) return openNewExam(n.dataset.new, ccCourse);
+    const tb = { f: "qb_folders", p: "qb_papers" };
+    if (pay) { const [t2, id, paid] = pay.dataset.pay.split(":"); await q(sb.from(tb[t2]).update({ is_free: paid === "1" }).eq("id", id)); toast("বদলেছে"); return V.coursecontent(); }
+    if (det) { const [t2, id] = det.dataset.det.split(":"); await q(sb.from(tb[t2]).update({ course_id: null, is_free: true }).eq("id", id)); toast("বিচ্ছিন্ন হয়েছে"); return V.coursecontent(); }
+    if (e.target.id === "qbattach") {
+      const v = $("#qbpick").value; if (!v) return toast("আগে প্রশ্নব্যাংক বাছুন", true);
+      const t2 = $("#qbpick").selectedOptions[0].parentElement.label === "ফোল্ডার" ? "f" : "p";
+      await q(sb.from(tb[t2]).update({ course_id: ccCourse, is_free: !$("#qbpaid").checked }).eq("id", v)); toast("যুক্ত হয়েছে"); V.coursecontent();
+    }
+  };
   $("#cc").onchange = (e) => { if (e.target.value) { ccCourse = e.target.value; V.coursecontent(); } };
   const others = courses.filter((c) => c.id !== ccCourse);
   const form = (row) => {
