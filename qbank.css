@@ -92,3 +92,8 @@
 .qres-sheet .qres{margin:0;border:0;border-radius:0}
 @media(max-width:560px){.qcredit{width:100%;margin:0}.qsh-body{padding:14px}.qlk{position:static;transform:none;margin:-60px auto 0}.qlk-pv{max-height:260px}.qsr{flex-wrap:wrap}}
 @media print{header,footer,.qtabs,.qno-print,.qjump,.qnav,#qend,.qtool,.row-btns{display:none!important}}
+
+/* বিষয়ভিত্তিক বিভাগ: প্রতি বিষয়ের নিজস্ব রঙের হেডার, নম্বর ১ থেকে শুরু */
+.qsec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px;padding:10px 16px;border-radius:14px;color:#fff;background:linear-gradient(120deg,var(--c,#4f46e5),color-mix(in srgb,var(--c,#4f46e5) 60%,#000));font-size:18px;box-shadow:0 8px 20px color-mix(in srgb,var(--c,#4f46e5) 30%,transparent)}
+.qsec-h small{font-size:13px;opacity:.9;background:#ffffff2e;border-radius:99px;padding:2px 12px}
+.qpg{display:inline-flex;align-items:center;width:100%;margin:8px 0 2px;font-size:12.5px;font-weight:700;color:var(--c,#4f46e5)}.qpg::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c,#4f46e5);margin-right:6px}

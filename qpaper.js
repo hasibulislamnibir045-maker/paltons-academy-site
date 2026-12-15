@@ -16,7 +16,13 @@
   const can = (await sb.rpc("qb_can_read", { p_paper: id })).data;
   const locked = !!gateCourse && can === false;
   const qr = locked ? { data: [] } : await sb.from("qb_questions").select("*").eq("paper_id", id).order("sort_order");
-  const Q = (qr.data || []).slice().sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  const Q0 = (qr.data || []).slice().sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  // বিষয় ধরে সাজানো (প্রথম আসার ক্রমে) — প্রতি বিষয়ে প্রশ্ন নম্বর ১ থেকে শুরু
+  const sKey = (q) => q.subject || "", sOrder = [...new Set(Q0.map(sKey))];
+  const Q = sOrder.flatMap((k) => Q0.filter((q) => sKey(q) === k)), hasSub = Q.some((q) => q.subject);
+  const NUM = [], cnt = {}; Q.forEach((q, i) => { const k = sKey(q); cnt[k] = (cnt[k] || 0) + 1; NUM[i] = cnt[k]; });
+  const SC = ["#4f46e5", "#0891b2", "#059669", "#d97706", "#db2777", "#7c3aed", "#2563eb", "#dc2626"], sName = (k) => k || "সাধারণ", sCol = (k) => SC[sOrder.indexOf(k) % SC.length];
+  const secHead = (k) => `<h3 class="qsec-h" style="--c:${sCol(k)}"><span>${esc(sName(k))}</span><small>${bn(cnt[k] || 0)}টি প্রশ্ন</small></h3>`;
   const total = Q.length || P.q_count || 0;
   const wing = chain[0]?.wing, folder = chain[chain.length - 1], pathText = [WINGS[wing]?.bn, ...chain.map((f) => f.name)].filter(Boolean).join(" › ");
   const neg = Number(P.negative_mark) || 0, opts = (q) => (Array.isArray(q.options) ? q.options : []);
@@ -53,7 +59,7 @@
   if (mode0 === "read") {
     let showAll = true, only = "", bmOnly = false; const per = new Map();
     const shown = (i) => (per.has(i) ? per.get(i) : showAll);
-    const card = (q, i) => { const on = shown(i); return `<article class="qq ${bm.has(i) ? "bk" : ""}" id="q${i}" data-i="${i}"><div class="qqh"><span class="qno">${bn(i + 1)}</span>${q.subject ? `<span class="chip">${esc(q.subject)}</span>` : ""}<span class="qtools"><button type="button" class="qbtn" data-bk="${i}" aria-label="বুকমার্ক" title="বুকমার্ক">${bm.has(i) ? "★" : "☆"}</button><button type="button" class="qbtn txt" data-sa="${i}">${on ? "🙈 লুকান" : "👁 উত্তর"}</button></span></div><h4>${esc(q.question)}</h4>
+    const card = (q, i) => { const on = shown(i); return `<article class="qq ${bm.has(i) ? "bk" : ""}" id="q${i}" data-i="${i}"><div class="qqh"><span class="qno">${bn(NUM[i])}</span>${q.subject ? `<span class="chip">${esc(q.subject)}</span>` : ""}<span class="qtools"><button type="button" class="qbtn" data-bk="${i}" aria-label="বুকমার্ক" title="বুকমার্ক">${bm.has(i) ? "★" : "☆"}</button><button type="button" class="qbtn txt" data-sa="${i}">${on ? "🙈 লুকান" : "👁 উত্তর"}</button></span></div><h4>${esc(q.question)}</h4>
 <ul class="qo">${opts(q).map((o, k) => `<li class="${on && k === q.answer ? "ok" : ""}"><b>${LETTER[k] || k + 1}</b><span>${esc(o)}</span>${on && k === q.answer ? "<i>✔ সঠিক উত্তর</i>" : ""}</li>`).join("")}</ul>
 ${on && q.explanation ? `<div class="qe"><b>💡 ব্যাখ্যা</b><p>${esc(q.explanation)}</p></div>` : ""}</article>`; };
     const visible = () => Q.map((q, i) => i).filter((i) => (!only || Q[i].subject === only) && (!bmOnly || bm.has(i)));
@@ -61,8 +67,8 @@ ${on && q.explanation ? `<div class="qe"><b>💡 ব্যাখ্যা</b><p>
     const paint = () => {
       const v = visible();
       $("#qtool").innerHTML = tool();
-      $("#qlist").innerHTML = v.length ? v.map((i) => card(Q[i], i)).join("") : empty(bmOnly ? "কোনো প্রশ্ন বুকমার্ক করা নেই।" : "এই বিষয়ে প্রশ্ন নেই।");
-      $("#qpal").innerHTML = v.map((i) => `<button type="button" data-j="${i}" class="${bm.has(i) ? "bk" : ""}">${bn(i + 1)}</button>`).join("");
+      let lk = null; $("#qlist").innerHTML = v.length ? v.map((i) => { const k = sKey(Q[i]), h = hasSub && k !== lk ? secHead(k) : ""; lk = k; return h + card(Q[i], i); }).join("") : empty(bmOnly ? "কোনো প্রশ্ন বুকমার্ক করা নেই।" : "এই বিষয়ে প্রশ্ন নেই।");
+      let pk = null; $("#qpal").innerHTML = v.map((i) => { const k = sKey(Q[i]), h = hasSub && k !== pk ? `<span class="qpg" style="--c:${sCol(k)}">${esc(sName(k))}</span>` : ""; pk = k; return h + `<button type="button" data-j="${i}" class="${bm.has(i) ? "bk" : ""}">${bn(NUM[i])}</button>`; }).join("");
       cards = $$(".qq"); pals = $$("#qpal button"); onScroll();
     };
     let cards = [], pals = [];
@@ -132,10 +138,10 @@ ${bm.size ? `<label class="ck qtog"><input type="checkbox" id="qbm" ${pick.bm ? 
       return `<li><button type="button" class="qopt ${cls}" data-o="${k}" ${shown ? "disabled" : ""}><b>${LETTER[k] || k + 1}</b><span>${esc(o)}</span>${shown && k === q.answer ? "<i>✔</i>" : shown && k === a ? "<i>✘</i>" : ""}</button></li>`;
     }).join("");
     root.innerHTML = crumbs + `<div class="qrun"><div class="qbar"><span class="qpbar"><i style="width:${(st.i + 1) / N * 100}%"></i></span><b>${bn(st.i + 1)} / ${bn(N)}</b>${st.exam ? `<span class="qtime" id="qtime">${clock()}</span>` : `<span class="qscore">✔ ${bn(t.c)} · ✘ ${bn(t.w)}</span>`}</div>
-<article class="qq big"><div class="qqh"><span class="qno">${bn(qi + 1)}</span>${q.subject ? `<span class="chip">${esc(q.subject)}</span>` : ""}<span class="qtools"><button type="button" class="qbtn" id="qbk" aria-label="বুকমার্ক">${bm.has(qi) ? "★" : "☆"}</button></span></div><h4>${esc(q.question)}</h4><ul class="qo pr">${optHtml}</ul>
+<article class="qq big"><div class="qqh"><span class="qno">${bn(NUM[qi])}</span>${q.subject ? `<span class="chip">${esc(q.subject)}</span>` : ""}<span class="qtools"><button type="button" class="qbtn" id="qbk" aria-label="বুকমার্ক">${bm.has(qi) ? "★" : "☆"}</button></span></div><h4>${esc(q.question)}</h4><ul class="qo pr">${optHtml}</ul>
 ${shown ? `<div class="qfb ${a === q.answer ? "ok" : "bad"}">${a === q.answer ? "🎉 সঠিক উত্তর!" : `❌ ভুল। সঠিক উত্তর: <b>${LETTER[q.answer] || q.answer + 1}) ${esc(opts(q)[q.answer] || "")}</b>`}</div>${q.explanation ? `<div class="qe"><b>💡 ব্যাখ্যা</b><p>${esc(q.explanation)}</p></div>` : ""}` : ""}</article>
 <div class="qnav"><button class="btn g" id="qprev" ${st.i ? "" : "disabled"}>← আগের</button>${st.i < N - 1 ? '<button class="btn" id="qnext">পরের →</button>' : '<button class="btn" id="qfin">ফল দেখুন ✓</button>'}</div>
-<div class="qpal pal2" id="qpal">${st.list.map((z, i) => { const x = st.ans[z]; const c = i === st.i ? "cur" : x === undefined ? "" : st.exam ? "done" : x === Q[z].answer ? "ok" : "bad"; return `<button type="button" class="${c}" data-j="${i}">${bn(z + 1)}</button>`; }).join("")}</div>
+<div class="qpal pal2" id="qpal">${st.list.map((z, i) => { const x = st.ans[z]; const c = i === st.i ? "cur" : x === undefined ? "" : st.exam ? "done" : x === Q[z].answer ? "ok" : "bad"; return `<button type="button" class="${c}" data-j="${i}">${bn(NUM[z])}</button>`; }).join("")}</div>
 <p style="text-align:center"><button class="btn g sm" id="qend">${st.exam ? "পরীক্ষা জমা দিন" : "এখনই শেষ করুন"}</button></p></div>`;
     root.onclick = null;
     $$(".qopt").forEach((b) => b.onclick = () => { st.ans[qi] = +b.dataset.o; run(); });
@@ -152,7 +158,7 @@ ${shown ? `<div class="qfb ${a === q.answer ? "ok" : "bad"}">${a === q.answer ? 
     const wrongs = st.list.filter((i) => st.ans[i] !== undefined && st.ans[i] !== Q[i].answer), skipped = st.list.filter((i) => st.ans[i] === undefined);
     const bySub = {}; st.list.forEach((i) => { const k = Q[i].subject || "সাধারণ"; const o = (bySub[k] = bySub[k] || { c: 0, w: 0, s: 0 }); const a = st.ans[i]; if (a === undefined) o.s++; else if (a === Q[i].answer) o.c++; else o.w++; });
     const subRows = Object.entries(bySub);
-    const rev = (i) => { const q = Q[i]; return `<article class="qq"><div class="qqh"><span class="qno">${bn(i + 1)}</span>${q.subject ? `<span class="chip">${esc(q.subject)}</span>` : ""}</div><h4>${esc(q.question)}</h4><ul class="qo">${opts(q).map((o, k) => `<li class="${k === q.answer ? "ok" : k === st.ans[i] ? "bad" : ""}"><b>${LETTER[k] || k + 1}</b><span>${esc(o)}</span>${k === q.answer ? "<i>✔ সঠিক</i>" : k === st.ans[i] ? "<i>✘ আপনার উত্তর</i>" : ""}</li>`).join("")}</ul>${q.explanation ? `<div class="qe"><b>💡 ব্যাখ্যা</b><p>${esc(q.explanation)}</p></div>` : ""}</article>`; };
+    const rev = (i) => { const q = Q[i]; return `<article class="qq"><div class="qqh"><span class="qno">${bn(NUM[i])}</span>${q.subject ? `<span class="chip">${esc(q.subject)}</span>` : ""}</div><h4>${esc(q.question)}</h4><ul class="qo">${opts(q).map((o, k) => `<li class="${k === q.answer ? "ok" : k === st.ans[i] ? "bad" : ""}"><b>${LETTER[k] || k + 1}</b><span>${esc(o)}</span>${k === q.answer ? "<i>✔ সঠিক</i>" : k === st.ans[i] ? "<i>✘ আপনার উত্তর</i>" : ""}</li>`).join("")}</ul>${q.explanation ? `<div class="qe"><b>💡 ব্যাখ্যা</b><p>${esc(q.explanation)}</p></div>` : ""}</article>`; };
     const shareText = `${P.title} — পল্টন’স একাডেমির প্রশ্নব্যাংকে আমি ${bn(N)}টির মধ্যে ${bn(t.c)}টি সঠিক (${bn(pct)}%) করেছি! 🎯`;
     root.innerHTML = crumbs + `<div class="qsheet qres-sheet">${sheetHead()}<div class="qres"><div class="qring" style="--p:${pct}"><b>${bn(pct)}%</b><small>সঠিক</small></div><div><h3>${pct >= 70 ? "চমৎকার! 🎉" : pct >= 40 ? "ভালো চেষ্টা 👍" : "আরেকটু অনুশীলন দরকার 💪"}</h3><p>স্কোর: <b>${fmt(t.score)}</b> / ${bn(N)}${neg ? ` (ভুলে ${bn(neg)} করে কাটা)` : ""}</p>
 <div class="qchips"><span class="chip ok">✔ সঠিক ${bn(t.c)}</span><span class="chip bad">✘ ভুল ${bn(t.w)}</span><span class="chip wait">⏭ বাদ ${bn(t.s)}</span></div>

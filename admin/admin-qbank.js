@@ -36,6 +36,9 @@ const QB_SAMPLE = `বিষয়: বাংলা
 .adm .qbx-modes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.adm .qbx-modes label{display:flex;gap:6px;align-items:center;border:1.5px solid #dfe4f1;border-radius:12px;padding:7px 12px;cursor:pointer;background:#fff}.adm .qbx-modes input:checked+span{font-weight:700;color:#4338ca}
 .adm .qbx-top{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.adm .qbx-stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
 .adm .qbx-sub{display:inline-block;background:#f3e8ff;color:#7e22ce;border-radius:99px;font-size:12px;padding:1px 9px;margin-bottom:6px}
+.adm .sbk{border:2px solid #e0e7ff;border-radius:16px;padding:12px 14px;margin:12px 0;background:#fafaff}.adm .sbk-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.adm .sbk-n{background:#4f46e5;color:#fff;border-radius:99px;min-width:26px;height:26px;display:grid;place-items:center;font-size:13px;font-weight:700;padding:0 8px}
+.adm .sbk-h input{flex:1;min-width:160px;font-weight:700}.adm .sbk textarea{min-height:170px;font-family:inherit;line-height:1.55}.adm .sbk-pv{margin-top:8px}.adm .sbk-pv summary{cursor:pointer;font-weight:700;color:#4338ca;padding:4px 0}
+.adm .sbk-q{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:8px 12px;margin:6px 0}.adm .sbk-q h4{margin:0 0 4px;font-size:15px}.adm .sbk-tot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#eef2ff;border-radius:14px;padding:10px 12px;margin:12px 0}
 .adm .ccg{margin:14px 0 6px}.adm .ccg h4{margin:0 0 8px;font-size:16px}.adm textarea.qbx-ta{min-height:300px;font-family:inherit;line-height:1.6}`;
   document.head.appendChild(s);
 })();
@@ -188,6 +191,15 @@ function qbSerialize(rows) {
   flush(); return blocks.join("\n\n");
 }
 
+const SUBJS = ["বাংলা", "ইংরেজি", "সাধারণ জ্ঞান", "গণিত", "বিজ্ঞান", "ICT", "মানসিক দক্ষতা", "বাংলাদেশ বিষয়াবলি", "আন্তর্জাতিক বিষয়াবলি", "নার্সিং বিষয়"];
+// "বিষয়: …" লাইন থাকা লেখাকে বিষয়-ঘরে ভাগ করে (পেস্ট করা পুরো ফাইল থেকে দ্রুত ঘর বানাতে)
+function qbBlocksFromText(text, nb) {
+  const out = []; let subj = "", buf = [];
+  const flush = () => { if (buf.join("").trim()) out.push(nb(subj, buf.join("\n").trim())); buf = []; };
+  for (const line of String(text || "").replace(/\r/g, "").split("\n")) { const m = SUBJ_LINE.exec(line); if (m && !/^\s*[0-9০-৯]/.test(line)) { flush(); subj = m[1]; } else buf.push(line); }
+  flush(); return out.length ? out : [nb()];
+}
+
 async function qbPaper(t) {
   const isNew = qbS.p === "new";
   const [papers, old, all, courses] = await Promise.all([isNew ? [] : q(sb.from("qb_papers").select("*").eq("id", qbS.p)), isNew ? [] : q(sb.from("qb_questions").select("*").eq("paper_id", qbS.p).order("sort_order")), q(sb.from("qb_folders").select("*")), qbCourses()]);
@@ -200,35 +212,56 @@ async function qbPaper(t) {
   const backTo = () => qbGo(wing, fid);
   const PFI = [["title", "প্রশ্নপত্রের নাম * (যেমন: ২০১০ বা ২০২৩-২৪ সেশন)"], ["year", "সাল", "number"], ["session", "সেশন (২০০৯-১০)"], ["duration_min", "সময় (মিনিট)", "number"], ["negative_mark", "ভুল উত্তরে কাটা (যেমন ০.২৫)", "number"], ["full_marks", "পূর্ণমান", "number"], ["pdf_url", "প্রশ্নের PDF (ঐচ্ছিক)", "file"], ["solution_url", "সমাধান PDF (ঐচ্ছিক)", "file"], ["sort_order", "ক্রম", "number"], ...qbAccFields(courses), ["is_published", "শিক্ষার্থীদের দেখাবে", "check"]];
   const v = paper ? { ...paper, is_free: paper.is_free === false ? "0" : "1" } : { duration_min: 60, negative_mark: 0.25, is_published: true, is_free: "1", course_id: "" };
-  const editText = qbSerialize(old);
   pane().innerHTML = `<div class="head"><h1>${isNew ? "⚡ নতুন প্রশ্নপত্র + প্রশ্ন" : esc(paper.title)}</h1><button class="btn g" id="back">← ফোল্ডারে ফিরুন</button></div>${qbCrumb(parts)}
 <div class="card"><h3>প্রশ্নপত্রের তথ্য</h3><div class="fields">${PFI.map((f) => field(f, v[f[0]])).join("")}</div>${inherit ? `<p class="mute" style="margin-top:8px">ℹ️ “${esc(inherit.name)}” ফোল্ডার ${inherit.is_free === false ? "পেইড (🔒)" : "কোর্সে যুক্ত (🔗)"}, তাই এখানে আলাদা কিছু না দিলেও এই প্রশ্নপত্র ওই ফোল্ডারের নিয়মেই চলবে।</p>` : ""}</div>
-<div class="card qcard"><h3>প্রশ্ন পেস্ট করুন${old.length ? ` <small class="mute">(এখন ${bn(old.length)}টি প্রশ্ন আছে)</small>` : ""}</h3>
-<p class="sub">সব প্রশ্ন একসাথে পেস্ট করুন (বাংলা বা ইংরেজি)। উত্তর লাইনে "উত্তর: খ" লিখুন, অথবা সঠিক অপশনের পাশে ✓ দিন। Excel/Sheet থেকে কপি করলে কলাম: প্রশ্ন, অপশন ৪টি, উত্তর, ব্যাখ্যা। বিষয় ভাগ করতে আলাদা লাইনে <b>বিষয়: বাংলা</b> লিখুন (এর পরের প্রশ্নগুলো ওই বিষয়ের হবে)।</p>
+<div class="card qcard"><h3>প্রশ্ন যোগ করুন — বিষয় ধরে${old.length ? ` <small class="mute">(এখন ${bn(old.length)}টি প্রশ্ন আছে)</small>` : ""}</h3>
+<p class="sub">প্রতিটি <b>বিষয়ের</b> জন্য আলাদা ঘর: বিষয়ের নাম (বাংলা, ইংরেজি, GK, গণিত…) লিখে ওই বিষয়ের প্রশ্নগুলো পেস্ট করুন। শিক্ষার্থীর কাছে প্রতিটি বিষয়ে প্রশ্ন নম্বর <b>১, ২, ৩, ৪…</b> আবার নতুন করে শুরু হবে। উত্তর লাইনে "উত্তর: খ" লিখুন, অথবা সঠিক অপশনের পাশে ✓ দিন। বিষয় ছাড়া একটাই প্রশ্নপত্র হলে নাম ফাঁকা রেখে একটি ঘরেই পেস্ট করুন।</p>
 ${old.length ? `<div class="qbx-modes"><label><input type="radio" name="md" value="add" checked><span>➕ আগের প্রশ্নের নিচে নতুন প্রশ্ন যোগ করুন</span></label><label><input type="radio" name="md" value="rep"><span>✏️ সব প্রশ্ন এডিট করুন / বদলে দিন</span></label></div>` : ""}
-<div class="qbx-top"><button type="button" class="btn g sm" id="sample">📋 নমুনা ফরম্যাট দেখুন</button><label class="btn g sm" style="cursor:pointer">📂 ফাইল থেকে লোড (.txt / .csv)<input type="file" id="tf" accept=".txt,.csv,.tsv,text/plain" hidden></label><button type="button" class="btn g sm" id="clr">🧹 পরিষ্কার</button></div>
-<div class="fields"><div><label for="dsub">ডিফল্ট বিষয় (ঐচ্ছিক — যেসব প্রশ্নে “বিষয়:” লাইন নেই)</label><input id="dsub" placeholder="যেমন: বাংলা"></div></div>
-<textarea id="raw" class="qbx-ta" rows="16" placeholder="১. বাংলাদেশের রাজধানী কোনটি?&#10;ক) ঢাকা&#10;খ) খুলনা&#10;গ) রাজশাহী&#10;ঘ) সিলেট&#10;উত্তর: ক&#10;ব্যাখ্যা: ঢাকা বাংলাদেশের রাজধানী।"></textarea><div id="preview"></div>
+<div class="qbx-top"><button type="button" class="btn g sm" id="sample">📋 নমুনা ফরম্যাট</button><label class="btn g sm" style="cursor:pointer">📂 ফাইল থেকে লোড (.txt / .csv)<input type="file" id="tf" accept=".txt,.csv,.tsv,text/plain" hidden></label><button type="button" class="btn g sm" id="clr">🧹 সব পরিষ্কার</button></div>
+<datalist id="sj">${SUBJS.map((x) => `<option value="${x}">`).join("")}</datalist>
+<div id="blocks"></div><button type="button" class="btn o" id="addb">+ নতুন বিষয় যোগ</button>
+<div id="preview"></div>
 <div class="row-btns" style="margin-top:16px"><button class="btn o" id="save">${isNew ? "প্রশ্নপত্র ও প্রশ্ন সেভ করুন" : "সেভ করুন"}</button><button class="btn g" id="back2">বাতিল</button></div></div>`;
-  let list = [], dirty = false, wait, buf = { add: "", rep: editText };
+  let list = [], dirty = false, wait, bid = 0;
+  const nb = (subject = "", text = "") => ({ id: ++bid, subject, text });
+  const groupOld = () => { const g = []; old.forEach((o) => { const sj = o.subject || ""; let b = g[g.length - 1]; if (!b || b.subject !== sj) { b = { subject: sj, rows: [] }; g.push(b); } b.rows.push(o); }); return g.map((b) => nb(b.subject, MCQ.serialize(b.rows.map((o) => ({ q: o.question, o: o.options, a: o.answer, e: o.explanation }))))); };
+  const bufs = { add: [nb()], rep: old.length ? groupOld() : [nb()] };
+  let blocks = old.length ? bufs.add : bufs.rep;
   const mode = () => (old.length ? $$("input[name=md]").find((r) => r.checked).value : "rep");
-  $("#raw").value = old.length ? "" : "";
-  const preview = () => {
-    const dsub = $("#dsub").value.trim(); list = qbParse($("#raw").value).map((x) => ({ ...x, subject: x.subject || dsub || null }));
-    const bad = list.filter((p) => p.error).length;
-    $("#preview").innerHTML = list.length ? `<div class="qbx-stat"><span class="chip ok">ঠিক আছে ${bn(list.length - bad)}টি</span>${bad ? `<span class="chip bad">সমস্যা ${bn(bad)}টি</span>` : ""}${mode() === "add" && old.length ? `<span class="chip wait">মোট হবে ${bn(old.length + list.length)}টি</span>` : ""}</div>` + list.map((p, i) => `<div class="card qcard">${p.subject ? `<span class="qbx-sub">${esc(p.subject)}</span>` : ""}<h3>${bn(i + 1)}. ${esc(p.q)}</h3>${p.o.map((o, k) => `<div class="opt ${k === p.a ? "ok" : ""}"><i>${LETTER[k] || k + 1}</i>${esc(o)}</div>`).join("")}${p.e ? `<p class="note">${esc(p.e)}</p>` : ""}${p.error ? `<p class="msg">⚠ ${p.error}</p>` : ""}</div>`).join("") : "";
+  // সব ব্লক থেকে প্রশ্ন বের করা: বিষয় অনুযায়ী (প্রথম আসার ক্রমে) সাজিয়ে, প্রতি বিষয়ে ১ থেকে নম্বর
+  const collect = () => {
+    const order = [], map = {};
+    blocks.forEach((b, bi) => qbParse(b.text).forEach((x) => { const sj = (x.subject || b.subject || "").trim(); if (!(sj in map)) { map[sj] = []; order.push(sj); } map[sj].push({ ...x, subject: sj || null, _b: bi }); }));
+    list = []; order.forEach((sj) => map[sj].forEach((x, i) => list.push({ ...x, _n: i + 1 })));
   };
-  $("#raw").value = old.length ? buf.add : "";
-  $("#raw").oninput = () => { dirty = true; clearTimeout(wait); wait = setTimeout(preview, 250); };
-  $("#dsub").oninput = () => { dirty = true; preview(); };
-  $$("input[name=md]").forEach((r) => (r.onchange = () => { const prev = r.value === "add" ? "rep" : "add"; buf[prev] = $("#raw").value; $("#raw").value = buf[r.value]; preview(); }));
-  $("#sample").onclick = () => { if ($("#raw").value.trim() && !confirm("লেখার জায়গায় নমুনা বসালে এখনকার লেখা মুছে যাবে। বসাবেন?")) return; $("#raw").value = QB_SAMPLE; dirty = true; preview(); };
-  $("#clr").onclick = () => { $("#raw").value = ""; preview(); };
-  $("#tf").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const tx = await f.text(); $("#raw").value = ($("#raw").value ? $("#raw").value.trimEnd() + "\n\n" : "") + tx.replace(/^﻿/, ""); dirty = true; preview(); e.target.value = ""; toast("ফাইল থেকে লেখা এসেছে"); };
+  const qHtml = (p) => `<div class="sbk-q"><h4>${bn(p._n)}. ${esc(p.q)}</h4>${p.o.map((o, k) => `<div class="opt ${k === p.a ? "ok" : ""}"><i>${LETTER[k] || k + 1}</i>${esc(o)}</div>`).join("")}${p.e ? `<p class="note">${esc(p.e)}</p>` : ""}${p.error ? `<p class="msg">⚠ ${p.error}</p>` : ""}</div>`;
+  const preview = () => {
+    collect();
+    blocks.forEach((b, bi) => { const el = pane().querySelector(`[data-pv="${b.id}"]`); if (!el) return; const mine = list.filter((x) => x._b === bi), bad = mine.filter((x) => x.error).length;
+      el.querySelector(".cnt").innerHTML = mine.length ? `<span class="chip ok">${bn(mine.length - bad)}টি ঠিক</span>${bad ? ` <span class="chip bad">${bn(bad)}টি সমস্যা</span>` : ""}` : '<span class="mute">কোনো প্রশ্ন নেই</span>';
+      el.querySelector(".pv").innerHTML = mine.length ? `<details ${bad ? "open" : ""}><summary>প্রিভিউ দেখুন (${bn(mine.length)}টি)</summary>${mine.map(qHtml).join("")}</details>` : ""; });
+    const bad = list.filter((p) => p.error).length, subs = new Set(list.map((x) => x.subject || "")).size;
+    $("#preview").innerHTML = `<div class="sbk-tot"><b>মোট:</b><span class="chip ok">${bn(list.length - bad)}টি প্রশ্ন</span><span class="chip wait">${bn(blocks.length)}টি ঘর · ${bn(subs)}টি বিষয়</span>${bad ? `<span class="chip bad">সমস্যা ${bn(bad)}টি</span>` : ""}${mode() === "add" && old.length ? `<span class="chip wait">সব মিলিয়ে হবে ${bn(old.length + list.length)}টি</span>` : ""}</div>`;
+  };
+  const renderBlocks = () => {
+    $("#blocks").innerHTML = blocks.map((b, i) => `<div class="sbk" data-pv="${b.id}" data-i="${i}"><div class="sbk-h"><span class="sbk-n">${bn(i + 1)}</span><input class="bs" list="sj" placeholder="বিষয়ের নাম (যেমন: বাংলা)" value="${esc(b.subject)}"><span class="cnt"></span><button type="button" class="btn g sm" data-m="up" ${i ? "" : "disabled"}>↑</button><button type="button" class="btn g sm" data-m="dn" ${i < blocks.length - 1 ? "" : "disabled"}>↓</button><button type="button" class="btn d sm" data-m="rm">✕ মুছুন</button></div><textarea class="bt" placeholder="১. বাংলাদেশের রাজধানী কোনটি?&#10;ক) ঢাকা&#10;খ) খুলনা&#10;গ) রাজশাহী&#10;ঘ) সিলেট&#10;উত্তর: ক&#10;ব্যাখ্যা: ঢাকা বাংলাদেশের রাজধানী।">${esc(b.text)}</textarea><div class="pv sbk-pv"></div></div>`).join("");
+    preview();
+  };
+  const find = (el) => blocks.find((b) => String(b.id) === el.closest(".sbk").dataset.pv);
+  $("#blocks").oninput = (e) => { const b = find(e.target); if (!b) return; dirty = true; if (e.target.classList.contains("bs")) b.subject = e.target.value; else { b.text = e.target.value; } clearTimeout(wait); wait = setTimeout(preview, 250); };
+  $("#blocks").onclick = (e) => { const m = e.target.closest("[data-m]"); if (!m) return; const i = +m.closest(".sbk").dataset.i; dirty = true;
+    if (m.dataset.m === "rm") { if (blocks[i].text.trim() && !confirm("এই বিষয়ের সব লেখা মুছে যাবে। নিশ্চিত?")) return; blocks.splice(i, 1); if (!blocks.length) blocks.push(nb()); }
+    else { const j = m.dataset.m === "up" ? i - 1 : i + 1; [blocks[i], blocks[j]] = [blocks[j], blocks[i]]; }
+    renderBlocks(); };
+  $("#addb").onclick = () => { blocks.push(nb()); dirty = true; renderBlocks(); const t = $$("#blocks .bs"); t[t.length - 1].focus(); };
+  $$("input[name=md]").forEach((r) => (r.onchange = () => { const prev = r.value === "add" ? "rep" : "add"; bufs[prev] = blocks; blocks = bufs[r.value]; renderBlocks(); }));
+  $("#sample").onclick = () => { if (blocks.some((b) => b.text.trim()) && !confirm("নমুনা বসালে এখনকার লেখা বদলে যাবে। বসাবেন?")) return; blocks = qbBlocksFromText(QB_SAMPLE, nb); if (old.length) bufs[mode()] = blocks; dirty = true; renderBlocks(); };
+  $("#clr").onclick = () => { if (blocks.some((b) => b.text.trim()) && !confirm("সব ঘরের লেখা মুছে যাবে। নিশ্চিত?")) return; blocks = [nb()]; if (old.length) bufs[mode()] = blocks; renderBlocks(); };
+  $("#tf").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const tx = (await f.text()).replace(/^\uFEFF/, ""), add = qbBlocksFromText(tx, nb); const last = blocks[blocks.length - 1]; blocks = last && !last.text.trim() && !last.subject.trim() ? [...blocks.slice(0, -1), ...add] : [...blocks, ...add]; if (old.length) bufs[mode()] = blocks; dirty = true; renderBlocks(); e.target.value = ""; toast("ফাইল থেকে লেখা এসেছে"); };
+  renderBlocks();
   const leave = () => { if (!dirty || confirm("সেভ না করে ফিরে যাবেন?")) backTo(); };
   $("#back").onclick = leave; $("#back2").onclick = leave;
   pane().querySelector(".crumbs").onclick = (e) => { const a = e.target.closest("a[data-i]"); if (!a) return; e.preventDefault(); if (dirty && !confirm("সেভ না করে ফিরে যাবেন?")) return; const s = parts[+a.dataset.i][1]; qbGo(s.w, s.f, s.p); };
-  preview();
   $("#save").onclick = async () => {
     preview();
     const o = readFields(PFI); if (!o.title) return toast("প্রশ্নপত্রের নাম দিন", true);
