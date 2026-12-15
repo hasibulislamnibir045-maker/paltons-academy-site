@@ -1,8 +1,9 @@
 /* সারা ওয়েবসাইটের ফন্ট: সলিমান লিপি (SolaimanLipi) */
 /* ওজন শুধু 400 ঘোষণা: তাহলে ব্রাউজার bold (600+) চাইলে নিজে মোটা করে দেখায়। 100-900 ঘোষণা করলে সব পাতলা দেখাত। */
 @font-face{font-family:'SolaimanLipi';src:url('../fonts/solaimanlipi.woff2') format('woff2'),url('../fonts/solaimanlipi.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
-/* ওজন: bold (600+) ব্রাউজার নিজে মোটা করে; শুধু হেডিংয়ে সামান্য extra stroke। সাধারণ লেখায় প্রায় নেই। */
-body{-webkit-text-stroke:.06px currentColor}
-h3{-webkit-text-stroke:.15px currentColor}
-h1,h2{-webkit-text-stroke:.3px currentColor}
-input,textarea,select,b,strong,th,label,.btn,button,nav a,.chip,h4,h5,h6{-webkit-text-stroke:0}
+/* সব লেখা normal; শুধু হেডলাইন (h1-h3) ও হিরো শিরোনাম মোটা। কৃত্রিম bold বন্ধ — ওটাই যুক্তাক্ষর এলোমেলো করছিল। */
+html{font-synthesis:none}
+*,*::before,*::after{font-weight:400!important;-webkit-text-stroke:0}
+h1,h2{-webkit-text-stroke:.55px currentColor}
+h3{-webkit-text-stroke:.3px currentColor}
+#heroTitle,#heroTitle .w{font-synthesis:weight;font-weight:700!important}
