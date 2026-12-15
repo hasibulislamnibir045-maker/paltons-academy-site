@@ -1,2 +1,9 @@
 /* সারা ওয়েবসাইটের ফন্ট: সলিমান লিপি (SolaimanLipi) */
-@font-face{font-family:'SolaimanLipi';src:url('../fonts/solaimanlipi.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+/* ওজন শুধু 400 ঘোষণা: তাহলে ব্রাউজার bold (600+) চাইলে নিজে মোটা করে দেখায়। 100-900 ঘোষণা করলে সব পাতলা দেখাত। */
+@font-face{font-family:'SolaimanLipi';src:url('../fonts/solaimanlipi.woff2') format('woff2'),url('../fonts/solaimanlipi.woff') format('woff');font-weight:400;font-style:normal;font-display:swap}
+/* সাধারণ লেখা একটু ভরাট, হেডিং/বোল্ড আরও মোটা (লিপিতে আলাদা Bold ফাইল নেই, তাই stroke দিয়ে ওজন বাড়ানো) */
+body{-webkit-text-stroke:.22px currentColor}
+h4,h5,h6,b,strong,th,label,.btn,button,nav a,.chip{-webkit-text-stroke:.45px currentColor}
+h3{-webkit-text-stroke:.6px currentColor}
+h1,h2{-webkit-text-stroke:.9px currentColor}
+input,textarea,select{-webkit-text-stroke:0}
