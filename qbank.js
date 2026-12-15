@@ -1,5 +1,6 @@
 (async () => {
-  const root = $("#qb"), tab = param("tab") === "notes" ? "notes" : "uni";
+  const root = $("#qb"); root.addEventListener("click", (e) => { const d = e.target.closest("[data-dl]"); if (d) { e.preventDefault(); pdfGate(() => window.open(d.href, "_blank", "noopener")); } });
+  const tab = param("tab") === "notes" ? "notes" : "uni";
   const head = (t) => `<div class="stitle rv"><h2>প্রশ্ন<em>ব্যাংক</em></h2><p>উইং বেছে ফোল্ডার খুলুন — বিগত বছরের পুরো প্রশ্নপত্র উত্তরসহ পড়ুন, অনুশীলন করুন, PDF নামান।</p></div>
 <div class="qtabs"><a class="${t === "uni" ? "on" : ""}" href="qbank.html">📂 প্রশ্নব্যাংক</a><a class="${t === "notes" ? "on" : ""}" href="qbank.html?tab=notes">📄 PDF নোট ও আর্কাইভ</a></div>`;
 
@@ -59,7 +60,7 @@
     const c = x.q_count ?? cnt[x.id] ?? 0, lk = lockOf(x), bs = best[x.id];
     return `<div class="qpc"><div class="qy"><b>${x.year ? bn(x.year).replace(/,/g, "") : "—"}</b><small>${esc(x.session || "সাল")}</small></div>
 <div class="qpb"><b>${esc(x.title)} ${badge(x)}</b><span class="qm"><i>❓ ${bn(c)}টি প্রশ্ন</i><i>⏱ ${bn(x.duration_min || 0)} মিনিট</i>${x.full_marks ? `<i>🎯 ${bn(x.full_marks)} নম্বর</i>` : ""}${bs !== undefined ? `<i class="qbest">🏆 সেরা ${bn(Math.round(bs * 100))}%</i>` : ""}${Number(x.negative_mark) ? `<i>➖ ${bn(x.negative_mark)} নেগেটিভ</i>` : ""}</span></div>
-<div class="qpa">${lk ? `<a class="btn o sm" href="qpaper.html?id=${x.id}&mode=read">👁 প্রিভিউ</a><a class="btn sm" href="course.html?id=${lk}">🔒 কোর্সে ভর্তি হয়ে আনলক করুন</a>` : c ? `<a class="btn o sm" href="qpaper.html?id=${x.id}&mode=read">📖 পড়ুন (উত্তরসহ)</a><a class="btn sm" href="qpaper.html?id=${x.id}&mode=practice">✍️ অনুশীলন</a><a class="btn g sm" href="qpaper.html?id=${x.id}&mode=read&pdf=1">📄 PDF</a><a class="btn g sm" href="qpaper.html?id=${x.id}&mode=read&pdf=1&ans=1">📄 উত্তরসহ PDF</a>` : '<span class="chip wait">শীঘ্রই আসছে</span>'}${url(x.pdf_url) ? `<a class="btn g sm" target="_blank" rel="noopener" href="${esc(x.pdf_url)}">📎 ফাইল</a>` : ""}</div></div>`;
+<div class="qpa">${lk ? `<a class="btn o sm" href="qpaper.html?id=${x.id}&mode=read">👁 প্রিভিউ</a><a class="btn sm" href="course.html?id=${lk}">🔒 কোর্সে ভর্তি হয়ে আনলক করুন</a>` : c ? `<a class="btn o sm" href="qpaper.html?id=${x.id}&mode=read">📖 পড়ুন (উত্তরসহ)</a><a class="btn sm" href="qpaper.html?id=${x.id}&mode=practice">✍️ অনুশীলন</a><a class="btn g sm" href="qpaper.html?id=${x.id}&mode=read&pdf=1">📄 PDF</a><a class="btn g sm" href="qpaper.html?id=${x.id}&mode=read&pdf=1&ans=1">📄 উত্তরসহ PDF</a>` : '<span class="chip wait">শীঘ্রই আসছে</span>'}${url(x.pdf_url) ? `<a class="btn g sm" data-dl target="_blank" rel="noopener" href="${esc(x.pdf_url)}">📎 ফাইল</a>` : ""}</div></div>`;
   };
   const folderCard = (x) => { const d = deep(x.id), n = papersIn(x.id).length + d.p; return `<a class="quni" href="qbank.html?f=${x.id}" style="--g:${wg(x.wing)}"><span class="ql">${esc(x.icon || "📁")}</span><b>${esc(x.name)}</b>${badge(x)}<small>${d.f || papersIn(x.id).length ? `${d.f ? bn(d.f) + "টি ফোল্ডার · " : ""}${bn(n)}টি প্রশ্নপত্র` : "শীঘ্রই আসছে"}</small><i>খুলুন →</i></a>`; };
   const hero = (w, icon, t, sub) => `<div class="qhero" style="background:${wg(w)}"><span class="ql">${icon}</span><div><h3>${esc(t)}</h3><p>${sub}</p></div></div>`;

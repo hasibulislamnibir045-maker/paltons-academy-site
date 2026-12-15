@@ -206,3 +206,61 @@ function devCredit() {
   const inner = `${mark}<span><small>Developed by</small><b>${esc(d.name)}</b></span>`;
   return d.url ? `<a class="dev" href="${esc(d.url)}" target="_blank" rel="noopener">${inner}</a>` : `<span class="dev">${inner}</span>`;
 }
+
+/* ===== PDF সাবস্ক্রিপশন গেট (update-17.sql) ===== */
+let _pdfSt = null;
+async function pdfStatus(force) {
+  if (_pdfSt && !force) return _pdfSt;
+  const u = me && me();
+  if (!u) return (_pdfSt = { login: false, allowed: false });
+  let r = await sb.rpc("my_pdf_status");
+  if (r.error) {
+    const r2 = await sb.rpc("can_download_pdf");
+    if (r2.error) return (_pdfSt = { login: true, allowed: false, missing: true });
+    return (_pdfSt = { login: true, allowed: !!r2.data });
+  }
+  const d = r.data || {};
+  return (_pdfSt = { login: true, allowed: !!d.allowed, expires_at: d.expires_at, pending: !!d.pending });
+}
+async function pdfGate(then) {
+  let st;
+  try { st = await pdfStatus(true); } catch (e) { st = { login: !!(me && me()), allowed: false, missing: true }; }
+  if (st.allowed) return then();
+  pdfModal(st, then);
+}
+async function pdfModal(st, then) {
+  if (!document.getElementById("pdm-css")) {
+    const s = document.createElement("style"); s.id = "pdm-css";
+    s.textContent = `.pdm{position:fixed;inset:0;background:rgba(10,15,30,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:14px}.pdm>div{background:#fff;border-radius:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:22px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.35)}.pdm h3{margin:0 0 6px;font-weight:800}.pdm .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:22px;cursor:pointer}.pdm .pl{display:flex;gap:10px;align-items:center;border:2px solid #e2e8f0;border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}.pdm .pl:has(input:checked){border-color:#4f46e5;background:#eef2ff}.pdm .pl b{flex:1}.pdm input.i{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;margin:5px 0;font:inherit}.pdm .nt{background:#fff7ed;border-radius:10px;padding:10px;font-size:13px;margin:8px 0}`;
+    document.head.appendChild(s);
+  }
+  const ov = document.createElement("div"); ov.className = "pdm";
+  const close = () => { ov.remove(); document.removeEventListener("keydown", esc_); };
+  const esc_ = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", esc_);
+  ov.addEventListener("click", (e) => { if (e.target === ov) close(); });
+  const box = (h) => { ov.innerHTML = `<div><button class="x" type="button" aria-label="বন্ধ">✕</button><h3>📄 PDF ডাউনলোড সাবস্ক্রিপশন</h3>${h}</div>`; ov.querySelector(".x").onclick = close; };
+  document.body.appendChild(ov);
+  const next = encodeURIComponent(location.pathname.split("/").pop() + location.search);
+  if (!st.login) return box(`<p>PDF ডাউনলোড করতে লগইন করে সাবস্ক্রিপশন নিতে হবে। পড়া ও অনুশীলন সবসময় ফ্রি।</p><a class="btn" href="login.html?next=${next}">লগইন করুন</a>`);
+  if (st.missing) return box(`<p>সাবস্ক্রিপশন সিস্টেম এখনো চালু হয়নি। অ্যাডমিনের সাথে যোগাযোগ করুন।</p>`);
+  if (st.pending) return box(`<p>⏳ আপনার অনুরোধ অনুমোদনের অপেক্ষায় আছে। অ্যাডমিন যাচাই করলেই ডাউনলোড চালু হবে।</p>`);
+  box(`<p>লোড হচ্ছে…</p>`);
+  const { data: plans, error } = await sb.from("pdf_plans").select("*").eq("is_active", true).order("sort_order");
+  if (error) return box(`<p>সাবস্ক্রিপশন সিস্টেম এখনো চালু হয়নি।</p>`);
+  if (!plans || !plans.length) return box(`<p>এখনো কোনো প্ল্যান নেই। অ্যাডমিনের সাথে যোগাযোগ করুন।</p>`);
+  const S = (typeof settings === "function" ? await settings() : {}) || {};
+  const list = plans.map((p, i) => `<label class="pl"><input type="radio" name="pp" value="${p.id}" ${i ? "" : "checked"}><b>${esc(p.name)}${p.note ? `<br><small style="font-weight:400">${esc(p.note)}</small>` : ""}</b><span>${p.price > 0 ? "৳" + bn(p.price) : "ফ্রি"} · ${bn(p.duration_days)} দিন</span></label>`).join("");
+  box(`<p>একটি প্ল্যান বেছে নিন। পেমেন্টের পর অ্যাডমিন অনুমোদন দিলে ডাউনলোড চালু হবে।</p>${list}<div class="nt">${S.bkash_number ? `bKash নম্বরে (${esc(S.bkash_number)}) Send Money করুন।<br>` : ""}${esc(S.pdf_pay_note || "")}</div><input class="i" id="pdt" placeholder="TrxID"><input class="i" id="pdp" placeholder="যে bKash নম্বর থেকে পাঠিয়েছেন (01XXXXXXXXX)" inputmode="numeric"><button class="btn" type="button" id="pds" style="width:100%">অনুরোধ পাঠান</button>`);
+  ov.querySelector("#pds").onclick = async (e) => {
+    const b = e.target, plan = ov.querySelector("input[name=pp]:checked").value;
+    b.disabled = true;
+    const r = await sb.rpc("request_pdf_subscription", { p_plan: plan, p_trx: ov.querySelector("#pdt").value.trim().toUpperCase(), p_phone: ov.querySelector("#pdp").value.trim() });
+    b.disabled = false;
+    if (r.error) return toast(r.error.message, true);
+    toast("অনুরোধ পাঠানো হয়েছে ✓"); _pdfSt = null; box(`<p>⏳ অনুরোধ পাঠানো হয়েছে। অ্যাডমিন অনুমোদন দিলে ডাউনলোড করতে পারবেন।</p>`);
+  };
+}
+async function pdfStatusLine(el) {
+  try { const st = await pdfStatus(); if (el && st.allowed) el.innerHTML = `✓ সাবস্ক্রাইবড${st.expires_at ? " — মেয়াদ " + bn(new Date(st.expires_at).toLocaleDateString("en-GB")) + " পর্যন্ত" : ""}`; } catch (e) {}
+}

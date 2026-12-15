@@ -1,7 +1,15 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://lerwbxuduejakwhhjray.supabase.co" crossorigin><meta name="viewport" content="width=device-width,initial-scale=1"><title>অ্যাডমিন লগইন | পল্টন’স একাডেমি</title><meta name="robots" content="noindex"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="../app.css"></head>
+<html lang="bn"><head><meta charset="utf-8"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://lerwbxuduejakwhhjray.supabase.co" crossorigin><meta name="viewport" content="width=device-width,initial-scale=1"><title>অ্যাডমিন লগইন | পল্টন’স একাডেমি</title><meta name="robots" content="noindex"><link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="../app.css"><style>
+body{min-height:100vh;margin:0;background:radial-gradient(1100px 600px at 15% -10%,#4338ca66,transparent),radial-gradient(900px 600px at 95% 110%,#f9731666,transparent),linear-gradient(135deg,#0b1020,#1e1b4b 60%,#312e81)!important;display:grid;place-items:center;color:#0f172a}
+main.wrap{width:100%;max-width:440px;padding:20px}
+.card.box{background:#fffffff2;border:0;border-radius:24px;padding:34px 30px;box-shadow:0 30px 70px #0007;position:relative;overflow:hidden}
+.card.box::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#2563eb,#7c3aed,#059669,#f97316,#db2777)}
+.alogo{display:flex;align-items:center;gap:12px;margin-bottom:14px}.alogo i{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#4f46e5,#db2777);color:#fff;display:grid;place-items:center;font:700 24px 'SolaimanLipi';font-style:normal;box-shadow:0 8px 20px #4f46e566}.alogo b{font-size:19px}.alogo small{display:block;color:#64748b;font-size:12.5px}
+.card.box h1{font-size:26px;margin:6px 0 4px}.card.box input{border-radius:12px}.card.box .btn.w{border-radius:12px;padding:12px}
+.linkb{display:block;text-align:center;margin-top:10px;color:#4f46e5}
+</style></head>
 <body>
-<main class="wrap"><form class="card box" id="f"><h1>অ্যাডমিন লগইন</h1><p class="sub">শুধু অনুমোদিত অ্যাডমিনদের জন্য।</p>
+<main class="wrap"><form class="card box" id="f"><div class="alogo"><i>প</i><span><b>পল্টন’স একাডেমি</b><small>অ্যাডমিন প্যানেল</small></span></div><h1>অ্যাডমিন লগইন</h1><p class="sub">শুধু অনুমোদিত অ্যাডমিনদের জন্য।</p>
 <label for="em">ইমেইল</label><input id="em" type="email" autocomplete="email" required><label for="pw">পাসওয়ার্ড</label><input id="pw" type="password" autocomplete="current-password" required>
 <button class="btn w" id="go">লগইন করুন</button><button class="btn g w" type="button" id="gg">Google দিয়ে লগইন</button><p class="msg" id="msg"></p>
 <a class="linkb" href="../login.html">পাসওয়ার্ড ভুলে গেছেন?</a><a class="linkb" href="../index.html">ওয়েবসাইটে ফিরে যান</a></form></main>
