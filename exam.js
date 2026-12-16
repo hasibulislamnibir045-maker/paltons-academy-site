@@ -5,7 +5,7 @@ async function intro(id) {
   const { data, error } = await sb.rpc("list_exams");
   const x = (data || []).find((e) => e.id === id);
   if (error || !x) return fail(error?.message || "পরীক্ষাটি পাওয়া যায়নি, অথবা এই কোর্সে আপনি যুক্ত নন।");
-  if (x.kind === "written") return written(x);
+  if (x.kind === "written") return location.replace("wexam.html?id=" + x.id);
   const board = (await sb.rpc("leaderboard", { p_exam: id })).data || [];
   app.innerHTML = `<main class="wrap sec" style="max-width:720px"><a class="tag" href="dashboard.html#exams">← সব পরীক্ষা</a><div class="card qcard"><h1>${esc(x.title)}</h1><p class="sub">${esc(x.course || "সবার জন্য ফ্রি")}</p>
 <p>প্রশ্ন: <b>${bn(x.questions)}টি</b> · সময়: <b>${bn(x.duration_min)} মিনিট</b> · ভুল উত্তরে কাটা: <b>${bn(x.negative_mark)}</b>${x.max_attempts ? ` · সুযোগ: <b>${bn(x.used)}/${bn(x.max_attempts)}</b>` : ""}</p>

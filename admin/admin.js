@@ -151,7 +151,7 @@ V.courses = async () => {
   const wings = await q(sb.from("wings").select("id,name"));
   return crud({ table: "courses", title: "কোর্স", name: "title", flag: "status", sub: (r) => `${r.price ? "৳" + (r.discount_price ?? r.price) : "ফ্রি"} · ${r.duration || ""}`,
     defaults: { status: "published" },
-    fields: [["title", "কোর্সের নাম *"], ["wing_id", "উইং", "select", [["", "বাছুন"], ...wings.map((w) => [w.id, w.name])]], ["duration", "সময়কাল (যেমন ৬ মাস)"], ["total_classes", "মোট কয়টি ক্লাস হবে", "number"], ["price", "মূল্য (ফ্রি হলে ০)", "number"], ["discount_price", "ছাড়ের মূল্য", "number"], ["thumbnail_url", "থাম্বনেইল ছবির লিংক", "file"], ["routine_pdf_url", "📄 রুটিন PDF (লিংক বা আপলোড)", "file"], ["status", "অবস্থা", "select", [["published", "প্রকাশিত"], ["draft", "খসড়া"]]], ["short_description", "সংক্ষিপ্ত বিবরণ", "area"], ["description", "বিস্তারিত", "area"]],
+    fields: [["title", "কোর্সের নাম *"], ["wing_id", "উইং (এই উইংয়ের হোম/উইং পেজে দেখাবে)", "select", [["", "বাছুন"], ...wings.map((w) => [w.id, (/^Job/.test(w.name) ? "💼 " : /^Univ/.test(w.name) ? "🎓 " : /^Nurs/.test(w.name) ? "🩺 " : "") + w.name])]], ["duration", "সময়কাল (যেমন ৬ মাস)"], ["total_classes", "মোট কয়টি ক্লাস হবে", "number"], ["price", "মূল্য (ফ্রি হলে ০)", "number"], ["discount_price", "ছাড়ের মূল্য", "number"], ["thumbnail_url", "থাম্বনেইল ছবির লিংক", "file"], ["routine_pdf_url", "📄 রুটিন PDF (লিংক বা আপলোড)", "file"], ["status", "অবস্থা", "select", [["published", "প্রকাশিত"], ["draft", "খসড়া"]]], ["short_description", "সংক্ষিপ্ত বিবরণ", "area"], ["description", "বিস্তারিত", "area"]],
     prepare: (o, row) => ({ ...o, price: o.price ?? 0, total_classes: Math.round(o.total_classes || 0), ...(row ? {} : { slug: "c-" + Date.now().toString(36) }) }) });
 };
 

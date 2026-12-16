@@ -88,35 +88,3 @@ ${rows.length ? `<div class="card tw"><table><tr><th>#</th><th>নাম</th><th
   };
 }
 
-function writtenForm(x, courses, pre) {
-  ++turn;
-  const F = [["title", "পরীক্ষার নাম *"], ["course_id", "কোন কোর্সের জন্য", "select", [["", "সবার জন্য ফ্রি (লগইন লাগবে)"], ...courses.map((c) => [c.id, c.title])]], ["full_marks", "পূর্ণমান", "number"], ["starts_at", "শুরুর সময় (ঐচ্ছিক)", "datetime-local"], ["ends_at", "জমার শেষ সময় (ঐচ্ছিক)", "datetime-local"], ["paper_url", "প্রশ্নপত্রের PDF / ছবি", "file"], ["paper_text", "প্রশ্ন লিখে দিন", "area"], ["is_published", "প্রকাশ করুন", "check"]];
-  const v = x ? { ...x, starts_at: local(x.starts_at), ends_at: local(x.ends_at) } : { is_published: true, ...pre };
-  pane().innerHTML = `<div class="head"><h1>${x ? "লিখিত পরীক্ষা এডিট" : "নতুন লিখিত পরীক্ষা"}</h1><button class="btn g" id="back">← তালিকা</button></div><form class="card" id="wform"><div class="fields">${F.map((f) => field(f, v[f[0]])).join("")}</div><button class="btn o" style="margin-top:14px">সেভ করুন</button></form>`;
-  $("#back").onclick = () => V.exams();
-  $("#wform").onsubmit = async (e) => {
-    e.preventDefault();
-    const o = readFields(F);
-    if (!o.title) return toast("পরীক্ষার নাম দিন", true);
-    if (!o.paper_text && !o.paper_url) return toast("প্রশ্ন লিখুন অথবা ফাইল দিন", true);
-    for (const k of ["starts_at", "ends_at"]) o[k] = o[k] && new Date(o[k]).toISOString();
-    o.kind = "written";
-    await q(x ? sb.from("exams").update(o).eq("id", x.id) : sb.from("exams").insert(o));
-    toast("সেভ হয়েছে"); V.exams();
-  };
-}
-
-async function writtenResults(x) {
-  const t = ++turn;
-  const rows = await q(sb.from("written_submissions").select("*,profiles(full_name,email)").eq("exam_id", x.id).order("submitted_at"));
-  if (t !== turn) return;
-  pane().innerHTML = `<div class="head"><h1>${esc(x.title)}: খাতা (${bn(rows.length)})</h1><button class="btn g" id="back">← তালিকা</button></div>
-${rows.length ? rows.map((r) => `<form class="card qcard" data-id="${r.id}"><b>${esc(r.profiles?.full_name || r.profiles?.email || "-")}</b> <small>${day(r.submitted_at)}</small><p style="white-space:pre-wrap">${esc(r.answer_text || "")}</p>${url(r.answer_url) ? `<p><a class="btn g sm" target="_blank" rel="noopener" href="${esc(r.answer_url)}">খাতা খুলুন</a></p>` : ""}
-<div class="fields"><div><label>নম্বর${x.full_marks ? " (পূর্ণমান " + bn(x.full_marks) + ")" : ""}</label><input name="marks" type="number" step="any" min="0" ${x.full_marks ? `max="${x.full_marks}"` : ""} value="${r.marks ?? ""}" required></div><div><label>মন্তব্য</label><input name="feedback" value="${esc(r.feedback || "")}"></div></div><button class="btn sm" style="margin-top:10px">নম্বর সেভ</button></form>`).join("") : empty("এখনো কেউ উত্তর জমা দেয়নি।")}`;
-  $("#back").onclick = () => V.exams();
-  $$("form[data-id]").forEach((f) => f.onsubmit = async (e) => {
-    e.preventDefault();
-    await q(sb.from("written_submissions").update({ marks: Number(f.elements.marks.value), feedback: f.elements.feedback.value.trim() || null }).eq("id", f.dataset.id));
-    toast("নম্বর সেভ হয়েছে");
-  });
-}

@@ -2,7 +2,7 @@
 (async () => {
   const KEYS = Object.keys(WINGS);
   let tab = KEYS.includes(param("w")) ? param("w") : "";
-  let courses = [], open = new Map(), M = null, failed = false, timer = null;
+  let META = {}, courses = [], open = new Map(), M = null, failed = false, timer = null;
   const now = () => Date.now();
   const state = (x) => {
     const s = x.starts_at ? new Date(x.starts_at).getTime() : null, e = x.ends_at ? new Date(x.ends_at).getTime() : null;
@@ -20,8 +20,8 @@
 
   async function load() {
     try {
-      const [c, m] = await Promise.all([allCourses(), me()]);
-      M = m; failed = !!c.error; courses = c.data || [];
+      const [c, m, mt] = await Promise.all([allCourses(), me(), examMeta()]);
+      META = mt; M = m; failed = !!c.error; courses = c.data || [];
       const mine = M ? (await sb.rpc("list_exams")).data || [] : [];
       open = new Map(mine.map((x) => [x.id, x]));
     } catch (e) { failed = true; }
@@ -31,8 +31,9 @@
   function batches() {
     const out = [];
     courses.forEach((c) => {
-      const ex = (c.o?.exams || []).map((x) => ({ ...(open.get(x.id) || {}), ...x, ok: open.has(x.id) }));
+      const ex = (c.o?.exams || []).map((x) => ({ ...(open.get(x.id) || {}), ...x, ends_at: x.ends_at || META[x.id]?.ends_at, ok: open.has(x.id) })).filter((x) => !isModel(x, META));
       mine_extra(c, ex);
+      for (let i = ex.length - 1; i >= 0; i--) if (isModel(ex[i], META)) ex.splice(i, 1);
       if (!ex.length) return;
       const wing = KEYS.find((k) => inWing(c, k)) || "";
       out.push({ c, wing, ex: ex.sort((a, b) => (a.starts_at ? new Date(a.starts_at) : 1e15) - (b.starts_at ? new Date(b.starts_at) : 1e15)) });
@@ -47,8 +48,9 @@
   function examRow(x, c) {
     const st = state(x), ch = CH[st];
     const meta = [x.kind === "written" ? "✍️ লিখিত" : "📝 MCQ", x.questions ? bn(x.questions) + "টি প্রশ্ন" : "", x.duration_min ? bn(x.duration_min) + " মিনিট" : "", x.full_marks ? "পূর্ণমান " + bn(x.full_marks) : ""].filter(Boolean).join(" · ");
+    const href = x.kind === "written" ? "wexam.html" : "exam.html";
     const cta = x.ok
-      ? (st === "done" ? `<a class="btn g sm" href="exam.html?id=${x.id}">ফলাফল / দেখুন</a>` : st === "soon" ? `<span class="btn g sm dis">শুরুর অপেক্ষায়</span>` : `<a class="btn o sm" href="exam.html?id=${x.id}">পরীক্ষা দিন</a>`)
+      ? (st === "done" ? `<a class="btn g sm" href="${href}?id=${x.id}">ফলাফল / দেখুন</a>` : st === "soon" ? `<span class="btn g sm dis">শুরুর অপেক্ষায়</span>` : `<a class="btn o sm" href="${href}?id=${x.id}">${x.kind === "written" ? "খাতা জমা দিন" : "পরীক্ষা দিন"}</a>`)
       : M ? `<a class="btn g sm" href="course.html?id=${c.id}">🔒 কোর্সে ভর্তি হন</a>` : `<a class="btn g sm" href="login.html?next=${encodeURIComponent("exambatch.html")}">🔒 লগইন করুন</a>`;
     return `<div class="eb-ex ${st}"><span class="eb-st ${ch[1]}">${ch[0]}</span><div class="eb-in"><b>${esc(x.title)}</b><small>🗓 ${when(x.starts_at)}${x.ends_at ? " → " + when(x.ends_at) : ""}</small><small>${meta}</small>${st === "soon" ? `<small class="cd" data-t="${esc(x.starts_at)}">⏳ ${left(x.starts_at)}</small>` : ""}</div>${cta}</div>`;
   }

@@ -12,6 +12,19 @@ const allCourses = async () => {
   const [r, o] = await Promise.all([sb.from("courses").select("id,title,short_description,duration,price,discount_price,thumbnail_url,wing_id,wings(name)").eq("status", "published").order("created_at", { ascending: false }), overview()]);
   return { data: r.data?.map((c) => ({ ...c, o: o[c.id] })), error: r.error };
 };
+// পরীক্ষার category/ends_at — public_overview-তে নেই, তাই আলাদা করে আনা (RLS/কলাম না থাকলে খালি মানচিত্র)
+const examMeta = async () => {
+  try {
+    let r = await sb.from("exams").select("id,kind,category,ends_at");
+    if (r.error) r = await sb.from("exams").select("id,kind");
+    return Object.fromEntries((r.data || []).map((x) => [x.id, x]));
+  } catch (e) { return {}; }
+};
+const isModel = (x, M) => ((M && M[x.id]?.category) || x.category) === "model";
+const wingChips = (cur, base, counts) => `<div class="wchips">${[["", "💠 সব উইং"], ...Object.entries(WINGS).map(([k, w]) => [k, w.icon + " " + w.bn])].map(([k, l]) => `<a class="wchip ${k} ${k === cur ? "on" : ""}" href="${base}${k ? "?w=" + k : ""}">${l}${counts ? `<em>${bn(counts[k || "all"] || 0)}</em>` : ""}</a>`).join("")}</div>`;
+const wingOf = (c) => Object.keys(WINGS).find((k) => inWing(c, k)) || "";
+const loadErr = (msg) => `<div class="empty"><p>${msg || "লোড করা যায়নি।"}</p><button class="btn" onclick="location.reload()">↻ আবার চেষ্টা করুন</button></div>`;
+
 const counts = (o) => o ? `<span class="counts"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.500l6 3.500-6 3.500z"/></svg>${bn(o.done)}${o.total ? "/" + bn(o.total) : ""} ক্লাস</span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>${bn(o.notes)} নোট</span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>${bn(o.exams.length)} পরীক্ষা</span><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.500 3-5.500 6.500-5.500s6.500 2 6.500 5.500M16 5a3.500 3.500 0 0 1 0 7M18 14.800c2 .7 3.500 2.300 3.500 5.200"/></svg>${bn(o.students)} জন</span></span>` : "";
 const card = (c) => {
   const off = c.discount_price > 0 && c.price > c.discount_price ? Math.round((1 - c.discount_price / c.price) * 100) : 0;

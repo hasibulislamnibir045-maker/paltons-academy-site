@@ -3,6 +3,7 @@ const k = WINGS[param("w")] ? param("w") : "job", W = WINGS[k];
 document.title = W.bn + " | পল্টন’স একাডেমি";
 $("#whero").className = "whero " + k;
 $("#whero .wrap").innerHTML = `<a href="index.html">← হোম</a><h1>${W.icon} ${W.title}</h1><p>${W.text}</p><div class="chips">${W.items.map((i) => `<span>${i}</span>`).join("")}</div>
+<div class="wtabs" id="wtabs"><a href="#courses">📚 কোর্স</a><a href="exambatch.html?w=${k}">🗓 এক্সাম ব্যাচ</a><a href="written.html?w=${k}">✍️ লিখিত ব্যাচ</a><a href="modeltest.html?w=${k}">🧪 মডেল টেস্ট</a><a href="qbank.html?w=${k}">🗂 প্রশ্নব্যাংক</a></div>
 <div class="row-btns"><a class="btn o" href="#courses">কোর্স দেখুন</a><a class="btn g" href="#routine">রুটিন ও ক্যালেন্ডার</a></div>`;
 $("#whero .wrap").insertAdjacentHTML("beforeend", `<ul class="feats">${W.feats.map((i) => `<li>✔ ${i}</li>`).join("")}</ul><div class="chips other">${Object.entries(WINGS).filter(([x]) => x !== k).map(([x, o]) => `<a href="wing.html?w=${x}">${o.icon} ${o.bn} →</a>`).join("")}</div>`);
 
@@ -11,7 +12,7 @@ $("#whero .wrap").insertAdjacentHTML("beforeend", `<ul class="feats">${W.feats.m
   const rows = (c.data || []).filter((x) => inWing(x, k));
   const grid = $("#courseGrid");
   if (!rows.length) {
-    grid.innerHTML = empty(c.error ? "কোর্স লোড করা যায়নি।" : "এই উইং-এর কোর্স শীঘ্রই আসছে।", '<a class="btn" href="apply.html">ভর্তি আবেদন করুন</a>');
+    grid.innerHTML = c.error ? loadErr("কোর্স লোড করা যায়নি।") : empty("এই উইং-এর কোর্স শীঘ্রই আসছে।", '<a class="btn" href="apply.html">ভর্তি আবেদন করুন</a>');
   } else if (rows.length <= 4) {
     grid.className = "grid"; grid.innerHTML = rows.map(card).join("");
   } else {

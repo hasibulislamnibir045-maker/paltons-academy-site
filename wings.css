@@ -1,11 +1,11 @@
-/* উইং/কোর্স তালিকা পেজের হালকা সাজ — তিন উইংয়ের রঙ */
-:root{--w-job:#2563eb;--w-uni:#7c3aed;--w-nur:#059669}
-.course{transition:transform .2s,box-shadow .2s;border-radius:18px;overflow:hidden}
-.course:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,23,42,.12)}
-.course:has(.thumb.un),.course:has(.un){border-top:4px solid var(--w-uni)}
-.course:has(.thumb.nu),.course:has(.nu){border-top:4px solid var(--w-nur)}
-.course:has(.thumb.job),.course:has(.jb){border-top:4px solid var(--w-job)}
-.whero,.hero{border-radius:0 0 22px 22px}
-.mt-row,.item{transition:border-color .15s,transform .15s}
-a.item:hover{border-color:var(--pri);transform:translateX(2px)}
-@media(max-width:600px){.course:hover{transform:none}}
+.wchips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.wchip{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font-weight:600;color:#334155}
+.wchip em{font-style:normal;background:#e2e8f0;border-radius:99px;padding:0 9px;font-size:13px}
+.wchip.on{color:#fff;background:#0f172a;border-color:transparent}.wchip.on em{background:#ffffff33}
+.wchip.job.on{background:#2563eb}.wchip.university.on{background:#7c3aed}.wchip.nursing.on{background:#059669}
+.wsec{margin-bottom:30px}.wsec>h3{font-size:22px;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.wx{display:grid;gap:8px;margin-top:8px}
+.wx a,.wx span.chip{justify-content:space-between}
+.wtabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+.wtabs a{background:#ffffff26;border:1px solid #ffffff40;color:#fff;border-radius:99px;padding:7px 16px;font-weight:600}
+.wtabs a:hover{background:#fff;color:#0f172a}.wtabs em{font-style:normal;margin-left:6px;opacity:.85}
