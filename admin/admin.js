@@ -262,7 +262,7 @@ V.students = async () => {
       return `<div class="item"><span><b>${esc(p.full_name || "-")}</b> ${ADMIN.includes(p.role) ? '<span class="chip wait">অ্যাডমিন</span>' : ""}<small>${esc(p.email || "")} · ${esc(p.phone || "মোবাইল নেই")} · কোর্স ${bn(mine.filter((e) => e.status === "active").length)}টি</small></span><button class="btn g sm" data-open="${p.id}">${open === p.id ? "বন্ধ" : "দেখুন"}</button></div>`
         + (open !== p.id ? "" : `<div class="card"><p>প্রতিষ্ঠান: ${esc(p.institution || "-")} · ঠিকানা: ${esc(p.address || "-")} · অভিভাবক: ${esc(p.guardian_phone || "-")}</p>
 ${mine.map((e) => `<div class="item"><span>${esc(cm[e.course_id] || "")}</span><div class="acts">${chip(e.status)}<button class="btn sm ${e.status === "active" ? "d" : ""}" data-en="${e.id}" data-to="${e.status === "active" ? "cancelled" : "active"}">${e.status === "active" ? "অ্যাক্সেস বন্ধ" : "চালু করুন"}</button></div></div>`).join("")}
-<label for="add">কোর্সে যুক্ত করুন</label><div class="row-btns">${picker("add", courses, "", "কোর্স বাছুন")}<button class="btn" data-add="${p.id}">যুক্ত করুন</button>${p.id === M.user.id ? "" : `<button class="btn g" data-role="${p.id}">${ADMIN.includes(p.role) ? "অ্যাডমিন বাতিল" : "অ্যাডমিন বানান"}</button>`}</div></div>`);
+<label for="add">কোর্সে যুক্ত করুন</label><div class="row-btns">${picker("add", courses, "", "কোর্স বাছুন")}<button class="btn" data-add="${p.id}">যুক্ত করুন</button>${ADMIN.includes(p.role) ? "" : `<button class="btn g" data-pw="${p.id}">🔑 পাসওয়ার্ড রিসেট</button>`}${p.id === M.user.id ? "" : `<button class="btn g" data-role="${p.id}">${ADMIN.includes(p.role) ? "অ্যাডমিন বাতিল" : "অ্যাডমিন বানান"}</button>`}</div></div>`);
     }).join("") || empty("কেউ পাওয়া যায়নি।");
   };
   $("#find").oninput = draw;
@@ -270,6 +270,16 @@ ${mine.map((e) => `<div class="item"><span>${esc(cm[e.course_id] || "")}</span><
     const b = e.target.closest("button"); if (!b) return;
     const d = b.dataset;
     if (d.open) { open = open === d.open ? null : d.open; return draw(); }
+    if (d.pw) {
+      const p = people.find((x) => x.id === d.pw);
+      const rnd = "Pa" + Math.random().toString(36).slice(2, 8) + Math.floor(10 + Math.random() * 89);
+      const v = prompt(`${p.full_name || p.email}-এর নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)।\nনিচে একটি সাজেশন দেওয়া আছে, চাইলে বদলান:`, rnd);
+      if (v === null) return;
+      if (v.trim().length < 6) return toast("কমপক্ষে ৬ অক্ষর দিন", true);
+      await q(sb.rpc("admin_set_password", { target: p.id, new_password: v.trim() }));
+      prompt("পাসওয়ার্ড বদলেছে। শিক্ষার্থীকে এটি জানিয়ে দিন (কপি করুন):", v.trim());
+      return toast("পাসওয়ার্ড রিসেট হয়েছে");
+    }
     if (d.en) { await q(sb.from("enrollments").update({ status: d.to }).eq("id", d.en)); en.find((x) => x.id === d.en).status = d.to; }
     else if (d.add) {
       const course_id = $("#add").value; if (!course_id) return toast("কোর্স বাছুন", true);
