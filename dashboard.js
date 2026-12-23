@@ -113,11 +113,12 @@ function draw() {
     M = await me(); header(); toast("প্রোফাইল সেভ হয়েছে");
   };
   $("#p_file").onchange = async (e) => {
-    const file = e.target.files[0]; if (!file) return;
-    if (!/^image\//.test(file.type) || file.size > 3 * 1048576) return toast("৩MB-এর ছোট একটি ছবি দিন", true);
+    let file = e.target.files[0]; if (!file) return;
+    if (!/^image\//.test(file.type) || file.size > 8 * 1048576) return toast("৮MB-এর ছোট একটি ছবি দিন", true);
+    file = await paShrink(file, 400, 0.85);
     const path = `avatars/${M.user.id}/${Date.now()}.${(file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
     toast("আপলোড হচ্ছে...");
-    const up = await sb.storage.from("files").upload(path, file);
+    const up = await sb.storage.from("files").upload(path, file, { cacheControl: PA_CACHE });
     if (up.error) return toast("ছবি আপলোড হয়নি: " + up.error.message, true);
     const link = sb.storage.from("files").getPublicUrl(path).data.publicUrl, p = M.profile;
     const { error } = await sb.rpc("update_my_profile", { p_name: p.full_name || "", p_phone: p.phone || "", p_address: p.address || "", p_institution: p.institution || "", p_guardian: p.guardian_phone || "", p_avatar: link });

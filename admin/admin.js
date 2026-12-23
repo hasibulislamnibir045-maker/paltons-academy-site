@@ -35,12 +35,13 @@ function readFields(fields) {
 }
 
 document.addEventListener("change", async (e) => {
-  const input = e.target.closest("[data-up]"), file = input?.files[0];
+  const input = e.target.closest("[data-up]"); let file = input?.files[0];
   if (!file) return;
   if (file.size > 10 * 1024 * 1024) return toast("১০ MB-এর ছোট ফাইল দিন", true);
-  const name = crypto.randomUUID() + "." + (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
   toast("আপলোড হচ্ছে...");
-  const { error } = await sb.storage.from("files").upload(name, file);
+  file = await paShrink(file);
+  const name = crypto.randomUUID() + "." + (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const { error } = await sb.storage.from("files").upload(name, file, { cacheControl: PA_CACHE });
   if (error) return toast("আপলোড হয়নি: " + error.message + " (setup.sql চালানো আছে?)", true);
   $("#" + input.dataset.up).value = sb.storage.from("files").getPublicUrl(name).data.publicUrl;
   toast("আপলোড হয়েছে। এবার সেভ বাটন চাপুন।");
@@ -299,7 +300,30 @@ V.settings = async () => {
   const S = await settings();
   const F = [["academy_name", "একাডেমির নাম"], ["phone", "ফোন"], ["whatsapp", "WhatsApp নম্বর (01...)"], ["contact_email", "ইমেইল", "email"], ["bkash_number", "bKash নম্বর (Send Money)"], ["book_delivery_charge", "বইয়ের ডেলিভারি চার্জ (টাকা, শুধু সংখ্যা)"], ["address", "ঠিকানা"], ["hero_title", "হোমপেজের বড় শিরোনাম"], ["hero_sub", "হোমপেজের ছোট লেখা", "area"], ["sir_name", "স্যারের নাম"], ["sir_title", "স্যারের পদবি / পরিচয়"], ["sir_photo_url", "স্যারের ছবির লিংক (https://...)", "file"], ["sir_message", "স্যারের বাণী (দিলে হোমপেজে দেখাবে)", "area"], ["facebook", "Facebook পেজ লিংক", "url"], ["youtube", "YouTube চ্যানেল লিংক", "url"]];
   pane().innerHTML = `<h1>সেটিংস</h1><form class="card" id="sf"><div class="fields">${F.map((f) => field(f, S[f[0]])).join("")}</div><button class="btn" style="margin-top:14px">সেভ করুন</button></form>
-<form class="card qcard" id="wf"><h3>অ্যাডমিন পাসওয়ার্ড বদলান</h3><label for="w1">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="w1" type="password" autocomplete="new-password"><button class="btn g" style="margin-top:12px">আপডেট</button></form>`;
+<form class="card qcard" id="wf"><h3>অ্যাডমিন পাসওয়ার্ড বদলান</h3><label for="w1">নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)</label><input id="w1" type="password" autocomplete="new-password"><button class="btn g" style="margin-top:12px">আপডেট</button></form>
+<div class="card qcard"><h3>🖼️ পুরনো ছবি ছোট করুন (ডেটা খরচ কমাতে)</h3><p>আগে আপলোড করা বড় ছবি (কোর্স, ব্যানার, শিক্ষক, সাফল্য, রিভিউ, বই) নতুন করে ছোট করে বসায়। একবার চালালেই হবে; চলার সময় পেজ বন্ধ করবেন না।</p><button class="btn" id="shrinkAll">ছবি ছোট করা শুরু করুন</button><pre id="shrinkLog" style="white-space:pre-wrap;margin-top:10px;font-size:13px"></pre></div>`;
+  $("#shrinkAll").onclick = async (e) => {
+    e.target.disabled = true; const log = (t) => { $("#shrinkLog").textContent += t + "\n"; };
+    const T = [["courses", "thumbnail_url"], ["site_banners", "image_url"], ["teachers", "photo_url"], ["testimonials", "photo_url"], ["student_success", "photo_url"], ["student_success", "result_photo_url"], ["books", "cover_url"], ["profiles", "avatar_url"]];
+    const base = sb.storage.from("files").getPublicUrl("x").data.publicUrl.replace(/x$/, ""); let saved = 0, n = 0;
+    for (const [tb, col] of T) {
+      const { data, error } = await sb.from(tb).select("id," + col).not(col, "is", null).limit(2000);
+      if (error) { log(`${tb}.${col}: বাদ (${error.message})`); continue; }
+      for (const r of data) {
+        const u = r[col]; if (!u || !u.startsWith(base)) continue;
+        try {
+          const blob = await (await fetch(u)).blob(); if (blob.size < 150 * 1024) continue;
+          const f = await paShrink(new File([blob], "a." + (blob.type.split("/")[1] || "jpg"), { type: blob.type }), col === "avatar_url" ? 400 : 1280);
+          if (f.size >= blob.size) continue;
+          const name = crypto.randomUUID() + "." + f.name.split(".").pop();
+          const up = await sb.storage.from("files").upload(name, f, { cacheControl: PA_CACHE }); if (up.error) throw up.error;
+          await q(sb.from(tb).update({ [col]: sb.storage.from("files").getPublicUrl(name).data.publicUrl }).eq("id", r.id));
+          saved += blob.size - f.size; n++; log(`${tb}: ${(blob.size / 1048576).toFixed(1)}MB → ${(f.size / 1048576).toFixed(2)}MB`);
+        } catch (er) { log(`${tb} ${r.id}: ব্যর্থ (${er.message || er})`); }
+      }
+    }
+    log(`শেষ। ${n}টি ছবি ছোট হয়েছে, মোট ${(saved / 1048576).toFixed(1)}MB কমেছে।`); e.target.disabled = false;
+  };
   $("#sf").onsubmit = async (e) => {
     e.preventDefault();
     await q(sb.from("site_settings").upsert(Object.entries(readFields(F)).map(([key, value]) => ({ key, value: value ?? "", updated_at: new Date().toISOString() })), { onConflict: "key" }));

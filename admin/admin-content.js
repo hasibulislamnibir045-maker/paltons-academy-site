@@ -142,7 +142,7 @@ V.coursecontent = async () => {
     if (file.size > 10 * 1024 * 1024) return toast("১০ MB-এর ছোট ফাইল দিন", true);
     const name = crypto.randomUUID() + "." + (file.name.split(".").pop() || "pdf").toLowerCase().replace(/[^a-z0-9]/g, "");
     toast("আপলোড হচ্ছে...");
-    const up = await sb.storage.from("files").upload(name, file);
+    const up = await sb.storage.from("files").upload(name, file, { cacheControl: PA_CACHE });
     if (up.error) return toast("আপলোড হয়নি: " + up.error.message, true);
     await q(sb.from("lessons").update({ notes_url: sb.storage.from("files").getPublicUrl(name).data.publicUrl }).eq("id", inp.dataset.pdf));
     const url0 = sb.storage.from("files").getPublicUrl(name).data.publicUrl, l0 = lessons.find((x) => x.id === inp.dataset.pdf), more = document.getElementById("mpc_" + inp.dataset.pdf) ? pickedCourses("mpc_" + inp.dataset.pdf) : [];

@@ -264,3 +264,20 @@ async function pdfModal(st, then) {
 async function pdfStatusLine(el) {
   try { const st = await pdfStatus(); if (el && st.allowed) el.innerHTML = `✓ সাবস্ক্রাইবড${st.expires_at ? " — মেয়াদ " + bn(new Date(st.expires_at).toLocaleDateString("en-GB")) + " পর্যন্ত" : ""}`; } catch (e) {}
 }
+
+// ছবি আপলোডের আগে ছোট করা (Supabase egress বাঁচাতে): max পাশ maxSide px, WebP/JPEG, ছোট ফাইল/PDF/GIF/SVG যেমন আছে তেমন থাকে
+async function paShrink(file, maxSide = 1280, quality = 0.8) {
+  try {
+    if (!file || !/^image\/(jpe?g|png|webp|heic|heif)$/i.test(file.type) || file.size < 120 * 1024) return file;
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    for (const type of ["image/webp", "image/jpeg"]) {
+      const blob = await new Promise((r) => c.toBlob(r, type, quality));
+      if (blob && blob.type === type) return blob.size < file.size ? new File([blob], file.name.replace(/\.[^.]+$/, "") + (type === "image/webp" ? ".webp" : ".jpg"), { type }) : file;
+    }
+  } catch (e) {}
+  return file;
+}
+const PA_CACHE = "31536000";
